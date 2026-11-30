@@ -4,10 +4,12 @@
  * straight on to Unit 2 and the Unit 1 project.
  *
  * It reuses the unit's challenges under new step ids, so a test-out never marks the
- * lessons' own steps as done. No hints, practice or walkthroughs: it's a test.
+ * lessons' own steps as done. The prediction challenge gets its switch labels in another
+ * order, so answers seen in Lesson 4 don't fit it. No hints, practice or walkthroughs:
+ * it's a test.
  */
 import type { LessonDef } from '../../types';
-import { reuseStep } from '../helpers';
+import { reusePredictStep, reuseStep } from '../helpers';
 import { circuitToTableLesson } from '../circuit-to-table';
 import { notAndLesson } from '../not-and';
 import { orXorLesson } from '../or-xor';
@@ -21,6 +23,6 @@ export const testOut1Lesson: LessonDef = {
   steps: [
     reuseStep(notAndLesson, 'challenge', 'and-not'),
     reuseStep(orXorLesson, 'exactly-one', 'exactly-one'),
-    reuseStep(circuitToTableLesson, 'challenge', 'predict-table'),
+    reusePredictStep(circuitToTableLesson, 'challenge', 'predict-table'),
   ],
 };

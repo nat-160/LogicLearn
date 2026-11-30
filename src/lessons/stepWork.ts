@@ -91,18 +91,22 @@ export function loadWork(key: string, starter: CircuitDoc): CircuitDoc | null {
  * saved as JSON under "logiclearn:<kind>:<lesson>/<step>". What comes back is untrusted
  * and must be checked by the caller.
  */
+export function stepStateKey(kind: string, lessonId: string, stepId: string): string {
+  return storageKey(`${kind}:${stepKey(lessonId, stepId)}`);
+}
+
 export function saveStepState(
   kind: string,
   lessonId: string,
   stepId: string,
   value: unknown,
 ): void {
-  writeLocal(storageKey(`${kind}:${stepKey(lessonId, stepId)}`), JSON.stringify(value));
+  writeLocal(stepStateKey(kind, lessonId, stepId), JSON.stringify(value));
 }
 
 export function loadStepState(kind: string, lessonId: string, stepId: string): unknown {
   try {
-    return JSON.parse(readLocal(storageKey(`${kind}:${stepKey(lessonId, stepId)}`)) ?? 'null');
+    return JSON.parse(readLocal(stepStateKey(kind, lessonId, stepId)) ?? 'null');
   } catch {
     return null;
   }

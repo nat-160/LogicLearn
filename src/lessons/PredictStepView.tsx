@@ -7,9 +7,12 @@
  *  - Guided level: any complete prediction finishes the step; the real values appear, the
  *    wrong rows are marked, and a prompt asks the student to explain the difference.
  *  - Challenge level: every row must be right. After a miss, the wrong rows are shown and
- *    the student moves on to the next circuit in the step, so answers can't be copied.
+ *    the student moves on to a circuit whose truth table they haven't seen
+ *    (predictVariants.ts), so answers can't be copied.
  *
- * A prediction in progress is saved in this browser (stepWork.ts saveStepState).
+ * A prediction in progress is saved in this browser (stepWork.ts saveStepState). If
+ * another tab gets further (checks this circuit, or moves on), this tab follows it, so an
+ * old tab can't be used to copy the values the other one shows.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useEditor } from '../editor/editorContext';
@@ -31,12 +34,14 @@ import { LessonGateReference } from './LessonGateReference';
 import { findSharedText } from './lessonText';
 import { Markdown } from './Markdown';
 import { NextStepButton, StepHeader, type PracticePlace } from './PracticeNav';
+import { nextVariant, variantCircuit } from './predictVariants';
 import { isStepDone, useProgress } from './progress';
 import { stepSpeech, textLang } from './stepSpeech';
 import { StepText } from './StepText';
-import { loadStepState, saveStepState } from './stepWork';
+import { loadStepState, saveStepState, stepStateKey } from './stepWork';
 import type { Lesson, PredictStep } from './types';
 import { useHintLadder } from './useHintLadder';
+import { useOtherTabs } from './useOtherTabs';
 import { useTell } from './useTell';
 
 interface PredictState {
@@ -52,8 +57,19 @@ const STATE_KIND = 'predict';
 
 /** Identifies the step's circuits, so a saved prediction is dropped if they change. */
 function fingerprint(circuits: readonly CircuitDoc[]): string {
-  return circuits.map((c) => c.components.map((p) => `${p.id}:${p.type}`).join(',')).join('|');
+  // A label is only added when it differs from the part's id, so fingerprints saved before
+  // labels counted still match.
+  const part = (p: CircuitDoc['components'][number]) =>
+    `${p.id}:${p.type}${p.label && p.label !== p.id ? `=${p.label}` : ''}`;
+  return circuits.map((c) => c.components.map(part).join(',')).join('|');
 }
+
+/**
+ * Whether saved prediction `a` is further along than `b`: on a later circuit, or on the
+ * same circuit with its values already shown.
+ */
+const ahead = (a: PredictState, b: PredictState) =>
+  a.variant > b.variant || (a.variant === b.variant && a.revealed && !b.revealed);
 
 function tableOf(circuit: CircuitDoc): TruthTable {
   const result = computeTruthTable(circuit, 6);
@@ -73,7 +89,7 @@ function loadState(lesson: Lesson, step: PredictStep): PredictState | null {
   }
   const variant = raw.variant;
   if (!Number.isInteger(variant) || (variant as number) < 0) return null;
-  const table = tableOf(step.circuits[(variant as number) % step.circuits.length]);
+  const table = tableOf(variantCircuit(step.circuits, variant as number));
   const cells = raw.cells;
   const ok =
     Array.isArray(cells) &&
@@ -86,6 +102,12 @@ function loadState(lesson: Lesson, step: PredictStep): PredictState | null {
     );
   if (!ok || typeof raw.revealed !== 'boolean') return null;
   return { variant: variant as number, cells: cells as Prediction[][], revealed: raw.revealed };
+}
+
+/** The saved prediction, if another tab took it further along than `than`. */
+function savedAhead(lesson: Lesson, step: PredictStep, than: PredictState): PredictState | null {
+  const saved = loadState(lesson, step);
+  return saved && ahead(saved, than) ? saved : null;
 }
 
 export function PredictStepView({
@@ -109,17 +131,26 @@ export function PredictStepView({
         revealed: false,
       },
   );
-  const circuit = step.circuits[state.variant % step.circuits.length];
+  const circuit = useMemo(
+    () => variantCircuit(step.circuits, state.variant),
+    [step.circuits, state.variant],
+  );
   const table = useMemo(() => tableOf(circuit), [circuit]);
   const store = useMemo(() => createEditorStore(circuit), [circuit]);
 
+  useOtherTabs(stepStateKey(STATE_KIND, lesson.id, step.id), () =>
+    setState((s) => savedAhead(lesson, step, s) ?? s),
+  );
+
   useEffect(() => visit(lesson.id, step.id), [visit, lesson.id, step.id]);
   useEffect(() => {
+    // Never save over a prediction that another tab took further.
+    if (savedAhead(lesson, step, state)) return;
     saveStepState(STATE_KIND, lesson.id, step.id, {
       fingerprint: fingerprint(step.circuits),
       ...state,
     });
-  }, [state, lesson.id, step.id, step.circuits]);
+  }, [state, lesson, step]);
 
   return (
     <Editor
@@ -129,7 +160,14 @@ export function PredictStepView({
       blind={!state.revealed}
       lead={<PredictPanel lesson={lesson} step={step} index={index} practice={practice} />}
       side={
-        <PredictSide lesson={lesson} step={step} table={table} state={state} setState={setState} />
+        <PredictSide
+          lesson={lesson}
+          step={step}
+          table={table}
+          state={state}
+          setState={setState}
+          savedAhead={(than) => savedAhead(lesson, step, than)}
+        />
       }
     />
   );
@@ -171,12 +209,15 @@ function PredictSide({
   table,
   state,
   setState,
+  savedAhead,
 }: {
   lesson: Lesson;
   step: PredictStep;
   table: TruthTable;
   state: PredictState;
   setState: (change: (s: PredictState) => PredictState) => void;
+  /** What another tab saved, if it is further along. */
+  savedAhead: (than: PredictState) => PredictState | null;
 }) {
   const inputs = useEditor((s) => s.inputs);
   const recordAttempt = useProgress((s) => s.recordAttempt);
@@ -205,6 +246,14 @@ function PredictSide({
   };
 
   const onCheck = () => {
+    // Another tab already checked this circuit (and shows its values), or moved on: catch
+    // up with it instead of grading a prediction that could be copied from there.
+    const elsewhere = savedAhead(state);
+    if (elsewhere) {
+      setState(() => elsewhere);
+      say('This circuit was already checked in another tab, so this tab has caught up with it.');
+      return;
+    }
     const check = comparePredictions(table, state.cells);
     if (!check.complete) {
       const left = check.rows - state.cells.filter((row) => row.every((c) => c !== null)).length;
@@ -230,8 +279,8 @@ function PredictSide({
   };
 
   const onTryAnother = () => {
-    const variant = state.variant + 1;
-    const next = tableOf(step.circuits[variant % step.circuits.length]);
+    const variant = nextVariant(step.circuits, state.variant);
+    const next = tableOf(variantCircuit(step.circuits, variant));
     setMessage(null);
     setState(() => ({ variant, cells: emptyCells(next), revealed: false }));
   };
