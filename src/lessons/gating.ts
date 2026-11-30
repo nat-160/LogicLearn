@@ -159,13 +159,14 @@ interface UnlockedState {
   unlock(lessonId: string): void;
 }
 
-export const useUnlocked = create<UnlockedState>()((set) => {
+export const useUnlocked = create<UnlockedState>()((set, get) => {
   followOtherTabs(UNLOCKED_KEY, () => set({ unlocked: loadUnlocked() }));
   return {
     unlocked: loadUnlocked(),
     unlock: (lessonId) => {
-      // Start from what is saved, not this tab's copy: another tab may have added codes.
-      const unlocked = loadUnlocked().add(lessonId);
+      // This tab's codes and the saved ones (another tab may have added some). Both, not
+      // just what is saved: if the browser blocks saving, this tab must still remember.
+      const unlocked = new Set([...get().unlocked, ...loadUnlocked(), lessonId]);
       writeLocal(UNLOCKED_KEY, JSON.stringify([...unlocked]));
       set({ unlocked });
     },
