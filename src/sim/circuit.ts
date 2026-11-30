@@ -139,6 +139,16 @@ export function moveComponent(doc: CircuitDoc, id: string, position: Position): 
   };
 }
 
+/**
+ * Whether two versions of a design differ only in where parts sit (a move): the same
+ * parts, labels, settings and wires, so they behave the same.
+ */
+export function sameDesign(a: CircuitDoc, b: CircuitDoc): boolean {
+  const withoutPositions = (doc: CircuitDoc) =>
+    JSON.stringify({ ...doc, components: doc.components.map((c) => ({ ...c, position: null })) });
+  return withoutPositions(a) === withoutPositions(b);
+}
+
 export function setLabel(doc: CircuitDoc, id: string, label: string): CircuitDoc {
   const trimmed = label.trim();
   return {
