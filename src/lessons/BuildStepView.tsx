@@ -283,7 +283,10 @@ function BuildPanel({
       )}
       {result && <CheckResultView result={result} words={words} />}
       {offer && <PracticeOffer lesson={lesson} practice={offer} />}
-      {result && !result.pass && !testOut && <WalkthroughOffer lesson={lesson} />}
+      {result && !result.pass && !testOut && (
+        // From a practice step, back to the lesson step the practice was offered on.
+        <WalkthroughOffer lesson={lesson} returnIndex={practice?.returnIndex ?? index} />
+      )}
       {done && <NextStepButton lesson={lesson} index={index} practice={practice} />}
     </div>
   );

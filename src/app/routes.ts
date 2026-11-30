@@ -8,7 +8,8 @@
  *   #/lesson/<id>/<step>     a lesson step (step numbers start at 1)
  *   #/lesson/<id>/practice/<practice id>   a practice step, outside the numbering
  *   #/lesson/<id>/complete   the celebration when a lesson is finished
- *   #/lesson/<id>/walkthrough   the lesson's walkthrough (a step-by-step explanation)
+ *   #/lesson/<id>/walkthrough   the lesson's walkthrough (a step-by-step explanation);
+ *                               …/walkthrough/<step> when opened from that step
  *   #/share/<data>           a circuit someone shared
  *   #/report                 the student's printable progress report
  *   #/teacher                the teacher view (#/teacher/guide: the printable guide)
@@ -26,6 +27,8 @@ export type Route =
       practice?: string;
       /** A page about the whole lesson rather than one step. */
       view?: LessonView;
+      /** The step a walkthrough was opened from (its "Back to step" goes there). */
+      from?: number;
     }
   | { page: 'share'; data: string }
   | { page: 'report' }
@@ -46,7 +49,14 @@ export function parseRoute(hash: string): Route {
     return { page: 'teacher', guide: parts[1] === 'guide' };
   }
   if (parts[0] === 'lesson' && parts[1] && LESSON_VIEWS.includes(parts[2])) {
-    return { page: 'lesson', lessonId: parts[1], step: 1, view: parts[2] as LessonView };
+    const from = Number(parts[3]);
+    return {
+      page: 'lesson',
+      lessonId: parts[1],
+      step: 1,
+      view: parts[2] as LessonView,
+      ...(Number.isInteger(from) && from >= 1 && { from }),
+    };
   }
   if (parts[0] === 'lesson' && parts[1] && parts[2] === 'practice' && parts[3]) {
     return { page: 'lesson', lessonId: parts[1], step: 1, practice: parts[3] };
@@ -67,8 +77,9 @@ export function lessonHref(lessonId: string, step = 1): string {
   return `#/lesson/${lessonId}/${step}`;
 }
 
-export function lessonViewHref(lessonId: string, view: LessonView): string {
-  return `#/lesson/${lessonId}/${view}`;
+/** `from`: the step number the page is opened from (for a walkthrough's "Back to step"). */
+export function lessonViewHref(lessonId: string, view: LessonView, from?: number): string {
+  return `#/lesson/${lessonId}/${view}${from ? `/${from}` : ''}`;
 }
 
 export function practiceHref(lessonId: string, practiceId: string): string {
