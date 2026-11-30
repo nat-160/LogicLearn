@@ -38,7 +38,13 @@ describe('progress files', () => {
     const steps = { 'not-and/build-not': step({ done: true, attempts: 2, triedRows: [0, 1] }) };
     const file = buildProgressFile(steps, { 'not-and/build-not': work }, 'live');
     const parsed = parseProgressFile(JSON.stringify(file));
-    expect(parsed).toEqual({ ok: true, steps, work: { 'not-and/build-not': work } });
+    expect(parsed).toEqual({
+      ok: true,
+      steps,
+      work: { 'not-and/build-not': work },
+      unlocked: [],
+      state: {},
+    });
   });
 
   it('refuses files that are not progress files, or come from a newer version', () => {
@@ -100,12 +106,99 @@ describe('loading a progress file', () => {
     expect(plan.steps['not-and/what-is-a-gate'].done).toBe(true);
     expect(plan.steps['not-and/build-not']).toMatchObject({ done: true, attempts: 3 });
     expect(Object.keys(plan.restore)).toEqual(['not-and/build-and']);
-    expect(plan.report).toEqual({ added: 1, updated: 1, restored: 1, kept: 1 });
+    expect(plan.report).toEqual({
+      added: 1,
+      updated: 1,
+      restored: 1,
+      kept: 1,
+      opened: 0,
+      states: 0,
+    });
   });
 
   it('says what happened in a sentence', () => {
-    expect(describeImport({ added: 1, updated: 1, restored: 1, kept: 1 })).toBe(
+    const report = { added: 1, updated: 1, restored: 1, kept: 1, opened: 0, states: 0 };
+    expect(describeImport(report)).toBe(
       'Progress loaded: 1 step added, 1 updated, 1 saved circuit restored, 1 saved circuit not replaced (this browser already had work there).',
     );
+    expect(describeImport({ ...report, kept: 0, opened: 2, states: 1 })).toBe(
+      "Progress loaded: 1 step added, 1 updated, 1 saved circuit restored, 2 lessons opened with a teacher's code, 1 prediction or project choice restored.",
+    );
+  });
+});
+
+describe('unlock codes, brief choices and predictions in a progress file', () => {
+  const prediction = (variant: number, revealed: boolean) => ({
+    fingerprint: 'A:SWITCH',
+    variant,
+    revealed,
+    cells: [[null]],
+  });
+  const file = buildProgressFile({}, {}, 'live', new Date(), {
+    unlocked: new Set(['nand-nor', 'adders']),
+    state: {
+      'brief:unit-1-project/build': 'voting',
+      'predict:circuit-to-table/challenge': prediction(2, true),
+      'predict:circuit-to-table/predict-two': prediction(0, false),
+    },
+  });
+
+  it('are saved and loaded back', () => {
+    const parsed = parseProgressFile(JSON.stringify(file));
+    expect(parsed).toMatchObject({ ok: true, unlocked: ['nand-nor', 'adders'] });
+    expect(parsed.ok && parsed.state).toEqual(file.state);
+  });
+
+  it('are checked: damaged entries are skipped', () => {
+    const raw = {
+      ...file,
+      unlocked: ['nand-nor', 'NOT AN ID', 7, '../x'],
+      state: {
+        'brief:unit-1-project/build': { not: 'a brief id' },
+        'predict:circuit-to-table/challenge': { variant: 'two', revealed: true },
+        'predict:not a step key': prediction(1, false),
+        'work:not-and/build-not': 'other kinds are not in the file',
+        'predict:circuit-to-table/predict-two': prediction(0, false),
+      },
+    };
+    const parsed = parseProgressFile(JSON.stringify(raw));
+    expect(parsed).toMatchObject({ ok: true, unlocked: ['nand-nor'] });
+    expect(parsed.ok && Object.keys(parsed.state)).toEqual([
+      'predict:circuit-to-table/predict-two',
+    ]);
+  });
+
+  it('files from before they were saved still load', () => {
+    const older: Partial<typeof file> = { ...file };
+    delete older.unlocked;
+    delete older.state;
+    expect(parseProgressFile(JSON.stringify(older))).toMatchObject({
+      ok: true,
+      unlocked: [],
+      state: {},
+    });
+  });
+
+  it('opens new lessons, fills gaps, and only takes a prediction that is further along', () => {
+    const parsed = parseProgressFile(JSON.stringify(file));
+    if (!parsed.ok) throw new Error('not loaded');
+    const mine: Record<string, unknown> = {
+      'brief:unit-1-project/build': 'door-alarm', // chosen here: kept
+      'predict:circuit-to-table/challenge': prediction(1, true), // behind the file's: replaced
+      'predict:circuit-to-table/predict-two': prediction(0, true), // ahead of the file's: kept
+    };
+    const plan = planImport({}, parsed, () => false, {
+      unlocked: new Set(['adders']),
+      state: (key) => mine[key] ?? null,
+    });
+    expect(plan.unlock).toEqual(['nand-nor']);
+    expect(plan.restoreState).toEqual({
+      'predict:circuit-to-table/challenge': prediction(2, true),
+    });
+    expect(plan.report).toMatchObject({ opened: 1, states: 1 });
+
+    // In a browser without any of it, everything is copied in.
+    const fresh = planImport({}, parsed, () => false);
+    expect(Object.keys(fresh.restoreState)).toHaveLength(3);
   });
 });

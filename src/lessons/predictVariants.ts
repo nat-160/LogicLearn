@@ -14,6 +14,22 @@
  */
 import { computeTruthTable, findIO, type CircuitDoc } from '../sim';
 
+/** Where a saved prediction is: which variant, and whether its values were shown. */
+export interface PredictionPlace {
+  variant: number;
+  revealed: boolean;
+}
+
+/**
+ * Whether prediction `a` is further along than `b`: on a later circuit, or on the same
+ * circuit with its values already shown. A copy that is further along wins (another
+ * tab's, or a progress file's), so a student never gets back a circuit whose values
+ * they have seen.
+ */
+export function isFurtherAlong(a: PredictionPlace, b: PredictionPlace): boolean {
+  return a.variant > b.variant || (a.variant === b.variant && a.revealed && !b.revealed);
+}
+
 /** The r-th ordering of `items` (r from 0 to items.length! - 1; 0 = as given). */
 export function nthPermutation<T>(items: readonly T[], r: number): T[] {
   const left = [...items];

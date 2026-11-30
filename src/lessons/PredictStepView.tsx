@@ -34,7 +34,7 @@ import { LessonGateReference } from './LessonGateReference';
 import { findSharedText } from './lessonText';
 import { Markdown } from './Markdown';
 import { NextStepButton, StepHeader, type PracticePlace } from './PracticeNav';
-import { nextVariant, variantCircuit } from './predictVariants';
+import { isFurtherAlong, nextVariant, variantCircuit } from './predictVariants';
 import { isStepDone, useProgress } from './progress';
 import { stepSpeech, textLang } from './stepSpeech';
 import { StepText } from './StepText';
@@ -63,13 +63,6 @@ function fingerprint(circuits: readonly CircuitDoc[]): string {
     `${p.id}:${p.type}${p.label && p.label !== p.id ? `=${p.label}` : ''}`;
   return circuits.map((c) => c.components.map(part).join(',')).join('|');
 }
-
-/**
- * Whether saved prediction `a` is further along than `b`: on a later circuit, or on the
- * same circuit with its values already shown.
- */
-const ahead = (a: PredictState, b: PredictState) =>
-  a.variant > b.variant || (a.variant === b.variant && a.revealed && !b.revealed);
 
 function tableOf(circuit: CircuitDoc): TruthTable {
   const result = computeTruthTable(circuit, 6);
@@ -107,7 +100,7 @@ function loadState(lesson: Lesson, step: PredictStep): PredictState | null {
 /** The saved prediction, if another tab took it further along than `than`. */
 function savedAhead(lesson: Lesson, step: PredictStep, than: PredictState): PredictState | null {
   const saved = loadState(lesson, step);
-  return saved && ahead(saved, than) ? saved : null;
+  return saved && isFurtherAlong(saved, than) ? saved : null;
 }
 
 export function PredictStepView({

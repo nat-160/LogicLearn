@@ -56,11 +56,25 @@ describe('untrusted data', () => {
     const good = JSON.stringify(buildProgressFile({}, {}, 'live'));
     for (let i = 0; i < N; i++) {
       const cut = good.slice(0, Math.floor(rng() * good.length));
-      const edited = JSON.stringify({ ...JSON.parse(good), steps: junk(rng), work: junk(rng) });
+      const edited = JSON.stringify({
+        ...JSON.parse(good),
+        steps: junk(rng),
+        work: junk(rng),
+        unlocked: junk(rng),
+        state: junk(rng),
+      });
       for (const text of [cut, edited, JSON.stringify(junk(rng))]) {
         const parsed = parseProgressFile(text);
-        if (parsed.ok) expectValidProgress(parsed.steps);
-        else expect(parsed.error.length).toBeGreaterThan(5);
+        if (parsed.ok) {
+          expectValidProgress(parsed.steps);
+          // Only lesson ids, and only brief choices and predictions of the right shape.
+          for (const id of parsed.unlocked) expect(id).toMatch(/^[a-z0-9-]{1,64}$/);
+          for (const [key, value] of Object.entries(parsed.state)) {
+            expect(key).toMatch(/^(brief|predict):/);
+            if (key.startsWith('brief:')) expect(typeof value).toBe('string');
+            else expect(value).toMatchObject({ variant: expect.any(Number) });
+          }
+        } else expect(parsed.error.length).toBeGreaterThan(5);
       }
     }
   });
