@@ -12,6 +12,10 @@ test('progress and saved circuits survive being erased, via a progress file', as
   // Finish step 1, and start building on step 2.
   await page.goto('#/lesson/not-and/1');
   await press(page.getByTestId('continue'), testInfo);
+  // Wait for step 2 before adding a part: addPart counts the parts first, and step 1's
+  // example has one more than step 2's starter (this was a flaky test).
+  await expect(page).toHaveURL(/#\/lesson\/not-and\/2$/);
+  await expect(page.locator('.react-flow__node')).toHaveCount(2);
   await addPart(page, testInfo, 'NOT');
   await page.waitForTimeout(500); // autosave
 
