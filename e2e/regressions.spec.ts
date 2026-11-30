@@ -142,4 +142,10 @@ test('a light in a predict-first step cannot be read through the truth table', a
   await page.getByRole('button', { name: 'Start over' }).click();
   await expect(light(page, 'Y')).toHaveAttribute('aria-label', /hidden until you check/);
   await expect(page.getByTestId('truth-table')).toHaveCount(0);
+  // Still hidden after a reload (a Check was made before, but Start over came after it).
+  await page.reload();
+  await expect(light(page, 'Y')).toHaveAttribute('aria-label', /hidden until you check/);
+  await page.getByTestId('check-button').click();
+  await page.reload(); // checked again: values show, and stay shown
+  await expect(light(page, 'Y')).toHaveAttribute('aria-label', /Light Y: (on|off|unknown)/);
 });

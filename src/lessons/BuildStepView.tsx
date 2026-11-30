@@ -42,11 +42,14 @@ import {
 import { isStepDone, stepKey, useProgress } from './progress';
 import { stepSpeech } from './stepSpeech';
 import { StepText } from './StepText';
-import { loadWork, saveWork, workKey } from './stepWork';
+import { loadStepState, loadWork, saveStepState, saveWork, workKey } from './stepWork';
 import type { BuildStep, Lesson } from './types';
 import { useHintLadder } from './useHintLadder';
 import { useOtherTabs } from './useOtherTabs';
 import { useTell } from './useTell';
+
+/** Step state: Start over hid a predict-first step's values again (until the next Check). */
+const HIDDEN = 'hidden';
 
 export function BuildStepView({
   lesson,
@@ -63,10 +66,17 @@ export function BuildStepView({
   const key = workKey(lesson.id, step.id);
   const visit = useProgress((s) => s.visit);
   const done = useProgress((s) => isStepDone(s.steps, lesson.id, step.id));
-  // Checked already, in an earlier visit (so a reload doesn't hide the values again).
+  // Checked already, in an earlier visit (so a reload doesn't hide the values again) –
+  // unless Start over hid them again since (saved, so that a reload keeps them hidden).
   const [checked, setChecked] = useState(
-    () => (useProgress.getState().steps[stepKey(lesson.id, step.id)]?.attempts ?? 0) > 0,
+    () =>
+      (useProgress.getState().steps[stepKey(lesson.id, step.id)]?.attempts ?? 0) > 0 &&
+      loadStepState(HIDDEN, lesson.id, step.id) !== true,
   );
+  const hideAgain = (hidden: boolean) => {
+    setChecked(!hidden);
+    if (step.liveOutputs === false) saveStepState(HIDDEN, lesson.id, step.id, hidden);
+  };
   // Predict-first: values stay hidden until the first Check (and Start over hides them
   // again); once the step is done, they always show.
   const blind = step.liveOutputs === false && !checked && !done;
@@ -112,10 +122,10 @@ export function BuildStepView({
           index={index}
           practice={practice}
           blind={blind}
-          onChecked={() => setChecked(true)}
+          onChecked={() => hideAgain(false)}
           onStartOver={() => {
             store.getState().loadDoc(step.starter, { keepHistory: true });
-            setChecked(false);
+            hideAgain(true);
           }}
         />
       }
