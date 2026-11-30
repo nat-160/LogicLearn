@@ -63,9 +63,12 @@ export function BuildStepView({
   const key = workKey(lesson.id, step.id);
   const visit = useProgress((s) => s.visit);
   const done = useProgress((s) => isStepDone(s.steps, lesson.id, step.id));
-  const [checked, setChecked] = useState(false);
-  // Predict-first: values stay hidden until the first Check (or for good once the step
-  // is done, e.g. when coming back to it after a reload).
+  // Checked already, in an earlier visit (so a reload doesn't hide the values again).
+  const [checked, setChecked] = useState(
+    () => (useProgress.getState().steps[stepKey(lesson.id, step.id)]?.attempts ?? 0) > 0,
+  );
+  // Predict-first: values stay hidden until the first Check (and Start over hides them
+  // again); once the step is done, they always show.
   const blind = step.liveOutputs === false && !checked && !done;
   const showTable = !blind && (step.truthTable !== 'hidden' || checked);
 
@@ -165,9 +168,10 @@ function BuildPanel({
     () => rowsToTry(doc, values, triedRows, step.spec, blind),
     [doc, values, triedRows, step.spec, blind],
   );
-  // The design version the "try every row" nudge was shown for (once per version).
-  const [nudgedAt, setNudgedAt] = useState<number | null>(null);
-  const showNudge = nudgedAt === designVersion && untried.length > 0;
+  // The "try every row" nudge is shown once per version of the design. "Check anyway"
+  // puts it away for that version, so the next Check just checks.
+  const [nudge, setNudge] = useState<{ version: number; dismissed: boolean } | null>(null);
+  const showNudge = nudge?.version === designVersion && !nudge.dismissed && untried.length > 0;
   const recordAttempt = useProgress((s) => s.recordAttempt);
   const done = useProgress((s) => isStepDone(s.steps, lesson.id, step.id));
   // A test-out is a test: no hints worked out from the circuit, and no offers of help.
@@ -201,9 +205,9 @@ function BuildPanel({
   };
 
   const onCheck = () => {
-    if (untried.length > 0 && nudgedAt !== designVersion) {
+    if (untried.length > 0 && nudge?.version !== designVersion) {
       // Not every row tried yet: suggest trying them first (once per version).
-      setNudgedAt(designVersion);
+      setNudge({ version: designVersion, dismissed: false });
       const total = step.spec.expected.length;
       tell('nudge', nudgeTitle(step.locale, total - untried.length, total), step.locale);
       return;
@@ -272,7 +276,7 @@ function BuildPanel({
             store.getState().setInputs(Object.fromEntries(inputs.map((p, i) => [p.id, bits[i]])));
           }}
           onCheckAnyway={() => {
-            setNudgedAt(null);
+            setNudge({ version: designVersion, dismissed: true });
             runCheck();
           }}
         />
