@@ -6,9 +6,12 @@
  * Predict-first steps (liveOutputs: false) hide wire and light values until the first
  * Check, so the student has to reason instead of flipping switches until it works.
  *
- * Work is saved in this browser (stepWork.ts), so a reload doesn't lose it.
+ * Work is saved in this browser (stepWork.ts), so a reload doesn't lose it. Work saved by
+ * another open tab on the same step is shown here too, so this tab never saves an older
+ * copy over it.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { announce } from '../a11y/announcer';
 import { debounce } from '../app/debounce';
 import { CheckResultView } from '../editor/CheckPanel';
 import { summarizeCheck } from '../editor/checkSummary';
@@ -24,7 +27,7 @@ import { createEditorStore } from '../editor/store';
 import { TargetTable } from '../editor/TargetTable';
 import { TruthTablePanel } from '../editor/TruthTablePanel';
 import { INTERFACE_LOCALE } from '../i18n/locales';
-import { findIO, type CircuitDoc, type Misconception } from '../sim';
+import { findIO, serializeCircuit, type CircuitDoc, type Misconception } from '../sim';
 import { lookHint, rowHint } from './circuitHints';
 import { HintLadder, type GeneratedHint } from './HintLadder';
 import { LessonGateReference } from './LessonGateReference';
@@ -42,6 +45,7 @@ import { StepText } from './StepText';
 import { loadWork, saveWork, workKey } from './stepWork';
 import type { BuildStep, Lesson } from './types';
 import { useHintLadder } from './useHintLadder';
+import { useOtherTabs } from './useOtherTabs';
 import { useTell } from './useTell';
 
 export function BuildStepView({
@@ -76,6 +80,14 @@ export function BuildStepView({
       }),
     [key, step.starter, autosave],
   );
+  // Another tab saved newer work on this step: show it here (undoable, and not saved
+  // again – it is already saved).
+  useOtherTabs(key, () => {
+    const saved = loadWork(key, step.starter);
+    if (!saved || serializeCircuit(saved) === serializeCircuit(store.getState().doc)) return;
+    store.getState().loadDoc(saved, { keepHistory: true, quiet: true });
+    announce('Your circuit was updated from another tab.');
+  });
   useEffect(() => visit(lesson.id, step.id), [visit, lesson.id, step.id]);
   useEffect(() => {
     window.addEventListener('pagehide', autosave.flush);

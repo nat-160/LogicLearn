@@ -6,8 +6,11 @@
  *
  * Each brief keeps its own circuit and rule, saved together in this browser (and in
  * progress files). The step is done when every criterion of the chosen brief passes.
+ * Changes saved by another open tab (the circuit, the rule, the chosen brief) are shown
+ * here too, so this tab never saves an older copy over them.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { announce } from '../a11y/announcer';
 import { debounce } from '../app/debounce';
 import { SetRowButton } from '../editor/CheckPanel';
 import { exampleText } from '../editor/checkSummary';
@@ -24,6 +27,7 @@ import {
   grade,
   gradeRule,
   rowNumber,
+  serializeCircuit,
   type Bit,
   type CheckRow,
   type CheckSpec,
@@ -46,10 +50,13 @@ import {
   loadStepState,
   saveProjectWork,
   saveStepState,
+  stepStateKey,
   workKey,
 } from './stepWork';
+import type { SavedWork } from './progressFile';
 import type { Lesson, ProjectBrief, ProjectStep } from './types';
 import { useHintLadder } from './useHintLadder';
+import { useOtherTabs } from './useOtherTabs';
 import { useTell } from './useTell';
 
 export function ProjectStepView({
@@ -62,10 +69,13 @@ export function ProjectStepView({
   index: number;
 }) {
   const visit = useProgress((s) => s.visit);
-  const [briefId, setBriefId] = useState(() => {
+  const savedBrief = () => {
     const saved = loadStepState('brief', lesson.id, step.id);
     return step.briefs.some((b) => b.id === saved) ? (saved as string) : step.briefs[0].id;
-  });
+  };
+  const [briefId, setBriefId] = useState(savedBrief);
+  // A brief chosen in another tab is chosen here too.
+  useOtherTabs(stepStateKey('brief', lesson.id, step.id), () => setBriefId(savedBrief()));
   const brief = step.briefs.find((b) => b.id === briefId) ?? step.briefs[0];
   useEffect(() => visit(lesson.id, step.id), [visit, lesson.id, step.id]);
   useEffect(
@@ -95,6 +105,14 @@ function givenCells(brief: ProjectBrief): Prediction[][] {
   });
 }
 
+/** The rule's cells: the brief's given cells, and the student's saved choices for the rest. */
+function ruleCells(given: Prediction[][], rule: SavedWork['rule']): Prediction[][] {
+  const fits =
+    rule?.length === given.length && rule.every((row, r) => row.length === given[r].length);
+  // Given cells always come from the brief, even if an old save says otherwise.
+  return fits ? given.map((row, r) => row.map((c, o) => c ?? rule[r][o])) : given;
+}
+
 /** The rule as checker rows, or null while some cells are still empty. */
 function ruleRows(brief: ProjectBrief, cells: Prediction[][]): CheckRow[] | null {
   if (cells.some((row) => row.some((c) => c === null))) return null;
@@ -120,13 +138,7 @@ function BriefView({
   const key = workKey(lesson.id, `${step.id}--${brief.id}`);
   const given = useMemo(() => givenCells(brief), [brief]);
   const saved = useMemo(() => loadProjectWork(key, brief.starter), [key, brief.starter]);
-  const [cells, setCells] = useState<Prediction[][]>(() => {
-    const rule = saved?.rule;
-    const fits =
-      rule?.length === given.length && rule.every((row, r) => row.length === given[r].length);
-    // Given cells always come from the brief, even if an old save says otherwise.
-    return fits ? given.map((row, r) => row.map((c, o) => c ?? rule[r][o])) : given;
-  });
+  const [cells, setCells] = useState<Prediction[][]>(() => ruleCells(given, saved?.rule));
   // The circuit is saved as it changes; the rule already saved with it is kept.
   const autosave = useMemo(
     () =>
@@ -148,6 +160,21 @@ function BriefView({
       window.removeEventListener('pagehide', autosave.flush);
     };
   }, [autosave]);
+  // Another tab saved a newer circuit or rule for this brief: show it here (the circuit
+  // as an undoable change that isn't saved again – it is already saved).
+  useOtherTabs(key, () => {
+    const newer = loadProjectWork(key, brief.starter);
+    if (!newer) return;
+    const nextCells = ruleCells(given, newer.rule);
+    const ruleChanged = JSON.stringify(nextCells) !== JSON.stringify(cells);
+    const docChanged = serializeCircuit(newer.doc) !== serializeCircuit(store.getState().doc);
+    if (ruleChanged) {
+      setCells(nextCells);
+      store.getState().setHighlight({}); // marks from the last check describe the old rule
+    }
+    if (docChanged) store.getState().loadDoc(newer.doc, { keepHistory: true, quiet: true });
+    if (ruleChanged || docChanged) announce('Your project was updated from another tab.');
+  });
 
   const onChangeRule = (row: number, output: number, bit: Bit) => {
     const next = cells.map((r, i) => (i === row ? r.map((c, o) => (o === output ? bit : c)) : r));

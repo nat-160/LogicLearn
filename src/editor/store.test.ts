@@ -78,4 +78,15 @@ describe('editor store', () => {
       .connect({ source: 'A', sourceHandle: 'out', target: 'B', targetHandle: 'out' });
     expect(store.getState().notice).toMatch(/output to an input/);
   });
+
+  it('loads a design saved by another tab without saving it again (quiet)', () => {
+    const saves: unknown[] = [];
+    const store = createEditorStore(halfAdder(), { onDocChange: (doc) => saves.push(doc) });
+    const elsewhere = buildCircuit({ parts: [{ id: 'A', type: 'SWITCH' }] });
+    store.getState().loadDoc(elsewhere, { keepHistory: true, quiet: true });
+    expect(store.getState().doc).toBe(elsewhere);
+    expect(saves).toEqual([]); // two tabs never keep saving to each other
+    store.getState().undo(); // still undoable, and undoing is a change of this tab's own
+    expect(saves).toHaveLength(1);
+  });
 });

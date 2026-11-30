@@ -79,6 +79,43 @@ test('an idle sandbox tab does not overwrite work saved in another tab', async (
   await expect(nodes(tab1)).toHaveCount(5);
 });
 
+test('a lesson step open in two tabs stays in step, so neither saves over the other', async ({
+  context,
+}, testInfo) => {
+  const a = await context.newPage();
+  await seedProgress(a, ['not-and/what-is-a-gate']);
+  await a.goto('#/lesson/not-and/2');
+  const before = await nodes(a).count();
+  const b = await context.newPage();
+  await b.goto('#/lesson/not-and/2');
+
+  await addPart(b, testInfo, 'NOT'); // newer work in tab B …
+  await expect(nodes(a)).toHaveCount(before + 1); // … shows in tab A too
+  await addPart(a, testInfo, 'NOT'); // and tab A carries on from it
+  await expect(nodes(b)).toHaveCount(before + 2);
+  await a.close(); // closing a tab saves what it has
+  await b.reload();
+  await expect(nodes(b)).toHaveCount(before + 2);
+});
+
+test('a code entered in one tab opens the lesson in another', async ({ context }, testInfo) => {
+  const teacher = await context.newPage();
+  await teacher.addInitScript(() => localStorage.setItem('logiclearn:teacher', '1'));
+  await teacher.goto('#/teacher');
+  const code = (await teacher.getByTestId('unlock-code-for-nand-nor').textContent())!;
+
+  const lessons = await context.newPage();
+  await lessons.goto('#/lessons');
+  await expect(lessons.getByRole('link', { name: /NAND and NOR/ })).toHaveCount(0);
+  const student = await context.newPage();
+  await student.goto('#/lessons');
+  const card = student.locator('.lesson-card', { hasText: 'NAND and NOR' });
+  await press(card.getByText('Have a code from your teacher?'), testInfo);
+  await card.getByTestId('unlock-code-nand-nor').fill(code);
+  await press(card.getByRole('button', { name: 'Open Lesson 5' }), testInfo);
+  await expect(lessons.getByRole('link', { name: /NAND and NOR/ })).toBeVisible();
+});
+
 test('lesson progress from another tab is kept', async ({ context }, testInfo) => {
   const tab1 = await context.newPage();
   await tab1.goto('#/lessons');

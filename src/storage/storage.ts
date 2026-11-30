@@ -61,6 +61,18 @@ export function writeLocal(key: string, value: string): boolean {
   }
 }
 
+/**
+ * Call `reload` when another tab of the site saves `key`, so every open tab agrees (the
+ * browser tells every other tab about a save, never the tab that saved). For stores that
+ * live as long as the page.
+ */
+export function followOtherTabs(key: string, reload: () => void): void {
+  if (typeof window === 'undefined') return;
+  window.addEventListener('storage', (e) => {
+    if (e.key === key) reload();
+  });
+}
+
 /** Ask the browser not to clear our storage when space runs low (best effort). */
 export function requestPersistentStorage(): void {
   try {
