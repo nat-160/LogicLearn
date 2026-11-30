@@ -68,8 +68,17 @@ Before pushing: `npm run lint && npm run typecheck && npm test && npm run e2e`.
   text is `<locale>/practice-<id>.md`; they never count towards finishing a lesson.
 - A lesson's `walkthrough` (a locked circuit plus frames) is explained in
   `<locale>/walkthrough.md`: one caption per frame after `<!-- frames -->`.
-- `kind: 'test-out'` lessons reuse a unit's challenges (`reuseStep`) under new ids and
-  have no hints; passing one counts the unit's required lessons as done (`gating.ts`).
+- `kind: 'test-out'` lessons reuse a unit's build challenges (`reuseStep`) under new ids
+  and have no hints; passing one counts the unit's required lessons as done (`gating.ts`).
+  A test-out's prediction challenge needs circuits of its own: a test checks that none of
+  its tables is one the lesson's challenge can show.
+- After a missed prediction challenge, "Try another circuit" moves to a circuit with an
+  unseen truth table: once the step's own circuits are used, they return with their
+  switch labels in another order (`predictVariants.ts`). Saved predictions are parsed in
+  `predictState.ts`.
+- Steps, unlock codes and teacher view follow saves made in other open tabs
+  (`useOtherTabs`, `followOtherTabs`). Something loaded from another tab must not be
+  saved again (`loadDoc(…, { quiet: true })`).
 - Hints never give the whole answer: written hints remind the student of the idea, then
   two are worked out from their circuit (`circuitHints.ts`). Full answers are only in the
   teacher view's answer key (`TeacherPage.tsx`, behind the teacher code in `codes.ts` –
