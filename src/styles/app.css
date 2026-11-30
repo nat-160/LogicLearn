@@ -136,10 +136,11 @@ select {
 
 .app-header {
   display: flex;
+  flex-wrap: wrap; /* on a narrow screen (or zoomed in), wrap rather than scroll sideways */
   align-items: center;
-  gap: 24px;
-  height: 52px;
-  padding: 0 16px;
+  gap: 4px 24px;
+  min-height: 52px;
+  padding: 6px 16px;
   background: var(--header-bg);
   color: var(--header-text);
   border-bottom: var(--line-width) solid var(--header-bg);
@@ -159,6 +160,18 @@ select {
 .app-nav {
   display: flex;
   gap: 4px;
+}
+
+/* Phones and 400% zoom (WCAG 1.4.10 Reflow): tighter spacing, so the bar fits in two rows. */
+@media (max-width: 560px) {
+  .app-header {
+    gap: 4px 8px;
+    padding: 6px 8px;
+  }
+
+  .app-nav a {
+    padding: 8px;
+  }
 }
 
 .app-nav a {

@@ -20,7 +20,7 @@ test('a failed check offers the walkthrough, which steps through the rows', asyn
   await press(page.getByTestId('check-button'), testInfo);
   await press(page.getByTestId('walkthrough-offer').getByRole('link'), testInfo);
 
-  await expect(page).toHaveURL(/#\/lesson\/or-xor\/walkthrough$/);
+  await expect(page).toHaveURL(/#\/lesson\/or-xor\/walkthrough\/4$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('OR or XOR?');
   await expect(page.getByTestId('frame-count')).toHaveText('Frame 1 of 5');
   await expect(light(page, 'Y')).toHaveAttribute('aria-label', /Light Y: off/);
@@ -50,4 +50,23 @@ test('explain steps offer the walkthrough too', async ({ page }) => {
   await seedProgress(page, ['not-and/challenge']);
   await page.goto('#/lesson/or-xor/1');
   await expect(page.getByTestId('walkthrough-offer')).toContainText('Watch how it works');
+});
+
+test('the walkthrough goes back to the step it was opened from, even a finished one', async ({
+  page,
+}, testInfo) => {
+  await seedProgress(page, [
+    'not-and/challenge',
+    'or-xor/meet-or',
+    'or-xor/build-or',
+    'or-xor/exclusive-or',
+    'or-xor/build-xor',
+  ]);
+  await page.goto('#/lesson/or-xor/2'); // back on a finished step, trying something else
+  for (const row of [1, 2, 3]) await press(page.getByTestId(`tt-row-${row}`), testInfo);
+  await press(page.getByTestId('check-button'), testInfo); // nothing built: a failed check
+  await press(page.getByTestId('walkthrough-offer').getByRole('link'), testInfo);
+  await expect(page.getByTestId('walkthrough-back')).toHaveText('← Back to step 2');
+  await press(page.getByTestId('walkthrough-back'), testInfo);
+  await expect(page).toHaveURL(/#\/lesson\/or-xor\/2$/);
 });

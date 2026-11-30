@@ -48,6 +48,27 @@ test("the last hints look at the student's own circuit, without giving the answe
   await expect(light(page, 'Y')).toHaveAttribute('aria-label', /Light Y: on/);
 });
 
+test('a predict-first step keeps its values and revealed hints after a reload', async ({
+  page,
+}, testInfo) => {
+  await seedProgress(page, ['not-and/build-not', 'not-and/meet-and', 'not-and/build-and']);
+  await page.goto('#/lesson/not-and/5');
+  await expect(light(page, 'Y')).toHaveAttribute('aria-label', /hidden until you check/);
+  await press(page.getByTestId('check-button'), testInfo); // the first Check shows values
+  await expect(light(page, 'Y')).not.toHaveAttribute('aria-label', /hidden until you check/);
+  const hintButton = page.getByTestId('hint-button');
+  while ((await hintButton.count()) > 0) await press(hintButton, testInfo);
+  const lastHint = page.locator('[data-testid^="circuit-hint-"]').last();
+  await expect(lastHint).toContainText('Try one row');
+
+  await page.reload();
+  // Checked before, so the values still show, and every hint stays revealed – including
+  // the ones worked out from the circuit.
+  await expect(light(page, 'Y')).not.toHaveAttribute('aria-label', /hidden until you check/);
+  await expect(hintButton).toHaveCount(0);
+  await expect(lastHint).toContainText('Try one row');
+});
+
 test('after two failed checks without a hint, a note points to the hints', async ({
   page,
 }, testInfo) => {

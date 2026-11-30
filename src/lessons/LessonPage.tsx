@@ -39,6 +39,7 @@ export function LessonPage({
   step,
   practice: practiceId,
   view,
+  from,
 }: {
   lessonId: string;
   step: number;
@@ -46,6 +47,8 @@ export function LessonPage({
   practice?: string;
   /** A page about the whole lesson (#/lesson/<id>/complete). */
   view?: LessonView;
+  /** The step a walkthrough was opened from (#/lesson/<id>/walkthrough/<step>). */
+  from?: number;
 }) {
   const lessons = getLessons(useLocale());
   const lessonIndex = lessons.findIndex((l) => l.id === lessonId);
@@ -82,7 +85,7 @@ export function LessonPage({
     );
   }
   if (view === 'complete') return <CompletePage lesson={lesson} lessons={lessons} />;
-  if (view === 'walkthrough') return <WalkthroughPage lesson={lesson} />;
+  if (view === 'walkthrough') return <WalkthroughPage lesson={lesson} from={from} />;
   if (practiceId !== undefined) {
     // Practice is open whenever its lesson is, and never required.
     const practice = lesson.practice.find((p) => p.practiceId === practiceId);

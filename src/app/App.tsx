@@ -151,6 +151,7 @@ function Page({ route }: { route: Route }) {
           step={route.step}
           practice={route.practice}
           view={route.view}
+          from={route.from}
         />
       );
     case 'share':

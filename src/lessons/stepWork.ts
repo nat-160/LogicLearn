@@ -91,18 +91,51 @@ export function loadWork(key: string, starter: CircuitDoc): CircuitDoc | null {
  * saved as JSON under "logiclearn:<kind>:<lesson>/<step>". What comes back is untrusted
  * and must be checked by the caller.
  */
+export function stepStateKey(kind: string, lessonId: string, stepId: string): string {
+  return storageKey(`${kind}:${stepKey(lessonId, stepId)}`);
+}
+
 export function saveStepState(
   kind: string,
   lessonId: string,
   stepId: string,
   value: unknown,
 ): void {
-  writeLocal(storageKey(`${kind}:${stepKey(lessonId, stepId)}`), JSON.stringify(value));
+  writeLocal(stepStateKey(kind, lessonId, stepId), JSON.stringify(value));
+}
+
+/** Kinds of step state that a progress file carries. */
+export const FILE_STATE_KINDS = ['brief', 'predict'] as const;
+
+/** Every saved brief choice and prediction, by "<kind>:<lesson>/<step>" (for the file). */
+export function readAllStepState(): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const kind of FILE_STATE_KINDS) {
+    for (const name of listLocalKeys(`${kind}:`)) {
+      const value = readStepState(name);
+      if (value !== null) out[name] = value;
+    }
+  }
+  return out;
+}
+
+/** The step state saved under "<kind>:<lesson>/<step>", or null. Untrusted. */
+export function readStepState(name: string): unknown {
+  try {
+    return JSON.parse(readLocal(storageKey(name)) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+
+/** Save step state under "<kind>:<lesson>/<step>" (when loading a progress file). */
+export function writeStepState(name: string, value: unknown): void {
+  writeLocal(storageKey(name), JSON.stringify(value));
 }
 
 export function loadStepState(kind: string, lessonId: string, stepId: string): unknown {
   try {
-    return JSON.parse(readLocal(storageKey(`${kind}:${stepKey(lessonId, stepId)}`)) ?? 'null');
+    return JSON.parse(readLocal(stepStateKey(kind, lessonId, stepId)) ?? 'null');
   } catch {
     return null;
   }

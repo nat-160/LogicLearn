@@ -34,7 +34,7 @@ export function ExplainStepView({
       <StepNav lesson={lesson} index={index} />
       <StepText step={step} speech={() => stepSpeech(step, 0, null)} />
       <LessonGateReference lessonId={lesson.id} />
-      <WalkthroughOffer lesson={lesson} />
+      <WalkthroughOffer lesson={lesson} returnIndex={index} />
       <button
         type="button"
         className="primary"

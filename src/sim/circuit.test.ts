@@ -5,6 +5,7 @@ import {
   emptyCircuit,
   moveComponent,
   removeItems,
+  sameDesign,
   setLabel,
 } from './circuit';
 import { parseCircuit, serializeCircuit, validateCircuit } from './serialize';
@@ -91,6 +92,24 @@ describe('editing a circuit', () => {
       y: 0,
     });
     expect(setLabel(doc, 'A', 'Q').components[0].label).toBe('A');
+  });
+});
+
+describe('sameDesign', () => {
+  const doc = buildCircuit({
+    parts: [
+      { id: 'A', type: 'SWITCH' },
+      { id: 'Y', type: 'LIGHT', at: [10, 0] },
+    ],
+    wires: [['A', 'Y']],
+  });
+  it('is true when parts only moved', () => {
+    expect(sameDesign(doc, moveComponent(doc, 'Y', { x: 300, y: 40 }))).toBe(true);
+  });
+  it('is false when a label, part or wire changed', () => {
+    expect(sameDesign(doc, setLabel(doc, 'Y', 'Z'))).toBe(false);
+    expect(sameDesign(doc, addComponent(doc, 'AND', { x: 0, y: 0 }).doc)).toBe(false);
+    expect(sameDesign(doc, removeItems(doc, [], [doc.wires[0].id]))).toBe(false);
   });
 });
 

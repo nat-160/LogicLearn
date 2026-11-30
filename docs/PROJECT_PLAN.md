@@ -811,6 +811,9 @@ serialized; lesson data includes reference solutions.
   possibly sequence-based tests like Digital's.
 - A single-step "slow motion" propagation view.
 - Accessibility and performance polish; offline PWA.
+- **QA passes (done Nov 30):** an automated sweep (page crawler, property tests, flaky-test
+  re-runs), an independent code review, and a review of the fixes. 16 findings, all fixed
+  with regression tests: [phase-4-qa-report.md](phase-4-qa-report.md).
 - **Proposal deliverables:**
   - Write the **user instructions**.
   - Complete the **evaluation document**. It *designs* the high-school control-group study
@@ -1021,3 +1024,14 @@ Milestone 2 peer feedback; details in [phase-3-report.md](phase-3-report.md).
   text-alternatives check on every page.
 - §6 Phase 3: teacher view (guide, answer key, unlock codes, completion-code checker),
   progress report with completion code, unit test-outs.
+
+**v7, Phase 4 QA** (2026-11-30). Three test-and-review passes; details in
+[phase-4-qa-report.md](phase-4-qa-report.md).
+
+- §3.7: a prediction challenge never comes back to a truth table the student has seen.
+  Its circuits return with their switch labels in another order (`predictVariants.ts`),
+  and the Unit 1 test-out has prediction circuits of its own.
+- §3.7: steps follow work saved in other open tabs, and so do unlock codes and teacher
+  view. Progress files also carry unlock codes, brief choices and predictions.
+- §3.8: undoing or redoing a move keeps the check result; the top bar wraps on narrow
+  screens.

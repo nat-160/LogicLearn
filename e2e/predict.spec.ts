@@ -59,6 +59,33 @@ test('a prediction challenge needs every row right; after a miss, a new circuit'
   await expect(page.getByTestId('next-step')).toHaveText('Finish lesson ✔');
 });
 
+test('a tab left open follows a challenge checked in another tab (no copying answers)', async ({
+  page,
+  context,
+}) => {
+  await openLesson4(page, 4, lesson4);
+  await predict(page, 'challenge', [0, 0]); // a prediction started in the old tab
+  const other = await context.newPage();
+  await other.goto('#/lesson/circuit-to-table/4');
+
+  // The newer tab misses the challenge, so it shows the real values …
+  await predict(other, 'challenge', [1, 0, 1, 0, 1, 0, 1, 0]);
+  await other.getByTestId('check-predictions').click();
+  await expect(other.getByTestId('try-another')).toBeVisible();
+  // … and the old tab catches up: no "Check my predictions" for the circuit just shown.
+  await expect(page.getByTestId('check-predictions')).toHaveCount(0);
+  await expect(page.getByTestId('try-another')).toBeVisible();
+
+  // Moving on in one tab moves the other tab on too, to the same new circuit.
+  await other.getByTestId('try-another').click();
+  await expect(page.getByTestId('check-predictions')).toBeVisible();
+  await expect(page.getByTestId('predict-challenge-count')).toHaveText(/0 of 8 rows filled in/);
+  // Typing in the old tab doesn't undo the newer tab's progress.
+  await predict(page, 'challenge', [1]);
+  await other.reload();
+  await expect(other.getByTestId('check-predictions')).toBeVisible();
+});
+
 test('a prediction in progress survives a reload', async ({ page }) => {
   await openLesson4(page, 2, ['count-the-rows']);
   await predict(page, 'predict-two', [0, 1]);

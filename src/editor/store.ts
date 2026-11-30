@@ -32,6 +32,7 @@ import {
   moveComponent,
   removeItems as removeFromDoc,
   rowNumber,
+  sameDesign,
   setLabel as setLabelInDoc,
   setProps as setPropsInDoc,
   Simulator,
@@ -103,7 +104,12 @@ export interface EditorState {
   setProps(id: string, props: Record<string, unknown>): void;
   undo(): void;
   redo(): void;
-  loadDoc(doc: CircuitDoc, options?: { keepHistory?: boolean }): void;
+  /**
+   * Replace the design. `keepHistory`: as an undoable change. `quiet`: don't call
+   * onDocChange, for a design that is already saved (one another tab saved), so two tabs
+   * never keep saving to each other.
+   */
+  loadDoc(doc: CircuitDoc, options?: { keepHistory?: boolean; quiet?: boolean }): void;
   setHighlight(highlight: {
     componentIds?: Iterable<string>;
     rows?: Iterable<number>;
@@ -159,12 +165,20 @@ export function createEditorStore(
       };
     };
 
+    /**
+     * Go back or forward to another version of the design. If only parts moved, the
+     * circuit behaves the same: keep the simulation, the rows tried, the check result and
+     * its highlights, and just put the parts where they were.
+     */
+    const restore = (doc: CircuitDoc) =>
+      sameDesign(doc, get().doc) ? { doc, nodes: buildNodes(doc, get().nodes) } : rebuild(doc);
+
     /** Apply a design change: record undo history, re-simulate, notify autosave. */
-    const commit = (doc: CircuitDoc) => {
+    const commit = (doc: CircuitDoc, quiet = false) => {
       const { doc: before, past } = get();
       if (doc === before) return;
       set({ ...rebuild(doc), past: [...past, before].slice(-HISTORY_LIMIT), future: [] });
-      options.onDocChange?.(doc);
+      if (!quiet) options.onDocChange?.(doc);
     };
 
     /** After switches change: re-read the simulation and note the row as tried. */
@@ -285,7 +299,7 @@ export function createEditorStore(
         const { past, future, doc } = get();
         const previous = past.at(-1);
         if (!previous) return;
-        set({ ...rebuild(previous), past: past.slice(0, -1), future: [doc, ...future] });
+        set({ ...restore(previous), past: past.slice(0, -1), future: [doc, ...future] });
         options.onDocChange?.(previous);
       },
 
@@ -293,12 +307,12 @@ export function createEditorStore(
         const { past, future, doc } = get();
         const next = future[0];
         if (!next) return;
-        set({ ...rebuild(next), past: [...past, doc], future: future.slice(1) });
+        set({ ...restore(next), past: [...past, doc], future: future.slice(1) });
         options.onDocChange?.(next);
       },
 
-      loadDoc(doc, { keepHistory = false } = {}) {
-        if (keepHistory) return commit(doc);
+      loadDoc(doc, { keepHistory = false, quiet = false } = {}) {
+        if (keepHistory) return commit(doc, quiet);
         set({ inputs: {} }); // a different circuit starts with every switch off
         set({ ...rebuild(doc), past: [], future: [] });
       },

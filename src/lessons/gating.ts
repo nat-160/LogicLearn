@@ -19,7 +19,7 @@
  */
 import { create } from 'zustand';
 import { IS_TEST_VERSION } from '../app/site';
-import { readLocal, storageKey, writeLocal } from '../storage/storage';
+import { followOtherTabs, readLocal, storageKey, writeLocal } from '../storage/storage';
 import { isStepDone, type ProgressMap } from './progress';
 import type { Lesson } from './types';
 
@@ -122,14 +122,19 @@ interface UnlockAllState {
   setUnlockAll(on: boolean): void;
 }
 
-export const useUnlockAll = create<UnlockAllState>()((set) => ({
-  unlockAll: IS_TEST_VERSION && readLocal(UNLOCK_KEY) === '1',
-  setUnlockAll: (on) => {
-    if (!IS_TEST_VERSION) return;
-    writeLocal(UNLOCK_KEY, on ? '1' : '0');
-    set({ unlockAll: on });
-  },
-}));
+const loadUnlockAll = () => IS_TEST_VERSION && readLocal(UNLOCK_KEY) === '1';
+
+export const useUnlockAll = create<UnlockAllState>()((set) => {
+  followOtherTabs(UNLOCK_KEY, () => set({ unlockAll: loadUnlockAll() }));
+  return {
+    unlockAll: loadUnlockAll(),
+    setUnlockAll: (on) => {
+      if (!IS_TEST_VERSION) return;
+      writeLocal(UNLOCK_KEY, on ? '1' : '0');
+      set({ unlockAll: on });
+    },
+  };
+});
 
 // --- Lessons opened with a teacher's unlock code ------------------------------------------
 
@@ -154,11 +159,16 @@ interface UnlockedState {
   unlock(lessonId: string): void;
 }
 
-export const useUnlocked = create<UnlockedState>()((set, get) => ({
-  unlocked: loadUnlocked(),
-  unlock: (lessonId) => {
-    const unlocked = new Set(get().unlocked).add(lessonId);
-    writeLocal(UNLOCKED_KEY, JSON.stringify([...unlocked]));
-    set({ unlocked });
-  },
-}));
+export const useUnlocked = create<UnlockedState>()((set, get) => {
+  followOtherTabs(UNLOCKED_KEY, () => set({ unlocked: loadUnlocked() }));
+  return {
+    unlocked: loadUnlocked(),
+    unlock: (lessonId) => {
+      // This tab's codes and the saved ones (another tab may have added some). Both, not
+      // just what is saved: if the browser blocks saving, this tab must still remember.
+      const unlocked = new Set([...get().unlocked, ...loadUnlocked(), lessonId]);
+      writeLocal(UNLOCKED_KEY, JSON.stringify([...unlocked]));
+      set({ unlocked });
+    },
+  };
+});

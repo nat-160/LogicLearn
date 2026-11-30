@@ -82,12 +82,13 @@ export function PracticeOffer({ lesson, practice }: { lesson: Lesson; practice: 
 }
 
 /** "Watch how it works": the lesson's walkthrough, offered after a failed check. */
-export function WalkthroughOffer({ lesson }: { lesson: Lesson }) {
+/** `returnIndex`: the step to come back to after the walkthrough. */
+export function WalkthroughOffer({ lesson, returnIndex }: { lesson: Lesson; returnIndex: number }) {
   if (!lesson.walkthrough) return null;
   return (
     <p className="practice-offer" data-testid="walkthrough-offer">
       See the idea explained step by step:{' '}
-      <a href={lessonViewHref(lesson.id, 'walkthrough')}>
+      <a href={lessonViewHref(lesson.id, 'walkthrough', returnIndex + 1)}>
         Watch how it works – {lesson.walkthrough.title}
       </a>
     </p>

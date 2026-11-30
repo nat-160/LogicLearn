@@ -23,7 +23,8 @@ import { textLang } from './stepSpeech';
 import type { Lesson, Walkthrough } from './types';
 import { useTell } from './useTell';
 
-export function WalkthroughPage({ lesson }: { lesson: Lesson }) {
+/** `from`: the step number it was opened from, if any (where "Back to step" goes). */
+export function WalkthroughPage({ lesson, from }: { lesson: Lesson; from?: number }) {
   const walkthrough = lesson.walkthrough;
   if (!walkthrough) {
     return (
@@ -33,10 +34,18 @@ export function WalkthroughPage({ lesson }: { lesson: Lesson }) {
       </div>
     );
   }
-  return <WalkthroughView lesson={lesson} walkthrough={walkthrough} />;
+  return <WalkthroughView lesson={lesson} walkthrough={walkthrough} from={from} />;
 }
 
-function WalkthroughView({ lesson, walkthrough }: { lesson: Lesson; walkthrough: Walkthrough }) {
+function WalkthroughView({
+  lesson,
+  walkthrough,
+  from,
+}: {
+  lesson: Lesson;
+  walkthrough: Walkthrough;
+  from?: number;
+}) {
   const store = useMemo(() => createEditorStore(walkthrough.circuit), [walkthrough.circuit]);
   const [frame, setFrame] = useState(0);
   const steps = useProgress((s) => s.steps);
@@ -44,9 +53,11 @@ function WalkthroughView({ lesson, walkthrough }: { lesson: Lesson; walkthrough:
   const total = walkthrough.frames.length;
   const caption = walkthrough.captions[frame] ?? '';
   const lang = textLang(walkthrough);
-  // Back to the first step of the lesson that isn't done yet (where help was needed).
+  // Back to the step it was opened from; or else (a link without one) the first step of
+  // the lesson that isn't done yet.
   const open = lesson.steps.findIndex((s) => !isStepDone(steps, lesson.id, s.id));
-  const backIndex = open < 0 ? 0 : open;
+  const backIndex =
+    from !== undefined && from <= lesson.steps.length ? from - 1 : open < 0 ? 0 : open;
 
   // Show the frame on the circuit: its switch settings, and the parts it points at.
   useEffect(() => {

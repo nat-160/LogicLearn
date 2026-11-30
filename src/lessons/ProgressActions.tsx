@@ -13,8 +13,16 @@ import {
   planImport,
   progressFileName,
 } from './progressFile';
+import { useUnlocked } from './gating';
 import { useProgress } from './progress';
-import { hasWork, readAllWork, writeWork } from './stepWork';
+import {
+  hasWork,
+  readAllStepState,
+  readAllWork,
+  readStepState,
+  writeStepState,
+  writeWork,
+} from './stepWork';
 
 const SITE = IS_TEST_VERSION ? 'dev' : 'live';
 
@@ -29,7 +37,11 @@ export function ProgressActions() {
 
   const onSave = () => {
     const { steps } = useProgress.getState();
-    downloadJson(progressFileName(SITE), buildProgressFile(steps, readAllWork(), SITE));
+    const file = buildProgressFile(steps, readAllWork(), SITE, new Date(), {
+      unlocked: useUnlocked.getState().unlocked,
+      state: readAllStepState(),
+    });
+    downloadJson(progressFileName(SITE), file);
     tell('Your progress was saved as a file. Keep it somewhere safe, like your school drive.');
   };
 
@@ -44,8 +56,13 @@ export function ProgressActions() {
       tell(`Couldn't load that file: ${parsed.error}`);
       return;
     }
-    const plan = planImport(useProgress.getState().steps, parsed, hasWork);
+    const plan = planImport(useProgress.getState().steps, parsed, hasWork, {
+      unlocked: useUnlocked.getState().unlocked,
+      state: readStepState,
+    });
     for (const [key, saved] of Object.entries(plan.restore)) writeWork(key, saved);
+    for (const [key, value] of Object.entries(plan.restoreState)) writeStepState(key, value);
+    for (const lessonId of plan.unlock) useUnlocked.getState().unlock(lessonId);
     useProgress.getState().mergeIn(parsed.steps);
     tell(describeImport(plan.report));
   };

@@ -296,6 +296,25 @@ test.describe('automated WCAG 2.1 AA checks (axe-core)', () => {
   }
 });
 
+test.describe('narrow screens (WCAG 1.4.10 Reflow: 320px, like 400% zoom)', () => {
+  test.skip(({ hasTouch }) => !!hasTouch, 'one run is enough');
+
+  for (const hash of ['#/', '#/lessons', '#/report', '#/lesson/not-and/1']) {
+    test(`${hash} fits without scrolling sideways, Accessibility button included`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(hash);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(1);
+      const box = await page.getByRole('button', { name: /Accessibility/ }).boundingBox();
+      expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+    });
+  }
+});
+
 test.describe('text alternatives', () => {
   test.skip(({ hasTouch }) => !!hasTouch, 'one run is enough');
 
