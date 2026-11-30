@@ -157,6 +157,7 @@ describe('unlock codes, brief choices and predictions in a progress file', () =>
         'brief:unit-1-project/build': { not: 'a brief id' },
         'predict:circuit-to-table/challenge': { variant: 'two', revealed: true },
         'predict:not a step key': prediction(1, false),
+        'predict:circuit-to-table/find-the-row': prediction(2 ** 53, false), // would hang
         'work:not-and/build-not': 'other kinds are not in the file',
         'predict:circuit-to-table/predict-two': prediction(0, false),
       },

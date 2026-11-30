@@ -20,20 +20,19 @@ import { Editor } from '../editor/Editor';
 import { PredictTable } from '../editor/PredictTable';
 import { createEditorStore } from '../editor/store';
 import { INTERFACE_LOCALE } from '../i18n/locales';
-import {
-  comparePredictions,
-  computeTruthTable,
-  rowNumber,
-  type Bit,
-  type CircuitDoc,
-  type Prediction,
-  type TruthTable,
-} from '../sim';
+import { comparePredictions, rowNumber, type Bit, type TruthTable } from '../sim';
 import { HintLadder } from './HintLadder';
 import { LessonGateReference } from './LessonGateReference';
 import { findSharedText } from './lessonText';
 import { Markdown } from './Markdown';
 import { NextStepButton, StepHeader, type PracticePlace } from './PracticeNav';
+import {
+  freshState,
+  parsePredictState,
+  savedForm,
+  tableOf,
+  type PredictState,
+} from './predictState';
 import { isFurtherAlong, nextVariant, variantCircuit } from './predictVariants';
 import { isStepDone, useProgress } from './progress';
 import { stepSpeech, textLang } from './stepSpeech';
@@ -44,57 +43,11 @@ import { useHintLadder } from './useHintLadder';
 import { useOtherTabs } from './useOtherTabs';
 import { useTell } from './useTell';
 
-interface PredictState {
-  /** Which of the step's circuits is being predicted. */
-  variant: number;
-  /** [row][output] */
-  cells: Prediction[][];
-  /** Whether the prediction was checked and the real values are shown. */
-  revealed: boolean;
-}
-
 const STATE_KIND = 'predict';
 
-/** Identifies the step's circuits, so a saved prediction is dropped if they change. */
-function fingerprint(circuits: readonly CircuitDoc[]): string {
-  // A label is only added when it differs from the part's id, so fingerprints saved before
-  // labels counted still match.
-  const part = (p: CircuitDoc['components'][number]) =>
-    `${p.id}:${p.type}${p.label && p.label !== p.id ? `=${p.label}` : ''}`;
-  return circuits.map((c) => c.components.map(part).join(',')).join('|');
-}
-
-function tableOf(circuit: CircuitDoc): TruthTable {
-  const result = computeTruthTable(circuit, 6);
-  // Content tests guarantee predict circuits have at most 6 inputs.
-  if (!result.ok) throw new Error('A predict circuit has too many inputs');
-  return result.table;
-}
-
-const emptyCells = (table: TruthTable): Prediction[][] =>
-  table.rows.map(() => table.outputs.map(() => null));
-
-/** A saved prediction, checked field by field; null if it doesn't fit this step. */
+/** The saved prediction, checked; null if there is none that fits this step. */
 function loadState(lesson: Lesson, step: PredictStep): PredictState | null {
-  const raw = loadStepState(STATE_KIND, lesson.id, step.id) as Record<string, unknown> | null;
-  if (!raw || typeof raw !== 'object' || raw.fingerprint !== fingerprint(step.circuits)) {
-    return null;
-  }
-  const variant = raw.variant;
-  if (!Number.isInteger(variant) || (variant as number) < 0) return null;
-  const table = tableOf(variantCircuit(step.circuits, variant as number));
-  const cells = raw.cells;
-  const ok =
-    Array.isArray(cells) &&
-    cells.length === table.rows.length &&
-    cells.every(
-      (row) =>
-        Array.isArray(row) &&
-        row.length === table.outputs.length &&
-        row.every((c) => c === 0 || c === 1 || c === null),
-    );
-  if (!ok || typeof raw.revealed !== 'boolean') return null;
-  return { variant: variant as number, cells: cells as Prediction[][], revealed: raw.revealed };
+  return parsePredictState(loadStepState(STATE_KIND, lesson.id, step.id), step.circuits);
 }
 
 /** The saved prediction, if another tab took it further along than `than`. */
@@ -117,12 +70,7 @@ export function PredictStepView({
 }) {
   const visit = useProgress((s) => s.visit);
   const [state, setState] = useState<PredictState>(
-    () =>
-      loadState(lesson, step) ?? {
-        variant: 0,
-        cells: emptyCells(tableOf(step.circuits[0])),
-        revealed: false,
-      },
+    () => loadState(lesson, step) ?? freshState(step.circuits),
   );
   const circuit = useMemo(
     () => variantCircuit(step.circuits, state.variant),
@@ -139,10 +87,7 @@ export function PredictStepView({
   useEffect(() => {
     // Never save over a prediction that another tab took further.
     if (savedAhead(lesson, step, state)) return;
-    saveStepState(STATE_KIND, lesson.id, step.id, {
-      fingerprint: fingerprint(step.circuits),
-      ...state,
-    });
+    saveStepState(STATE_KIND, lesson.id, step.id, savedForm(step.circuits, state));
   }, [state, lesson, step]);
 
   return (
@@ -272,10 +217,8 @@ function PredictSide({
   };
 
   const onTryAnother = () => {
-    const variant = nextVariant(step.circuits, state.variant);
-    const next = tableOf(variantCircuit(step.circuits, variant));
     setMessage(null);
-    setState(() => ({ variant, cells: emptyCells(next), revealed: false }));
+    setState(() => freshState(step.circuits, nextVariant(step.circuits, state.variant)));
   };
 
   return (

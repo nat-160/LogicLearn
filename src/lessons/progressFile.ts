@@ -19,6 +19,7 @@
  * version can be loaded into either.
  */
 import { loadCircuit, type CircuitDoc, type Prediction } from '../sim';
+import { isVariant } from './predictState';
 import { isFurtherAlong, type PredictionPlace } from './predictVariants';
 import { isStepKey, mergeProgress, parseProgress, type ProgressMap } from './progress';
 
@@ -118,7 +119,7 @@ const isLessonId = (v: unknown): v is string =>
 
 /** A saved prediction's place, checked enough to compare (all of it is checked on use). */
 function predictionPlace(v: unknown): PredictionPlace | undefined {
-  return isRecord(v) && Number.isInteger(v.variant) && typeof v.revealed === 'boolean'
+  return isRecord(v) && isVariant(v.variant) && typeof v.revealed === 'boolean'
     ? (v as unknown as PredictionPlace)
     : undefined;
 }

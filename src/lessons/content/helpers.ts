@@ -2,8 +2,7 @@
  * Small helpers for writing lesson content (the index.ts file of each lesson).
  */
 import { buildCircuit, type Bit } from '../../sim';
-import { relabelled } from '../predictVariants';
-import { isPredictStep, type LessonDef, type StepDef } from '../types';
+import type { LessonDef, StepDef } from '../types';
 
 /** true/false (or 1/0) as a bit, for writing expected truth tables with rowsFrom(). */
 export const b = (v: boolean | number): Bit => (v ? 1 : 0);
@@ -95,14 +94,4 @@ export function reuseStep(lesson: LessonDef, stepId: string, newId: string): Ste
   const step = lesson.steps.find((s) => s.id === stepId);
   if (!step) throw new Error(`${lesson.id} has no step "${stepId}"`);
   return { ...step, id: newId };
-}
-
-/**
- * A prediction challenge reused with its switch labels in another order, so the answers
- * shown in the original lesson can't simply be copied (predictVariants.ts).
- */
-export function reusePredictStep(lesson: LessonDef, stepId: string, newId: string): StepDef {
-  const step = reuseStep(lesson, stepId, newId);
-  if (!isPredictStep(step)) throw new Error(`${lesson.id}/${stepId} is not a predict step`);
-  return { ...step, circuits: relabelled(step.circuits) };
 }

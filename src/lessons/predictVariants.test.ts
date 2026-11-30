@@ -2,13 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { computeTruthTable, type CircuitDoc } from '../sim';
 import { circuitToTableLesson } from './content/circuit-to-table';
 import { testOut1Lesson } from './content/test-out-1';
-import {
-  nextVariant,
-  nthPermutation,
-  relabelled,
-  variantCircuit,
-  variantPeriod,
-} from './predictVariants';
+import { nextVariant, nthPermutation, variantCircuit, variantPeriod } from './predictVariants';
 import { isPredictStep, type StepDef } from './types';
 
 const circuitsOf = (step: StepDef | undefined): CircuitDoc[] => {
@@ -73,9 +67,14 @@ describe('prediction challenge variants', () => {
     expect(nextVariant(lesson4, 10_000)).toBeGreaterThan(10_000);
   });
 
-  it("gives the Unit 1 test-out tables that Lesson 4's circuits don't show", () => {
-    expect(testOut).toEqual(relabelled(lesson4));
-    const lesson4Tables = lesson4.map(answers);
-    for (const circuit of testOut) expect(lesson4Tables).not.toContain(answers(circuit));
+  it('gives the Unit 1 test-out tables that Lesson 4 can never show, in any switch order', () => {
+    const all = (circuits: CircuitDoc[]) =>
+      Array.from({ length: variantPeriod(circuits) }, (_, v) =>
+        answers(variantCircuit(circuits, v)),
+      );
+    const lesson4Tables = new Set(all(lesson4));
+    for (const table of all(testOut)) expect(lesson4Tables.has(table)).toBe(false);
+    // And the test-out still offers fresh tables after misses of its own.
+    expect(new Set(all(testOut)).size).toBeGreaterThanOrEqual(6);
   });
 });

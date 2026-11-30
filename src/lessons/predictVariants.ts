@@ -75,16 +75,6 @@ export function variantCircuit(circuits: readonly CircuitDoc[], v: number): Circ
   };
 }
 
-/**
- * The circuits with their switch labels in the last order: for a step that reuses another
- * step's circuits (a test-out), so its truth tables differ from the ones the original
- * step shows first.
- */
-export function relabelled(circuits: readonly CircuitDoc[]): CircuitDoc[] {
-  const last = variantPeriod(circuits) - circuits.length;
-  return circuits.map((_, i) => variantCircuit(circuits, last + i));
-}
-
 /** A truth table as text, to tell whether two variants have the same answers. */
 function tableKey(circuit: CircuitDoc): string {
   const result = computeTruthTable(circuit, 6);
