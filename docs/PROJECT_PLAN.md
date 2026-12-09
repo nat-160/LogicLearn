@@ -723,7 +723,7 @@ Two habits run through every lesson, taken from ICER '08:
 | 7 | From truth table to circuit | Sum of products: each 1-row is "exactly this combination", so "by itself" and "without" need NOTs. Boolean expressions ↔ diagrams; notation (`NOT A` = `Ā` = `!A`) | Build a circuit from any 3-input table | A1.2.4–A1.2.5 |
 | 8 | Useful circuits: adders | Half adder, full adder, 2-bit adder | Full adder | CSTA 3B-CS-02 |
 | **U2 project** | *Open project:* e.g. drive a seven-segment display from switches | Uses Phase 2 display parts | Rubric | — |
-| 9 *(stretch)* | Memory: latches and clocks | Feedback, SR latch, D latch | Store one bit | — |
+| 9 *(stretch, dropped Dec 2026)* | Memory: latches and clocks | Feedback, SR latch, D latch | Store one bit | — |
 
 ---
 
@@ -807,10 +807,13 @@ serialized; lesson data includes reference solutions.
 
 ### Phase 4: Stretch, polish, report (Nov 30 – Dec 14)
 
-- **Sequential logic** (clock, SR/D latches, flip-flops), with the §3.5 settling strategy and
-  possibly sequence-based tests like Digital's.
-- A single-step "slow motion" propagation view.
-- Accessibility and performance polish; offline PWA.
+- **Dropped by the author (Dec 2026):** the stretch work. The time goes into finishing the
+  lesson text instead ([lesson-writing.md](lesson-writing.md)). The dropped items were:
+  - ~~**Sequential logic** (clock, SR/D latches, flip-flops), with the §3.5 settling strategy
+    and possibly sequence-based tests like Digital's.~~
+  - ~~A single-step "slow motion" propagation view.~~
+  - ~~Offline PWA.~~
+- Accessibility and performance polish.
 - **QA passes (done Nov 30):** an automated sweep (page crawler, property tests, flaky-test
   re-runs), an independent code review, and a review of the fixes. 16 findings, all fixed
   with regression tests: [phase-4-qa-report.md](phase-4-qa-report.md).
@@ -822,7 +825,8 @@ serialized; lesson data includes reference solutions.
     is not run this term.
   - Write the final report and record the walkthrough video.
 
-*Seams it relies on:* the event-driven engine; `state` in `evaluate`; oscillation handling.
+*Seams the dropped stretch work would have used:* the event-driven engine; `state` in
+`evaluate`; oscillation handling. They stay in place for later work.
 
 ### Later / post-course
 

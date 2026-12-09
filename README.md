@@ -1,60 +1,176 @@
 # LogicLearn
 
-Learn the logic inside computers by building it. LogicLearn is a browser-based
-logic-circuit editor with guided lessons for high school students, inspired by Logisim.
-It runs on Chromebooks, tablets and laptops with no install and no account.
+Learn the logic inside computers by building it. LogicLearn is a logic-circuit editor
+that runs in the browser, with a course of guided lessons for high school students. It
+was inspired by Logisim. It works on Chromebooks, tablets and laptops, with nothing to
+install and no account.
 
-**Live site:** https://nat-160.github.io/LogicLearn/ (deployed from `main`)
+**Live site:** https://nat-160.github.io/LogicLearn/ (built from `main`)
 
-**Test version:** https://nat-160.github.io/LogicLearn/dev/ (deployed from `dev`; see
+**Test version:** https://nat-160.github.io/LogicLearn/dev/ (built from `dev`, see
 [docs/branches.md](docs/branches.md))
 
-## What's in Phase 1
+## Status (December 2026)
 
-- **Editor** – drag or tap gates (AND, OR, NOT, NAND, NOR, XOR, XNOR), switches and lights
-  onto the canvas; connect pins by dragging or by tapping one pin and then another; undo
-  and redo; wires and lights show 1 / 0 / unknown live.
-- **Truth table** – updates as you build; the row for the current switches is highlighted;
-  tap a row to try it; ✓ marks show which rows you have actually tested.
-- **Checker** – compares a circuit with a target on every row, marks the wrong rows, and
-  recognizes common mistakes (e.g. OR instead of XOR, XOR instead of "not both") from
-  research on student misconceptions (Herman et al., ICER '08).
-- **Lessons** – step-by-step lessons with locked starter parts, a limited parts list,
-  hints, steps that unlock in order, and "predict first" challenges. Phase 1 ships one
-  demo lesson: _NOT and AND_.
-- **Saving and sharing** – the sandbox saves itself in the browser; save/open circuit
-  files; share links that open a copy. Nothing is sent to a server.
-- **Accessibility** – high-contrast and dark themes (four in all), a dyslexia-friendly
-  font, built-in narration, screen reader support, and building circuits with the
-  keyboard alone. Preferences are saved on the device. See
-  [docs/accessibility.md](docs/accessibility.md).
-- **Ready for translation** – lesson text is organized by language (`en-US` now). See
-  [docs/translating.md](docs/translating.md).
+- **Phases 1 to 3 are done:** the editor, both units of lessons with their projects and
+  test-outs, and the teacher tools. Reports:
+  [Phase 1](docs/phase-1-report.md), [Phase 2](docs/phase-2-report.md),
+  [Phase 3](docs/phase-3-report.md).
+- **Phase 4 testing is done.** Three QA passes found 16 problems, all fixed with
+  regression tests ([docs/phase-4-qa-report.md](docs/phase-4-qa-report.md)).
+- **The Phase 4 stretch work was dropped:** memory circuits (latches and clocks), a
+  slow-motion view of signals moving through a circuit, and offline install.
+- **The lesson text is being finalized.** Most lesson files are still short draft notes.
+  Each one is rewritten in the author's voice and approved by the author one file at a
+  time ([docs/lesson-writing.md](docs/lesson-writing.md)). `npm run lessons:drafts` lists
+  the files still to do.
+
+## What it does
+
+### The editor
+
+- **Parts:** switches, push buttons, lights in four colours, a seven-segment display, and
+  seven gates (NOT, AND, OR, XOR, NAND, NOR and XNOR).
+- Drag or tap parts onto the canvas. Connect pins by dragging, or by tapping one pin and
+  then the other. Wires and lights show 1, 0 or unknown while you build.
+- In the sandbox, a gate can have 2, 3 or 4 inputs, and its symbol grows to match.
+- Undo and redo. Every action works with a mouse, with touch only, or with the keyboard
+  alone ("View and edit connections" wires parts without dragging, and "Circuit as text"
+  describes the whole circuit).
+
+### Truth tables and checking
+
+- The truth table fills in as you build. The row for the current switches is highlighted,
+  tapping a row tries it, and ✓ marks the rows you have tested.
+- The checker compares a circuit with a target rule on every row. When a row is wrong it
+  gives that row as an example ("with A = 0, B = 1, your circuit gives Y = 1, but the task
+  wants Y = 0") and can set the switches to it, so you can follow the signal through.
+- It recognizes common mistakes, such as OR used in place of XOR, and says what the mix-up
+  probably was. The list comes from research on how students misunderstand logic (Herman
+  et al., ICER '08).
+
+### Lessons
+
+The course follows [docs/curriculum-outline.md](docs/curriculum-outline.md).
+
+- **Unit 1, Gates and truth tables:** an editor tour, then Lesson 1 (Signals), Lesson 2
+  (NOT and AND), Lesson 3 (OR and XOR), Lesson 4 (From circuit to truth table) and a
+  design project.
+- **Unit 2, Building with gates:** Lesson 5 (NAND and NOR), Lesson 6 (XNOR, "if … then",
+  and English to logic), Lesson 7 (From truth table to circuit), Lesson 8 (Adders) and a
+  project that drives the seven-segment display.
+- **Test-outs:** students who already know a unit can try its challenges with no hints.
+  Passing counts the unit's lessons as done.
+
+Inside a lesson:
+
+- Steps open in order. Explain steps introduce an idea, guided steps build with locked
+  starter parts and a short parts list, and challenges leave more to the student.
+- **Prediction steps** ask the student to fill in a circuit's truth table before they see
+  it run. After a miss, "Try another circuit" gives a fresh one. If a circuit changes after
+  a student has started predicting, the answers are kept and marked "Circuit changed".
+- **Hints get more specific** as the student asks for more. The written hints remind them
+  of the idea. The last two are worked out from their own circuit: which part to look at,
+  then one wrong row walked through the gates. No hint gives the whole answer.
+- **Misconception feedback** names a likely mix-up when a wrong circuit matches one, and
+  may offer a short practice step on it.
+- **Walkthroughs** step through a finished circuit and explain why each part is there.
+- **Projects** offer briefs, or the student's own rule, and a checklist the grader marks.
+- Finishing a lesson shows a short celebration. Its sound is optional and off by default.
+
+### Progress, saving and sharing
+
+- Everything is saved in the browser, on the student's device. Nothing is sent anywhere.
+- Lessons open in course order. A teacher can let a student skip ahead by giving them a
+  lesson's unlock code.
+- Students can save their progress to a file and load it on another device.
+- The progress report (`#/report`) lists each lesson's status, with a completion code a
+  teacher can check.
+- The sandbox saves itself. Circuits can be downloaded as files, or shared as links that
+  open a copy.
+
+### Teacher view
+
+`#/teacher`, opened with the teacher code, has the printable teacher guide, an answer key
+for every step (with a link that opens each circuit in the sandbox), each lesson's unlock
+code and a completion-code checker. The codes discourage skipping ahead. They are not
+secure.
+
+### Accessibility and translation
+
+- Four themes (light and dark, each with a high-contrast version), a dyslexia-friendly
+  font, narration that reads lessons aloud, screen reader support, and building with the
+  keyboard alone. Automated accessibility scans run in every theme as part of the tests.
+  See [docs/accessibility.md](docs/accessibility.md).
+- Lesson text is kept apart from the lesson code, in a folder per language (`en-US` for
+  now). See [docs/translating.md](docs/translating.md).
 
 ## Quick start
 
 ```bash
-npm install
-npm run dev        # http://localhost:5173
-npm test           # unit tests
-npm run e2e        # end-to-end tests (Playwright)
+npm ci
+npm run dev
 ```
+
+Then open http://localhost:5173.
+
+## Commands
+
+| Command                  | What it does                                                 |
+| ------------------------ | ------------------------------------------------------------ |
+| `npm run dev`            | Local dev server                                             |
+| `npm test`               | Unit and content tests (Vitest)                              |
+| `npm run e2e`            | Browser tests (Playwright, mouse and touch; builds the app)  |
+| `npm run lint`           | ESLint                                                       |
+| `npm run typecheck`      | TypeScript, for the simulator, the app and the build scripts |
+| `npm run format`         | Prettier (`format:check` only reports)                       |
+| `npm run build`          | Build the live site                                          |
+| `npm run build:dev`      | Build the test version (its own saved-data names and banner) |
+| `npm run lessons:drafts` | List the lesson text files that are still drafts             |
+| `npm run lessons:review` | Check proposed lesson text before the author approves it     |
+
+CI runs lint, `format:check`, typecheck, the unit tests, both builds and the browser tests
+(Chromium, Firefox and WebKit) on every push and pull request.
 
 ## How it is built
 
 ```
-src/sim/       the simulation core: circuit model, parts, simulator, truth tables, checker
-src/editor/    the canvas (React Flow), palette, toolbar, truth table and check panels
-src/lessons/   lesson framework, progress, and lesson content (content/<lesson>/)
-src/storage/   localStorage, files and share links
-src/app/       pages and routing
-e2e/           Playwright tests (mouse and touch)
-docs/          project plan, curriculum outline, architecture and demo notes
+src/sim/        the simulation core: circuit model, parts, simulator, truth tables,
+                checker and project grader (no React or browser code)
+src/editor/     the canvas (React Flow), palette, toolbar, inspector, truth table
+                and check panels
+src/lessons/    lesson framework, steps, hints, progress, teacher view, and the
+                lesson content (content/<lesson>/)
+src/storage/    saving in the browser, files and share links
+src/app/        pages and routing
+src/settings/   display and accessibility preferences
+src/a11y/       screen reader announcements
+src/narration/  read-aloud
+src/i18n/       languages
+src/qa/         property tests that generate random circuits and data
+e2e/            Playwright tests (mouse and touch)
+scripts/        lesson text tools (drafts list, review check)
+docs/           plan, curriculum, reports and guides (listed below)
 ```
 
-Phase 1 status: [docs/phase-1-report.md](docs/phase-1-report.md). See [docs/architecture.md](docs/architecture.md) for how a switch flip becomes a lit
-light, and [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) for the full plan.
-
-TypeScript, React, React Flow, zustand, Vite, Vitest and Playwright. Deployed to GitHub
-Pages by GitHub Actions on every push to `main` (the live site) or `dev` (the test
+TypeScript, React, React Flow, zustand, Vite, Vitest and Playwright. GitHub Actions
+deploys to GitHub Pages on every push to `main` (the live site) or `dev` (the test
 version). Changes go through `dev` first: [docs/branches.md](docs/branches.md).
+
+## Docs
+
+- [PROJECT_PLAN.md](docs/PROJECT_PLAN.md): the full plan and the reasoning behind it
+- [curriculum-outline.md](docs/curriculum-outline.md): every lesson and its steps
+- [architecture.md](docs/architecture.md): how a switch flip becomes a lit light
+- [accessibility.md](docs/accessibility.md): themes, narration, keyboard use and text
+  alternatives
+- [translating.md](docs/translating.md): adding a language
+- [lesson-writing.md](docs/lesson-writing.md): the brief for writing the final lesson text
+- [branches.md](docs/branches.md): the live site, the test version and how changes reach
+  students
+- Phase plans and reports: [phase-1-report.md](docs/phase-1-report.md),
+  [phase-2-plan.md](docs/phase-2-plan.md), [phase-2-report.md](docs/phase-2-report.md),
+  [phase-3-plan.md](docs/phase-3-plan.md), [phase-3-report.md](docs/phase-3-report.md),
+  [phase-4-qa-report.md](docs/phase-4-qa-report.md)
+- Milestone demo notes: [1](docs/milestone-1-demo.md), [2](docs/milestone-2-demo.md),
+  [3](docs/milestone-3-demo.md)

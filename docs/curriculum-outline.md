@@ -155,9 +155,12 @@ Standards: IB CS A1.2.3 (purpose and use of logic gates), A1.2.4 (truth tables),
 
 ---
 
-## Stretch (Phase 4)
+## Stretch (Phase 4): dropped
 
-### Lesson 9: Memory – latches and clocks
+The author dropped the stretch work in December 2026, so Lesson 9 will not be built in
+this course. The outline stays here for later work.
+
+### Lesson 9: Memory – latches and clocks (dropped)
 
 - Explain: a loop can **remember**: the SR latch.
 - Guided: build an SR latch from two NOR gates; set and reset it.
