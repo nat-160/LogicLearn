@@ -10,7 +10,7 @@ import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { memo, useContext, useEffect } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { announce } from '../../a11y/announcer';
-import { getComponentDef, LIGHT_COLORS, SEGMENTS, type Value } from '../../sim';
+import { getComponentDef, LIGHT_COLORS, pinsOf, SEGMENTS, type Value } from '../../sim';
 import { describeDisplay } from '../describe';
 import { BlindContext, useEditor } from '../editorContext';
 import { partGeometry } from '../geometry';
@@ -92,7 +92,8 @@ function PartNodeView({ id, data, selected }: NodeProps<PartNode>) {
       />
     );
   } else {
-    body = <GateShape type={data.type} />;
+    // A gate's symbol grows with its number of inputs (2 to 4), like its pins.
+    body = <GateShape type={data.type} inputs={pinsOf(data.type, data.props).inputs.length} />;
   }
 
   return (

@@ -46,7 +46,7 @@ export function SandboxPage() {
         toolbarExtras={<FileActions store={store} />}
         side={
           <>
-            <Inspector />
+            <Inspector gateInputs />
             <TargetCheckPanel
               targetId={targetId}
               onTargetChange={setTargetId}

@@ -48,7 +48,7 @@ export function SharePage({ data }: { data: string }) {
         store={store}
         side={
           <>
-            <Inspector />
+            <Inspector gateInputs />
             <TruthTablePanel />
           </>
         }

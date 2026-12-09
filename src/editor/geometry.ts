@@ -40,8 +40,8 @@ export function partGeometry(type: string, props: Record<string, unknown> = {}):
     };
   }
   // Gates: 40px of height per input. A 2-input gate is 80×80 with inputs at y = 20 and
-  // 60 and its output at y = 40. (The drawn symbol is the 2-input one; 3- and 4-input
-  // gates arrive with a later phase.)
+  // 60 and its output at y = 40. A 3- or 4-input gate is taller (120 or 160) with its
+  // output still halfway down; shapes.tsx draws the symbol to match.
   const n = layout.inputs.length;
   const height = 40 * n;
   const pins: PartGeometry['pins'] = { out: { x: 80, y: height / 2, side: 'right' } };
