@@ -1,4 +1,5 @@
 /** Prediction mode (Lesson 4): fill in the truth table before the circuit shows it. */
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { light, press, seedProgress } from './helpers';
 
@@ -114,4 +115,67 @@ test('a prediction can be tapped (or clicked) in', async ({ page }, testInfo) =>
   );
   await expect(page.getByTestId('predict-predict-two-r0-o0-1')).toBeChecked();
   await expect(page.getByTestId('predict-predict-two-count')).toHaveText(/1 of 4 rows filled in/);
+});
+
+test.describe('a prediction made before the circuit was rewired', () => {
+  const key = 'logiclearn:predict:circuit-to-table/predict-two';
+
+  /** Start a prediction, then pretend a lesson update rewired the circuit since. */
+  async function startThenRewire(page: Page) {
+    await openLesson4(page, 2, ['count-the-rows']);
+    await page.getByTestId('predict-predict-two-r0-o0-0').check();
+    await expect
+      .poll(() => page.evaluate((k) => localStorage.getItem(k), key))
+      .toContain('"cells":[[0]');
+    await page.evaluate((k) => {
+      const saved = JSON.parse(localStorage.getItem(k)!);
+      localStorage.setItem(k, JSON.stringify({ ...saved, wiring: 'an older circuit' }));
+    }, key);
+    await page.reload();
+  }
+
+  test('is kept, with a note that opens by tap or click', async ({ page }, testInfo) => {
+    await startThenRewire(page);
+    const note = page.getByTestId('prediction-changed');
+    await expect(note.locator('summary')).toHaveText('⚠ Circuit changed');
+    await expect(page.getByTestId('predict-predict-two-r0-o0-0')).toBeChecked();
+    await expect(note.getByText(/Your answers are kept/)).toBeHidden();
+    await press(note.locator('summary'), testInfo);
+    await expect(note.getByText(/Your answers are kept/)).toBeVisible();
+
+    // Checking compares with the circuit as it is now, so the note is done with.
+    await predict(page, 'predict-two', [0, 1, 0, 0]);
+    await page.getByTestId('check-predictions').click();
+    await expect(page.getByTestId('predict-message')).toHaveText('All 4 rows right!');
+    await expect(note).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByTestId('predict-predict-two-row-1')).toContainText('✓');
+    await expect(note).toHaveCount(0);
+  });
+
+  test('the note has no serious accessibility problems in any theme', async ({ page }) => {
+    test.skip(!!test.info().project.use.hasTouch, 'one run is enough');
+    await startThenRewire(page);
+    for (const prefs of [
+      { contrast: 'standard', colorScheme: 'light' },
+      { contrast: 'standard', colorScheme: 'dark' },
+      { contrast: 'high', colorScheme: 'light' },
+      { contrast: 'high', colorScheme: 'dark' },
+    ]) {
+      await page.evaluate(
+        (p) => localStorage.setItem('logiclearn:prefs:v1', JSON.stringify(p)),
+        prefs,
+      );
+      await page.reload();
+      await page.getByTestId('prediction-changed').locator('summary').click();
+      const results = await new AxeBuilder({ page })
+        .include('[data-testid="prediction-changed"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      const serious = results.violations.filter(
+        (v) => v.impact === 'serious' || v.impact === 'critical',
+      );
+      expect(serious.map((v) => `${prefs.colorScheme}/${prefs.contrast}: ${v.id}`)).toEqual([]);
+    }
+  });
 });
