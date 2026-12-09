@@ -15,6 +15,7 @@ npm run lint           # ESLint
 npm run typecheck      # tsc -b (three projects: sim, app, node)
 npm run format         # Prettier
 npm run lessons:drafts # lesson text files still marked as drafts
+npm run lessons:review # check the lesson-writer's proposals (.lesson-review/)
 ```
 
 Before pushing: `npm run lint && npm run typecheck && npm test && npm run e2e`.
@@ -31,6 +32,8 @@ Before pushing: `npm run lint && npm run typecheck && npm test && npm run e2e`.
   and checker must not need changes for a new part. An output part may have several input
   pins (the seven-segment display): each pin becomes its own truth-table column, labelled
   `<label>.<pin>` (`D.a` … `D.g`). Props from files go through the part's `normalizeProps`.
+  Gates can have 2–4 inputs (`props.inputs`); only the sandbox's Inspector offers the
+  choice (`<Inspector gateInputs />`), so lesson steps keep 2-input gates.
 - **Loaded data is untrusted.** Files, share links and localStorage go through
   `parseCircuit`/`loadCircuit`, which rebuild the doc from checked fields.
 - **Editor state** lives in one zustand store per editor (`src/editor/store.ts`). Design
@@ -75,7 +78,8 @@ Before pushing: `npm run lint && npm run typecheck && npm test && npm run e2e`.
 - After a missed prediction challenge, "Try another circuit" moves to a circuit with an
   unseen truth table: once the step's own circuits are used, they return with their
   switch labels in another order (`predictVariants.ts`). Saved predictions are parsed in
-  `predictState.ts`.
+  `predictState.ts`. A prediction whose circuit was only rewired since is kept, with a
+  "Circuit changed" note (it remembers the `wiringFingerprint` it was made for).
 - Steps, unlock codes and teacher view follow saves made in other open tabs
   (`useOtherTabs`, `followOtherTabs`). Something loaded from another tab must not be
   saved again (`loadDoc(…, { quiet: true })`).
@@ -86,8 +90,12 @@ Before pushing: `npm run lint && npm run typecheck && npm test && npm run e2e`.
 - Text used by many lessons (unit titles, the gate reminder, misconception feedback,
   nudges) is in `src/lessons/content/_shared/<locale>/`. A new misconception id needs a
   `misconception-<id>.md` there (a content test checks it).
-- The course author writes the final lesson text. Placeholder text is short bullet points
-  and starts with `<!-- draft -->`; remove that line when the real text is in.
+- Placeholder text is short bullet points and starts with `<!-- draft -->`. The final
+  text is written in the author's voice by the `lesson-writer` agent through
+  **`/write-lesson-text`** (`.claude/skills/`), and the author approves each file in
+  review. Remove `<!-- draft -->` only through that review, after the author approved
+  that file. The brief is `docs/lesson-writing.md`. The author's voice handoff is private:
+  it is uploaded each session and never committed (`.gitignore` has `*Writing_Voice*`).
 - Every guided/challenge step needs a reference `solution`, and every project brief an
   `example` rule and circuit. `src/lessons/lessons.test.ts` checks that each solution
   passes, each starter fails, and spec labels are in truth-table order.
