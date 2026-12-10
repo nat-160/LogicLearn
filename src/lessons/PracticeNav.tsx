@@ -84,12 +84,19 @@ export function PracticeOffer({ lesson, practice }: { lesson: Lesson; practice: 
 /** "Watch how it works": the lesson's walkthrough, offered after a failed check. */
 /** `returnIndex`: the step to come back to after the walkthrough. */
 export function WalkthroughOffer({ lesson, returnIndex }: { lesson: Lesson; returnIndex: number }) {
-  if (!lesson.walkthrough) return null;
+  const { walkthrough } = lesson;
+  if (!walkthrough) return null;
+  // Not before the step that teaches the walkthrough's idea (Lesson 2's AND walkthrough
+  // isn't offered on the NOT steps).
+  const first = walkthrough.offerFrom
+    ? lesson.steps.findIndex((s) => s.id === walkthrough.offerFrom)
+    : 0;
+  if (returnIndex < first) return null;
   return (
     <p className="practice-offer" data-testid="walkthrough-offer">
       See the idea explained step by step:{' '}
       <a href={lessonViewHref(lesson.id, 'walkthrough', returnIndex + 1)}>
-        Watch how it works – {lesson.walkthrough.title}
+        Watch how it works – {walkthrough.title}
       </a>
     </p>
   );

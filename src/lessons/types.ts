@@ -119,6 +119,12 @@ export type PracticeDef = (BuildStepDef | PredictStepDef) & {
 export interface WalkthroughDef {
   /** The circuit to explain. Every part locked. */
   circuit: CircuitDoc;
+  /**
+   * The first step that offers the walkthrough: the step that teaches its idea (a step
+   * id). Earlier steps don't offer it, so it never explains a gate the lesson hasn't
+   * taught yet. Without it, every step offers it.
+   */
+  offerFrom?: string;
   frames: {
     /** Switch settings, by label; switches not listed are off. */
     inputs: Record<string, Bit>;

@@ -117,7 +117,7 @@ export function lookHint(doc: CircuitDoc, spec: CheckSpec): CircuitHint {
     const ids = error.componentIds ?? [];
     const text =
       error.code === 'UNCONNECTED_INPUT' && ids.length
-        ? `${ids.map((id) => name(doc, id)).join(', ')} ${ids.length === 1 ? 'has an input' : 'have inputs'} that ${ids.length === 1 ? "isn't" : "aren't"} connected (shown as a gray dashed X).`
+        ? `${ids.map((id) => name(doc, id)).join(', ')} ${ids.length === 1 ? 'has an input' : 'have inputs'} that ${ids.length === 1 ? "isn't" : "aren't"} connected, so ${ids.length === 1 ? 'that input is' : 'those inputs are'} unknown (X).`
         : error.message;
     return { text: `Look here first: ${text}`, ...(ids.length && { partIds: [...ids] }) };
   }

@@ -146,6 +146,12 @@ describe.each(LESSON_DEFS.map((l) => [l.id, l] as const))('lesson %s', (_id, def
         for (const caption of walkthrough.captions) expect(caption.length).toBeGreaterThan(20);
       });
 
+      if (walkthrough.offerFrom) {
+        it('is offered from one of its own steps', () => {
+          expect(lesson.steps.map((s) => s.id)).toContain(walkthrough.offerFrom);
+        });
+      }
+
       it('never shows the answer to a step or practice in its lesson', () => {
         // Walkthroughs are offered while students work, so they mustn't give away a
         // prediction, a challenge, or a guided build's circuit. (A single gate the explain

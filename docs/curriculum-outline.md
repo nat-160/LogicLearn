@@ -64,7 +64,7 @@ Standards: IB CS A1.2.3 (purpose and use of logic gates), A1.2.4 (truth tables),
 ### Lesson 1: Signals – on/off, 0/1
 
 - Explain: computers use signals that are on (1) or off (0); switches are inputs, lights are outputs.
-- Explain: **X means "not connected"** – a gray dashed wire; a light shows "?".
+- Explain: **X means "not connected"** – a wire carrying X is dashed; a light shows "?".
 - Guided: two switches, two lights; label them (A, B, Y, Z); wire A→Y and B→Z.
 - Challenge: "Light Y shows A, and light Z shows A too" (fan-out: one output to two inputs).
 - Standards: A1.2.3.

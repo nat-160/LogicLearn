@@ -70,7 +70,8 @@ Before pushing: `npm run lint && npm run typecheck && npm test && npm run e2e`.
   numbered steps, offered after a matching mistake (`for`) on the steps in `from`. Their
   text is `<locale>/practice-<id>.md`; they never count towards finishing a lesson.
 - A lesson's `walkthrough` (a locked circuit plus frames) is explained in
-  `<locale>/walkthrough.md`: one caption per frame after `<!-- frames -->`.
+  `<locale>/walkthrough.md`: one caption per frame after `<!-- frames -->`. Its `offerFrom`
+  names the step that teaches its idea: earlier steps don't offer it.
 - `kind: 'test-out'` lessons reuse a unit's build challenges (`reuseStep`) under new ids
   and have no hints; passing one counts the unit's required lessons as done (`gating.ts`).
   A test-out's prediction challenge needs circuits of its own: a test checks that none of

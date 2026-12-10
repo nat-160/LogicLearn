@@ -201,6 +201,7 @@ export const xnorIfThenLesson: LessonDef = {
     },
   ],
   walkthrough: {
+    offerFrom: 'if-then', // not before the step that teaches its idea
     // "If A then B" built another way: NOT (A AND NOT B) – "it is not the case that A
     // happens and B doesn't". (The build step uses NOT and OR.)
     circuit: buildCircuit({

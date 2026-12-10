@@ -33,7 +33,10 @@ describe('hints worked out from the circuit', () => {
       ],
     });
     const hint = lookHint(loose, AND);
-    expect(hint.text).toMatch(/^Look here first: /);
+    expect(hint.text).toBe(
+      "Look here first: AND gate 1 has an input that isn't connected, so that input is unknown (X).",
+    );
+    expect(hint.text).not.toMatch(/gr[ae]y/); // no colour words: the text is read aloud
     expect(hint.partIds).toEqual(['and-1']);
     expect(rowHint(loose, AND).row).toBeUndefined();
   });

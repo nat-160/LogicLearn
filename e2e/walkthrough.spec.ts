@@ -46,10 +46,18 @@ test('a failed check offers the walkthrough, which steps through the rows', asyn
   await expect(page).toHaveURL(/#\/lesson\/or-xor\/4$/);
 });
 
-test('explain steps offer the walkthrough too', async ({ page }) => {
-  await seedProgress(page, ['not-and/challenge']);
-  await page.goto('#/lesson/or-xor/1');
-  await expect(page.getByTestId('walkthrough-offer')).toContainText('Watch how it works');
+test('explain steps offer the walkthrough too, from the step that teaches its idea', async ({
+  page,
+}) => {
+  // Lesson 2's walkthrough explains AND, so the NOT steps before "meet-and" don't offer it.
+  await seedProgress(page, ['not-and/what-is-a-gate', 'not-and/build-not']);
+  await page.goto('#/lesson/not-and/1');
+  await expect(page.getByTestId('continue')).toBeVisible();
+  await expect(page.getByTestId('walkthrough-offer')).toHaveCount(0);
+  await page.goto('#/lesson/not-and/3');
+  await expect(page.getByTestId('walkthrough-offer')).toContainText(
+    'Watch how it works – How AND decides',
+  );
 });
 
 test('the walkthrough goes back to the step it was opened from, even a finished one', async ({
@@ -62,11 +70,11 @@ test('the walkthrough goes back to the step it was opened from, even a finished 
     'or-xor/exclusive-or',
     'or-xor/build-xor',
   ]);
-  await page.goto('#/lesson/or-xor/2'); // back on a finished step, trying something else
+  await page.goto('#/lesson/or-xor/4'); // back on a finished step, trying something else
   for (const row of [1, 2, 3]) await press(page.getByTestId(`tt-row-${row}`), testInfo);
   await press(page.getByTestId('check-button'), testInfo); // nothing built: a failed check
   await press(page.getByTestId('walkthrough-offer').getByRole('link'), testInfo);
-  await expect(page.getByTestId('walkthrough-back')).toHaveText('← Back to step 2');
+  await expect(page.getByTestId('walkthrough-back')).toHaveText('← Back to step 4');
   await press(page.getByTestId('walkthrough-back'), testInfo);
-  await expect(page).toHaveURL(/#\/lesson\/or-xor\/2$/);
+  await expect(page).toHaveURL(/#\/lesson\/or-xor\/4$/);
 });

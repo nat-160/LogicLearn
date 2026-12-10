@@ -119,6 +119,7 @@ export const orXorLesson: LessonDef = {
     },
   ],
   walkthrough: {
+    offerFrom: 'exclusive-or', // not before the step that teaches its idea
     // The XOR gate row by row (the explain step's example), compared with OR in words.
     circuit: gateExample('XOR walkthrough', 'XOR'),
     frames: frames(['A', 'B'], ['00', '01', '10', '11', '11'], ['g']),

@@ -231,7 +231,7 @@ export function check(doc: CircuitDoc, spec: CheckSpec): CheckResult {
     diagnostics.push({
       code: 'UNCONNECTED_INPUT',
       severity: 'warning',
-      message: 'Some inputs are not connected to anything (shown as gray dashed X).',
+      message: 'Some inputs are not connected to anything, so their values are unknown (X).',
       componentIds: loose.map((c) => c.id),
     });
   }

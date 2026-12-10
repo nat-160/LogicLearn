@@ -107,6 +107,7 @@ export const notAndLesson: LessonDef = {
     },
   ],
   walkthrough: {
+    offerFrom: 'meet-and', // not before the step that teaches its idea
     // AND row by row: it is 1 only when every input is 1.
     circuit: gateExample('AND walkthrough', 'AND'),
     frames: frames(['A', 'B'], ['00', '01', '10', '11'], ['g']),
