@@ -78,4 +78,9 @@ These are checked by `npm run lessons:review` (and `npm test` once a file is in 
 General rules the author set while proofreading. They apply to every file from then on.
 (A preference about the author's personal voice belongs in their handoff instead.)
 
-- _None yet._
+- **"Tap" covers a click too.** Say "tap" for both touch and mouse. The editor tour says
+  once that a click works the same way, so later lessons don't write "tap or click".
+- **Keyboard steps get their own paragraph.** Put them in one short paragraph that starts
+  with **With a keyboard:**, after the touch and mouse steps, so other students can skip it.
+- **Ctrl shortcuts only.** Give the Windows and Chromebook keys (Ctrl+Z, Ctrl+Shift+Z) and
+  leave out the Mac Cmd versions, to keep the text short.
