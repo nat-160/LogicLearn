@@ -48,8 +48,32 @@ describe('hints worked out from the circuit', () => {
   it('notice an output wired straight to a switch', () => {
     const straight = buildCircuit({ parts: io, wires: [['A', 'Y']] });
     expect(lookHint(straight, AND).text).toMatch(
-      /^Y is wired straight to Switch A, so it copies it/,
+      /^Y is wired straight to Switch A, so it copies it.*Does the task need a gate in between\?$/,
     );
+  });
+
+  it('ask which input to copy, not about a gate, when the task is a copy of an input', () => {
+    // Lesson 1's "Label and wire": Y copies A and Z copies B, here wired the wrong way round.
+    const copy = {
+      inputs: ['A', 'B'],
+      outputs: ['Y', 'Z'],
+      expected: rowsFrom(2, (x, y) => [x, y]),
+    };
+    const swapped = buildCircuit({
+      parts: [...io, { id: 'Z', type: 'LIGHT' }],
+      wires: [
+        ['A', 'Z'],
+        ['B', 'Y'],
+      ],
+    });
+    const hint = lookHint(swapped, copy);
+    expect(hint.text).toBe(
+      'Y is wired straight to Switch B, so it copies it – and Y is wrong in 2 of 4 rows. Which input does the task want Y to copy?',
+    );
+    expect(hint.text).not.toMatch(/gate/);
+    // "Try one row" has no gate to walk through, so it says the same, with a row to try.
+    expect(rowHint(swapped, copy).text).toBe(hint.text);
+    expect(rowHint(swapped, copy).row).toBeDefined();
   });
 
   it('walk through one wrong row, gate by gate, and leave the fix to the student', () => {

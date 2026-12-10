@@ -135,8 +135,13 @@ export function lookHint(doc: CircuitDoc, spec: CheckSpec): CircuitHint {
   if (!driver) return { text: `${wrong}. What is it connected to?` };
   const driverDef = findComponentDef(findComponent(doc, driver)?.type ?? '');
   if (driverDef?.io === 'input') {
+    // When the task's column for this output is a copy of one input, a gate would be the
+    // wrong idea (Lesson 1 has no gates): it is just wired to the wrong input.
+    const question = copiesAnInput(spec, label)
+      ? `Which input does the task want ${label} to copy?`
+      : 'Does the task need a gate in between?';
     return {
-      text: `${label} is wired straight to ${name(doc, driver)}, so it copies it – and ${wrong}. Does the task need a gate in between?`,
+      text: `${label} is wired straight to ${name(doc, driver)}, so it copies it – and ${wrong}. ${question}`,
       partIds: [driver],
     };
   }
@@ -181,6 +186,15 @@ export function rowHint(doc: CircuitDoc, spec: CheckSpec): CircuitHint {
     row: { labels: [...labels], bits: [...example.inputs] },
     ...(out && { partIds: [...path].filter((id) => id !== out.id && !isInput(doc, id)) }),
   };
+}
+
+/** True when the task wants this output to equal one of its inputs in every row. */
+function copiesAnInput(spec: CheckSpec, label: string): boolean {
+  const o = spec.outputs.indexOf(label);
+  return (
+    o >= 0 &&
+    spec.inputs.some((_, i) => spec.expected.every((row) => row.outputs[o] === row.inputs[i]))
+  );
 }
 
 const isInput = (doc: CircuitDoc, id: string) =>

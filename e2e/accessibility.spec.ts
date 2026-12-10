@@ -393,6 +393,52 @@ test.describe('without a pointer', () => {
     await expect(page.getByTestId('announcer')).toContainText('Correct! Every row matches.');
   });
 
+  test('Lesson 1 "Label and wire" can be done with the keyboard, as its text says', async ({
+    page,
+  }) => {
+    await seedProgress(page, ['signals/on-and-off', 'signals/unknown-x']);
+    await page.goto('#/lesson/signals/3');
+
+    // The lesson text: "Tab to light L1 and press Enter to select it, then Tab on to the
+    // Label box, type Y and press Enter."
+    for (const [from, to] of [
+      ['L1', 'Y'],
+      ['L2', 'Z'],
+    ]) {
+      await page.getByRole('group', { name: new RegExp(`^Light ${from}`) }).focus();
+      await page.keyboard.press('Enter');
+      const labelBox = page.getByTestId('label-input');
+      await expect(labelBox).toBeVisible();
+      let tabs = 0;
+      while (!(await labelBox.evaluate((el) => el === document.activeElement)) && tabs < 10) {
+        await page.keyboard.press('Tab');
+        tabs++;
+      }
+      await expect(labelBox).toBeFocused();
+      await page.keyboard.press('ControlOrMeta+A');
+      await page.keyboard.type(to);
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('group', { name: new RegExp(`^Light ${to}`) })).toHaveCount(1);
+    }
+
+    // "open View and edit connections, choose Switch A under From output and Light Y under
+    // To input, and press Connect, then do the same for B and Z."
+    await page.locator('summary', { hasText: 'View and edit connections' }).press('Enter');
+    for (const [from, to] of [
+      ['A', 'Y'],
+      ['B', 'Z'],
+    ]) {
+      await page.getByTestId('connect-from').selectOption({ label: `Switch ${from}` });
+      await page.getByTestId('connect-to').selectOption({ label: `Light ${to}` });
+      await page.getByTestId('connect-button').press('Enter');
+    }
+
+    // "To try a row, Tab to it in the Truth table and press Enter."
+    for (let row = 0; row < 4; row++) await page.getByTestId(`tt-row-${row}`).press('Enter');
+    await page.getByTestId('check-button').press('Enter');
+    await expect(page.getByTestId('check-result')).toContainText('Correct');
+  });
+
   test('parts and wires on the canvas have names, and deleting keeps focus nearby', async ({
     page,
   }) => {
