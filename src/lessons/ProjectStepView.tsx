@@ -263,7 +263,7 @@ function RulePanel({
       )}
       <PredictTable
         id={`rule-${brief.id}`}
-        caption={`The rule for ${brief.title}. Inputs: ${brief.inputs.join(', ')}. Outputs: ${brief.outputs.join(', ')}.`}
+        caption={`${brief.title}: ${fixed ? 'the rule' : 'your rule'}. Inputs: ${brief.inputs.join(', ')}. Outputs: ${brief.outputs.join(', ')}.`}
         inputs={brief.inputs}
         outputs={brief.outputs}
         rows={allInputRows(brief.inputs.length)}
@@ -405,6 +405,15 @@ function ProjectPanel({
       <div className="lesson-actions">
         <button type="button" className="primary" onClick={onCheck} data-testid="check-project">
           Check my project
+        </button>
+        {/* Back to the brief's own parts. The rule stays: it's saved with the circuit and
+            only the circuit is replaced. */}
+        <button
+          type="button"
+          onClick={() => store.getState().loadDoc(brief.starter, { keepHistory: true })}
+          title="Go back to the brief's starting circuit, keeping your rule (you can undo this)"
+        >
+          Start over
         </button>
       </div>
       {message && (

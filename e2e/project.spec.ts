@@ -1,6 +1,6 @@
 /** The Unit 1 project: write your own rule, build it, and get a checklist from the grader. */
 import { expect, test, type Page } from '@playwright/test';
-import { addPart, connect, seedProgress } from './helpers';
+import { addPart, connect, press, seedProgress } from './helpers';
 
 async function openProject(page: Page) {
   await seedProgress(page, [
@@ -78,11 +78,29 @@ test('the voting machine: a rule that ignores a judge is caught before building'
   // Y = A: only judge A matters (rows 0-7 are A,B,C = 000 … 111).
   for (const r of [1, 2, 3]) await page.getByTestId(`rule-voting-r${r}-o0-0`).check();
   for (const r of [4, 5, 6]) await page.getByTestId(`rule-voting-r${r}-o0-1`).check();
-  await expect(page.getByText('Your rule never uses B – should it matter?')).toBeVisible();
+  await expect(page.getByText('Your rule never uses B. Should it matter?')).toBeVisible();
 
   // Each brief keeps its own work: back to the door alarm, which is still blank.
   await page.getByTestId('brief-door-alarm').check();
   await expect(page.getByTestId('rule-door-alarm-count')).toHaveText('6 of 8 rows filled in');
   await page.getByTestId('brief-voting').check();
   await expect(page.getByTestId('rule-voting-count')).toHaveText('8 of 8 rows filled in');
+});
+
+test('Start over takes the circuit back to the brief and keeps the rule', async ({
+  page,
+}, testInfo) => {
+  await openProject(page);
+  await page.getByTestId('rule-door-alarm-r2-o0-1').check();
+  await page.getByTestId('rule-door-alarm-r6-o0-1').check();
+  await addPart(page, testInfo, 'AND'); // and-1
+  await expect(page.getByTestId('pin-and-1-out')).toBeVisible();
+
+  await press(page.getByRole('button', { name: 'Start over' }), testInfo);
+  await expect(page.getByTestId('pin-and-1-out')).toHaveCount(0);
+  await expect(page.getByTestId('pin-L-in')).toBeVisible(); // the brief's own parts stay
+  await expect(page.getByTestId('rule-door-alarm-count')).toHaveText('8 of 8 rows filled in');
+
+  await press(page.getByRole('button', { name: 'Undo' }), testInfo); // it can be undone
+  await expect(page.getByTestId('pin-and-1-out')).toBeVisible();
 });
