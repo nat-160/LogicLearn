@@ -484,6 +484,26 @@ describe('lessons and units', () => {
     }
   });
 
+  it('circuits the student only reads (predictions, walkthroughs) use gates taught by then', () => {
+    // These circuits can't be changed, so a gate the student hasn't met would leave them
+    // stuck, and the Gate reminder would have no card for it. A test-out comes before its
+    // unit's lessons and tests what they teach, so their gates count for it.
+    LESSON_DEFS.forEach((def, index) => {
+      const taught = LESSON_DEFS.filter(
+        (l, i) => i <= index || (def.kind === 'test-out' && l.unit === def.unit),
+      ).flatMap((l) => l.introduces ?? []);
+      const read = [
+        ...[...def.steps, ...(def.practice ?? [])].filter(isPredictStep).flatMap((s) => s.circuits),
+        ...(def.walkthrough ? [def.walkthrough.circuit] : []),
+      ];
+      for (const circuit of read) {
+        for (const part of gateParts(circuit)) {
+          expect(taught, `${def.id}: ${circuit.name}`).toContain(part.type);
+        }
+      }
+    });
+  });
+
   it('shared texts only use the placeholders that are filled in', () => {
     for (const file of listLessonFiles().filter((f) => f.lesson === SHARED_FOLDER)) {
       const text = findSharedText(file.name, file.locale);

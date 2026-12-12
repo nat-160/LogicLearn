@@ -134,24 +134,27 @@ export const circuitToTableLesson: LessonDef = {
             ['or-1', 'Y'],
           ],
         ),
-        // NOT (A OR B) OR (B AND C)
+        // NOT (A OR B) OR (B AND C). An OR gate then a NOT gate, not a NOR: NOR isn't
+        // taught until Lesson 5, and this circuit can't be changed.
         fixed(
           'NOT (A OR B) OR (B AND C)',
           [
             ...switches(['A', 'B', 'C']),
-            { id: 'nor-1', type: 'NOR', at: [6, 0] },
+            { id: 'or-1', type: 'OR', at: [6, 0] },
+            { id: 'not-1', type: 'NOT', at: [12, 1] },
             { id: 'and-1', type: 'AND', at: [6, 5] },
-            { id: 'or-1', type: 'OR', at: [13, 1] },
-            { id: 'Y', type: 'LIGHT', at: [20, 2] },
+            { id: 'or-2', type: 'OR', at: [17, 1] },
+            { id: 'Y', type: 'LIGHT', at: [23, 2] },
           ],
           [
-            ['A', 'nor-1.in0'],
-            ['B', 'nor-1.in1'],
+            ['A', 'or-1.in0'],
+            ['B', 'or-1.in1'],
+            ['or-1', 'not-1'],
             ['B', 'and-1.in0'],
             ['C', 'and-1.in1'],
-            ['nor-1', 'or-1.in0'],
-            ['and-1', 'or-1.in1'],
-            ['or-1', 'Y'],
+            ['not-1', 'or-2.in0'],
+            ['and-1', 'or-2.in1'],
+            ['or-2', 'Y'],
           ],
         ),
       ],
