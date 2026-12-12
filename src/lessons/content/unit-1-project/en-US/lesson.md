@@ -1,5 +1,3 @@
-<!-- draft -->
-
 # Design a circuit
 
-Choose a job, decide how your circuit should behave, and build it.
+Build a door alarm or a voting machine from the gates you know, with part of its truth table left for you to decide.
