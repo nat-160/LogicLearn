@@ -22,7 +22,7 @@ import {
   type Value,
 } from '../sim';
 
-/** A part's spoken name: "Switch A", "Light Y", "AND gate 1" (from id "and-1"), "NOT gate n". */
+/** A part's spoken name: "Switch A", "Light Y", "AND gate 1" (from id "and-1"). */
 export function partName(c: ComponentInstance): string {
   const def = findComponentDef(c.type);
   if (!def) return c.id;

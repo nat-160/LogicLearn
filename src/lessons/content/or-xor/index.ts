@@ -7,7 +7,7 @@
  */
 import { buildCircuit, rowsFrom } from '../../../sim';
 import type { LessonDef } from '../../types';
-import { b, frames, gateExample, io, twoGates } from '../helpers';
+import { b, frames, gateExample, gateId, io, twoGates } from '../helpers';
 
 const twoToOne = (name: string) => buildCircuit({ name, parts: io(['A', 'B'], ['Y']) });
 
@@ -122,6 +122,6 @@ export const orXorLesson: LessonDef = {
     offerFrom: 'exclusive-or', // not before the step that teaches its idea
     // The XOR gate row by row (the explain step's example), compared with OR in words.
     circuit: gateExample('XOR walkthrough', 'XOR'),
-    frames: frames(['A', 'B'], ['00', '01', '10', '11', '11'], ['g']),
+    frames: frames(['A', 'B'], ['00', '01', '10', '11', '11'], [gateId('XOR')]),
   },
 };

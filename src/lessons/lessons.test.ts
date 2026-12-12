@@ -490,6 +490,23 @@ describe('lessons and units', () => {
     expect(at('test-out-2')).toEqual(['NOT', 'AND', 'OR', 'XOR', 'NAND', 'NOR', 'XNOR']);
   });
 
+  it('numbers every gate in a lesson circuit, so Circuit as text says "AND gate 1"', () => {
+    // Circuit as text names a gate by the number at the end of its id, so an id like "g"
+    // would be read out as "AND gate g".
+    const circuits = (value: unknown): CircuitDoc[] => {
+      if (typeof value !== 'object' || value === null) return [];
+      if ('components' in value && Array.isArray(value.components)) return [value as CircuitDoc];
+      return Object.values(value).flatMap(circuits);
+    };
+    for (const def of LESSON_DEFS) {
+      for (const circuit of circuits(def)) {
+        for (const part of gateParts(circuit)) {
+          expect(part.id, `${def.id}: ${circuit.name}`).toMatch(/-\d+$/);
+        }
+      }
+    }
+  });
+
   it('lessons only introduce real gates', () => {
     for (const def of LESSON_DEFS) {
       for (const type of def.introduces ?? []) expect(GATE_TYPES, def.id).toContain(type);

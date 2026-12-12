@@ -167,20 +167,20 @@ export const circuitToTableLesson: LessonDef = {
       parts: [
         { id: 'A', type: 'SWITCH', at: [0, 0], locked: true },
         { id: 'B', type: 'SWITCH', at: [0, 4], locked: true },
-        { id: 'n', type: 'NOT', at: [6, 3], locked: true },
-        { id: 'g', type: 'OR', at: [12, 0], locked: true },
+        { id: 'not-1', type: 'NOT', at: [6, 3], locked: true },
+        { id: 'or-1', type: 'OR', at: [12, 0], locked: true },
         { id: 'Y', type: 'LIGHT', at: [19, 1], locked: true },
       ],
       wires: [
-        ['A', 'g.in0'],
-        ['B', 'n'],
-        ['n', 'g.in1'],
-        ['g', 'Y'],
+        ['A', 'or-1.in0'],
+        ['B', 'not-1'],
+        ['not-1', 'or-1.in1'],
+        ['or-1', 'Y'],
       ],
     }),
     frames: [
-      ...frames(['A', 'B'], ['00'], ['n']),
-      ...frames(['A', 'B'], ['00', '01', '10', '11'], ['g']),
+      ...frames(['A', 'B'], ['00'], ['not-1']),
+      ...frames(['A', 'B'], ['00', '01', '10', '11'], ['or-1']),
     ],
   },
 };
