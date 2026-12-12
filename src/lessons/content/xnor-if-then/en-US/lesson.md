@@ -1,5 +1,3 @@
-<!-- draft -->
+# XNOR, "if … then" and rules in words
 
-# XNOR, "if … then", and English → logic
-
-When inputs match, what "if … then" really promises, and how to turn rules in words into a circuit.
+Find out when two inputs "match" and when an "if … then" rule is really broken, and turn rules written in words into a circuit.

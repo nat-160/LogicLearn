@@ -56,8 +56,8 @@ The course follows [docs/curriculum-outline.md](docs/curriculum-outline.md).
 - **Unit 1, Gates and truth tables:** an editor tour, then Lesson 1 (Signals), Lesson 2
   (NOT and AND), Lesson 3 (OR and XOR), Lesson 4 (From circuit to truth table) and a
   design project.
-- **Unit 2, Building with gates:** Lesson 5 (NAND and NOR), Lesson 6 (XNOR, "if … then",
-  and English to logic), Lesson 7 (From truth table to circuit), Lesson 8 (Adders) and a
+- **Unit 2, Building with gates:** Lesson 5 (NAND and NOR), Lesson 6 (XNOR, "if … then"
+  and rules in words), Lesson 7 (From truth table to circuit), Lesson 8 (Adders) and a
   project that drives the seven-segment display.
 - **Test-outs:** students who already know a unit can try its challenges with no hints.
   Passing counts the unit's lessons as done.
