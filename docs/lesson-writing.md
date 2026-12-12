@@ -51,8 +51,9 @@ These are checked by `npm run lessons:review` (and `npm test` once a file is in 
   it has none (test-outs and explain steps have no hints). A different number of hints is
   allowed, but say why in the notes.
 - **Hints never give the whole answer.** They remind the student of the idea and point at
-  where to look. Two more hints are worked out from the student's own circuit by the app,
-  after the written ones. No hint starts with "Show me how".
+  where to look. On build steps, two more hints are worked out from the student's own
+  circuit by the app, after the written ones. Project briefs get none of those, so a
+  brief's written hints are all the help there is. No hint starts with "Show me how".
 - A walkthrough keeps exactly one caption per frame, in order.
 - Keep `{placeholders}` such as `{output}`, `{tried}` or `{total}` exactly as they are.
 - Every picture needs a description: `![what it shows](picture.png)`.
