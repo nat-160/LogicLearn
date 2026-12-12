@@ -29,7 +29,7 @@ function tableOf(circuit: CircuitDoc) {
   if (!result.ok) throw new Error(`${circuit.name}: too many inputs`);
   return result.table;
 }
-import { LESSON_DEFS, UNITS } from './catalog';
+import { introducedGates, LESSON_DEFS, UNITS } from './catalog';
 import { LESSON_BITS } from './codes';
 import {
   findLessonFile,
@@ -478,6 +478,18 @@ describe('lessons and units', () => {
     }
   });
 
+  it("the Gate reminder shows the gates taught so far, and a test-out its own unit's", () => {
+    const at = (id: string) =>
+      introducedGates(
+        LESSON_DEFS,
+        LESSON_DEFS.findIndex((l) => l.id === id),
+      );
+    expect(at('signals')).toEqual([]);
+    expect(at('not-and')).toEqual(['NOT', 'AND']);
+    expect(at('test-out-1')).toEqual(['NOT', 'AND', 'OR', 'XOR']);
+    expect(at('test-out-2')).toEqual(['NOT', 'AND', 'OR', 'XOR', 'NAND', 'NOR', 'XNOR']);
+  });
+
   it('lessons only introduce real gates', () => {
     for (const def of LESSON_DEFS) {
       for (const type of def.introduces ?? []) expect(GATE_TYPES, def.id).toContain(type);
@@ -486,12 +498,9 @@ describe('lessons and units', () => {
 
   it('circuits the student only reads (predictions, walkthroughs) use gates taught by then', () => {
     // These circuits can't be changed, so a gate the student hasn't met would leave them
-    // stuck, and the Gate reminder would have no card for it. A test-out comes before its
-    // unit's lessons and tests what they teach, so their gates count for it.
+    // stuck, and the Gate reminder would have no card for it.
     LESSON_DEFS.forEach((def, index) => {
-      const taught = LESSON_DEFS.filter(
-        (l, i) => i <= index || (def.kind === 'test-out' && l.unit === def.unit),
-      ).flatMap((l) => l.introduces ?? []);
+      const taught = introducedGates(LESSON_DEFS, index);
       const read = [
         ...[...def.steps, ...(def.practice ?? [])].filter(isPredictStep).flatMap((s) => s.circuits),
         ...(def.walkthrough ? [def.walkthrough.circuit] : []),

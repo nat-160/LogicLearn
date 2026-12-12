@@ -71,8 +71,14 @@ export function findLesson(id: string, locale: string): Lesson | undefined {
 
 /**
  * The gates taught so far: every gate `introduces`d by the lessons up to and including
- * `lessons[index]`, in the order they were taught (for the gate reminder card).
+ * `lessons[index]`, in the order they were taught (for the gate reminder card). A test-out
+ * comes before its unit's lessons but tests what they teach, so their gates count for it.
  */
-export function introducedGates(lessons: readonly Lesson[], index: number): string[] {
-  return [...new Set(lessons.slice(0, index + 1).flatMap((l) => l.introduces ?? []))];
+export function introducedGates(
+  lessons: readonly Pick<LessonDef, 'kind' | 'unit' | 'introduces'>[],
+  index: number,
+): string[] {
+  const testOut = lessons[index]?.kind === 'test-out' ? lessons[index] : undefined;
+  const taught = lessons.filter((l, i) => i <= index || (testOut && l.unit === testOut.unit));
+  return [...new Set(taught.flatMap((l) => l.introduces ?? []))];
 }

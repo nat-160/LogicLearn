@@ -66,7 +66,11 @@ export function NextStepButton({
       onClick={() => goNext(lesson, index)}
       data-testid="next-step"
     >
-      {isLast ? 'Finish lesson ✔' : 'Next step →'}
+      {isLast
+        ? lesson.kind === 'test-out'
+          ? 'Finish test-out ✔'
+          : 'Finish lesson ✔'
+        : 'Next step →'}
     </button>
   );
 }
