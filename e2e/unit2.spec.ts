@@ -58,7 +58,7 @@ test('the number display project: one brief, a fixed rule, and a checklist', asy
   await page.getByTestId('check-project').click();
   // Nothing is connected yet: one checklist item, and the checker's message below it.
   await expect(page.getByTestId('project-result').locator('li')).toHaveText([
-    '✗ Not yet: Your circuit isn’t finished yet – see the messages below.',
+    '✗ Not yet: Your circuit isn’t finished yet. See the messages below.',
     /Is everything connected\?/,
   ]);
 });

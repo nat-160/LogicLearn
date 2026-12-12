@@ -168,7 +168,7 @@ function StatusBanner() {
     return (
       // No role="alert": useEditorAnnouncements announces this once (assertively).
       <div className="banner banner-error">
-        This circuit never settles – the red parts keep flipping on and off.
+        This circuit never settles: the red parts keep flipping on and off.
       </div>
     );
   }

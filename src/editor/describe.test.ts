@@ -26,7 +26,7 @@ describe('describeCircuit', () => {
         'Switch A: on (1)',
         'Switch B: off (0)',
         'AND gate 1: output is unknown',
-        'Light Y: unknown – check its wire',
+        'Light Y: unknown, so check its wire',
       ],
       wires: [
         { id: doc.wires[0].id, text: 'Switch A → AND gate 1, input 1' },

@@ -177,7 +177,9 @@ describe('check()', () => {
     });
     const result = check(doc, NAND);
     expect(result.pass).toBe(false);
-    expect(result.diagnostics.find((d) => d.code === 'HAS_CYCLE')?.message).toMatch(/later lesson/);
+    expect(result.diagnostics.find((d) => d.code === 'HAS_CYCLE')?.message).toMatch(
+      /this course doesn’t cover them/,
+    );
   });
 
   it('warns about extra inputs and keeps them off during the check', () => {

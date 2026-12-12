@@ -100,7 +100,7 @@ const MISSED_ALL_ZEROS: Misconception = {
 const INVERTED_OUTPUT: Misconception = {
   id: 'inverted-output',
   summary: 'Output {output} is the opposite of what the rule wants, in every row.',
-  hint: 'Is there one NOT too many – or one missing – on the way to {output}?',
+  hint: 'Is there one NOT too many, or one missing, on the way to {output}?',
 };
 
 const IGNORES_INPUT: Misconception = {

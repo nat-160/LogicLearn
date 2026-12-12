@@ -224,7 +224,7 @@ function PredictSide({
       say(`${check.rowsRight} of ${check.rows} rows right. The wrong rows are marked.`);
     else
       say(
-        `${check.rowsRight} of ${check.rows} rows right. The wrong rows are marked – try another circuit to show you've got it.`,
+        `${check.rowsRight} of ${check.rows} rows right. The wrong rows are marked. Try another circuit to show you've got it.`,
       );
   };
 

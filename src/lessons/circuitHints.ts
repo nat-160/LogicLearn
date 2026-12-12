@@ -141,7 +141,7 @@ export function lookHint(doc: CircuitDoc, spec: CheckSpec): CircuitHint {
       ? `Which input does the task want ${label} to copy?`
       : 'Does the task need a gate in between?';
     return {
-      text: `${label} is wired straight to ${name(doc, driver)}, so it copies it – and ${wrong}. ${question}`,
+      text: `${label} is wired straight to ${name(doc, driver)}, so it copies it, and ${wrong}. ${question}`,
       partIds: [driver],
     };
   }

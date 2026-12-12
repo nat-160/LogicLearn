@@ -57,7 +57,7 @@ export function HomePage() {
           </p>
         )}
         <p className="muted small">
-          Works in any modern browser. No account needed – your work stays on this device.
+          Works in any modern browser. No account needed: your work stays on this device.
         </p>
       </section>
     </div>

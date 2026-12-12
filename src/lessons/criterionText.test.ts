@@ -26,8 +26,8 @@ describe('criterionText', () => {
     });
     const lines = grade(blocked, spec).criteria.map(criterionText);
     expect(lines).toEqual([
-      'Your circuit isn’t finished yet – see the messages below.',
-      'Every output should depend on every input – this is checked once your circuit can be tested.',
+      'Your circuit isn’t finished yet. See the messages below.',
+      'Every output should depend on every input. This is checked once your circuit can be tested.',
     ]);
     for (const line of lines) expect(line).not.toMatch(/undefined/);
   });

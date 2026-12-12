@@ -62,7 +62,7 @@ export function ReportPage() {
         Print this page (or save it as a PDF) to show your teacher what you have finished.
       </p>
       <label className="field report-name">
-        <span>Your name (for printing only – it isn&apos;t saved)</span>
+        <span>Your name (only for printing, and it isn&apos;t saved)</span>
         <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
       </label>
       {name && <p className="print-only">{name}</p>}
@@ -97,7 +97,7 @@ export function ReportPage() {
       </p>
       <p className="small muted">
         Your teacher can check this code in the teacher view. It shows which lessons are finished
-        and when the code was made – not your work, and nothing about you.
+        and when the code was made. It doesn&apos;t show your work or anything about you.
       </p>
       <button type="button" className="primary no-print" onClick={() => window.print()}>
         Print or save as PDF

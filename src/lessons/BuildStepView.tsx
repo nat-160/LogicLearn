@@ -140,7 +140,7 @@ export function BuildStepView({
             <section className="panel">
               <h2 className="panel-title">Truth table</h2>
               <p className="muted">
-                Hidden for this challenge – predict each row, then press Check.
+                Hidden for this challenge: predict each row, then press Check.
               </p>
             </section>
           )}

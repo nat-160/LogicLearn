@@ -71,7 +71,7 @@ describe('hints worked out from the circuit', () => {
     });
     const hint = lookHint(swapped, copy);
     expect(hint.text).toBe(
-      'Y is wired straight to Switch B, so it copies it – and Y is wrong in 2 of 4 rows. Which input does the task want Y to copy?',
+      'Y is wired straight to Switch B, so it copies it, and Y is wrong in 2 of 4 rows. Which input does the task want Y to copy?',
     );
     expect(hint.text).not.toMatch(/gate/);
     // "Try one row" has no gate to walk through, so it says the same, with a row to try.

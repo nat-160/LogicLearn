@@ -85,7 +85,7 @@ export function CompletePage({ lesson, lessons }: { lesson: Lesson; lessons: rea
       {lesson.kind === 'test-out' && (
         <p className="unit-complete" data-testid="unit-complete">
           <strong>You tested out of Unit {lesson.unit}.</strong> Its lessons count as done, so you
-          can go straight on – and its project is open.
+          can go straight on, and its project is open.
         </p>
       )}
       {unitDone && (

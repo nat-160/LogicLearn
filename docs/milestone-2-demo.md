@@ -69,7 +69,7 @@
   the brief gives", "uses every input".
 - Build L = P OR (D AND R); press **Check my project**: a checklist of **✓ Done** lines.
 - Remove the panic button's wire and check again: **✗ Not yet: L never changes when P
-  changes – is P connected?**
+  changes. Is P connected?**
 - Unit 2's project drives the display: switches A, B show 0–3.
 
 ### 7. Under the hood (30 s) – _code editor_
