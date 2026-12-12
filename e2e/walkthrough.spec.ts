@@ -1,4 +1,7 @@
-/** Walkthroughs: a step-by-step explanation, offered after a failed check, paced by the student. */
+/**
+ * Walkthroughs: a step-by-step explanation, paced by the student, offered after a failed
+ * check or a missed prediction.
+ */
 import { expect, test } from '@playwright/test';
 import { addPart, connect, light, press, seedProgress } from './helpers';
 
@@ -77,4 +80,43 @@ test('the walkthrough goes back to the step it was opened from, even a finished 
   await expect(page.getByTestId('walkthrough-back')).toHaveText('← Back to step 4');
   await press(page.getByTestId('walkthrough-back'), testInfo);
   await expect(page).toHaveURL(/#\/lesson\/or-xor\/4$/);
+});
+
+test('a missed prediction offers the walkthrough; a right one does not', async ({
+  page,
+}, testInfo) => {
+  await seedProgress(page, [
+    'not-and/challenge',
+    'or-xor/exactly-one',
+    'circuit-to-table/count-the-rows',
+    'circuit-to-table/predict-two',
+    'circuit-to-table/find-the-row',
+  ]);
+  const predict = async (step: string, bits: number[]) => {
+    for (const [row, bit] of bits.entries()) {
+      await press(page.getByTestId(`predict-${step}-r${row}-o0-${bit}`), testInfo);
+    }
+    await press(page.getByTestId('check-predictions'), testInfo);
+  };
+
+  // A guided step: Y = (NOT A) AND B is 0, 1, 0, 0. Get one row wrong.
+  await page.goto('#/lesson/circuit-to-table/2');
+  await expect(page.getByTestId('walkthrough-offer')).toHaveCount(0);
+  await predict('predict-two', [0, 1, 1, 0]);
+  await expect(page.getByTestId('walkthrough-offer')).toContainText(
+    'Watch how it works – Working out a truth table',
+  );
+  await press(page.getByTestId('walkthrough-offer').getByRole('link'), testInfo);
+  await expect(page.getByTestId('walkthrough-back')).toHaveText('← Back to step 2');
+
+  // The challenge: a miss offers it beside "Try another circuit" …
+  await page.goto('#/lesson/circuit-to-table/4');
+  await predict('challenge', [1, 0, 1, 0, 1, 0, 1, 0]); // (A OR B) AND NOT C: row 0 wrong
+  await expect(page.getByTestId('try-another')).toBeVisible();
+  await expect(page.getByTestId('walkthrough-offer')).toBeVisible();
+  // … and the next circuit, all right, needs no explaining.
+  await press(page.getByTestId('try-another'), testInfo);
+  await predict('challenge', [1, 0, 1, 0, 1, 0, 1, 1]); // (A AND B) OR NOT C
+  await expect(page.getByTestId('predict-message')).toHaveText('All 8 rows right!');
+  await expect(page.getByTestId('walkthrough-offer')).toHaveCount(0);
 });

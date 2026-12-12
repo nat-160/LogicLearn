@@ -9,6 +9,8 @@
  *  - Challenge level: every row must be right. After a miss, the wrong rows are shown and
  *    the student moves on to a circuit whose truth table they haven't seen
  *    (predictVariants.ts), so answers can't be copied.
+ *  - After a miss at either level, the lesson's walkthrough is offered, as on a build step
+ *    after a failed check. It shows a circuit of its own, so it gives no answers away.
  *
  * A prediction in progress is saved in this browser (stepWork.ts saveStepState). If
  * another tab gets further (checks this circuit, or moves on), this tab follows it, so an
@@ -28,7 +30,7 @@ import { HintLadder } from './HintLadder';
 import { LessonGateReference } from './LessonGateReference';
 import { findSharedText } from './lessonText';
 import { Markdown } from './Markdown';
-import { NextStepButton, StepHeader, type PracticePlace } from './PracticeNav';
+import { NextStepButton, StepHeader, WalkthroughOffer, type PracticePlace } from './PracticeNav';
 import {
   circuitChanged,
   currentWiring,
@@ -110,6 +112,7 @@ export function PredictStepView({
           state={state}
           setState={setState}
           savedAhead={(than) => savedAhead(lesson, step, than)}
+          returnIndex={practice?.returnIndex ?? index}
         />
       }
     />
@@ -153,6 +156,7 @@ function PredictSide({
   state,
   setState,
   savedAhead,
+  returnIndex,
 }: {
   lesson: Lesson;
   step: PredictStep;
@@ -161,6 +165,8 @@ function PredictSide({
   setState: (change: (s: PredictState) => PredictState) => void;
   /** What another tab saved, if it is further along. */
   savedAhead: (than: PredictState) => PredictState | null;
+  /** The lesson step the walkthrough comes back to (from a practice step, its lesson step). */
+  returnIndex: number;
 }) {
   const inputs = useEditor((s) => s.inputs);
   const recordAttempt = useProgress((s) => s.recordAttempt);
@@ -270,6 +276,9 @@ function PredictSide({
         <button type="button" className="primary" onClick={onTryAnother} data-testid="try-another">
           Try another circuit
         </button>
+      )}
+      {state.revealed && !allRight && lesson.kind !== 'test-out' && (
+        <WalkthroughOffer lesson={lesson} returnIndex={returnIndex} />
       )}
     </section>
   );
