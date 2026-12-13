@@ -328,11 +328,25 @@ describe.each(LESSON_DEFS.map((l) => [l.id, l] as const))('lesson %s', (_id, def
       });
 
       it("lists the spec's inputs and outputs in the order the truth table shows them", () => {
-        // The truth table sorts switches and lights by label; the "wanted" column and the
-        // tried-rows count only line up when the spec uses the same order.
-        const { inputs, outputs } = findIO(step.solution);
-        expect(step.spec.inputs).toEqual(inputs.map((p) => p.label));
-        expect(step.spec.outputs).toEqual(outputs.map((p) => p.label));
+        // The truth table sorts switches and lights by label, or by the circuit's own
+        // `columns`; the "wanted" column and the tried-rows count only line up when the
+        // spec uses the same order, in the starter (and so the student's work) too, when
+        // the starter already has every switch and light.
+        const wanted = [...step.spec.inputs, ...step.spec.outputs].sort().join('|');
+        const ready = (doc: typeof step.starter) => {
+          const io = findIO(doc);
+          return (
+            [...io.inputs, ...io.outputs]
+              .map((p) => p.label)
+              .sort()
+              .join('|') === wanted
+          );
+        };
+        for (const doc of [step.starter, step.solution].filter(ready)) {
+          const { inputs, outputs } = findIO(doc);
+          expect(step.spec.inputs).toEqual(inputs.map((p) => p.label));
+          expect(step.spec.outputs).toEqual(outputs.map((p) => p.label));
+        }
       });
 
       it('lists rules (if any) that make exactly the expected rows', () => {

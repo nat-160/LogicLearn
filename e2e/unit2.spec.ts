@@ -62,3 +62,33 @@ test('the number display project: one brief, a fixed rule, and a checklist', asy
     /Is everything connected\?/,
   ]);
 });
+
+test('binary numbers read with the biggest place first in the adders truth tables', async ({
+  page,
+}, testInfo) => {
+  await seedProgress(page, [
+    ...UNIT_1,
+    'nand-nor/neither',
+    'xnor-if-then/three-rules',
+    'table-to-circuit/any-table',
+    'adders/adding-bits',
+    'adders/half-adder',
+    'adders/full-adder',
+  ]);
+  const columns = page.getByTestId('truth-table').locator('th.col-input, th.col-output');
+
+  // The walkthrough: the twos light T before the ones light O, as the number is read.
+  await page.goto('#/lesson/adders/walkthrough');
+  await expect(columns).toHaveText(['A1', 'A0', 'T', 'O']);
+
+  // The 2-bit adder: once the table shows (after the first Check), each row reads as the
+  // two numbers and their sum, A1 A0 + B1 B0 = S2 S1 S0.
+  await page.goto('#/lesson/adders/4');
+  await press(page.getByTestId('check-button'), testInfo);
+  await expect(columns).toHaveText(['A1', 'A0', 'B1', 'B0', 'S2', 'S1', 'S0']);
+  await expect(page.getByTestId('truth-table').locator('th.col-expected')).toHaveText([
+    'S2 wanted',
+    'S1 wanted',
+    'S0 wanted',
+  ]);
+});

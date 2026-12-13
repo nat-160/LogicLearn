@@ -54,6 +54,12 @@ export interface CircuitDoc {
   name: string;
   components: ComponentInstance[];
   wires: Wire[];
+  /**
+   * The truth table's column order, by label, when label order won't do: a 2-bit number
+   * reads A1 A0, with the twos bit first, but label order puts A0 first. Labels not
+   * listed come after, in label order. Only lesson circuits set it.
+   */
+  columns?: string[];
 }
 
 export function emptyCircuit(name = 'Untitled circuit', id = 'circuit'): CircuitDoc {
@@ -327,8 +333,13 @@ export function buildCircuit(spec: {
   name?: string;
   parts: PartSpec[];
   wires?: [string, string][];
+  /** The truth table's column order (CircuitDoc.columns). */
+  columns?: string[];
 }): CircuitDoc {
-  let doc = emptyCircuit(spec.name);
+  let doc: CircuitDoc = {
+    ...emptyCircuit(spec.name),
+    ...(spec.columns && { columns: spec.columns }),
+  };
   spec.parts.forEach((part, i) => {
     const def = findComponentDef(part.type);
     if (!def) throw new Error(`Unknown component type "${part.type}"`);

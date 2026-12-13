@@ -133,6 +133,15 @@ describe('saving and loading', () => {
     expect(result).toEqual({ ok: true, doc });
   });
 
+  it('keeps a truth table column order, and refuses a bad one', () => {
+    const ordered = { ...doc, columns: ['B', 'A'] };
+    expect(parseCircuit(serializeCircuit(ordered))).toEqual({ ok: true, doc: ordered });
+    for (const columns of ['B, A', [1, 2], ['x'.repeat(201)]]) {
+      const result = validateCircuit({ ...doc, columns });
+      expect(result.ok).toBe(false);
+    }
+  });
+
   it('rejects text that is not JSON with a friendly message', () => {
     const result = parseCircuit('hello');
     expect(result.ok).toBe(false);

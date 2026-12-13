@@ -23,6 +23,19 @@ describe('truth tables', () => {
     expect(io.outputs.map((p) => p.label)).toEqual(['C', 'S']);
   });
 
+  it("follows a circuit's own column order, then label order for the rest", () => {
+    // A 2-bit number reads A1 A0 (twos bit first), but label order would put A0 first.
+    const doc = buildCircuit({
+      columns: ['A1', 'A0', 'S1'],
+      parts: ['A0', 'A1', 'B']
+        .map((id) => ({ id, type: 'SWITCH' }))
+        .concat(['S0', 'S1'].map((id) => ({ id, type: 'LIGHT' }))),
+    });
+    const io = findIO(doc);
+    expect(io.inputs.map((p) => p.label)).toEqual(['A1', 'A0', 'B']);
+    expect(io.outputs.map((p) => p.label)).toEqual(['S1', 'S0']);
+  });
+
   it('computes every row of a half adder, all zeros first', () => {
     const result = computeTruthTable(halfAdder());
     expect(result.ok).toBe(true);

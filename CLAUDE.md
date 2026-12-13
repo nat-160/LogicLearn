@@ -101,6 +101,9 @@ Before pushing: `npm run lint && npm run typecheck && npm test && npm run e2e`.
 - Every guided/challenge step needs a reference `solution`, and every project brief an
   `example` rule and circuit. `src/lessons/lessons.test.ts` checks that each solution
   passes, each starter fails, and spec labels are in truth-table order.
+- Truth-table columns go in label order. A lesson circuit whose labels name a binary
+  number sets `columns` (`buildCircuit({ columns: ['A1', 'A0', …] })`) so the number
+  reads biggest place first. A step's own order replaces any saved one (`stepWork.ts`).
 - Don't rename a published lesson, step or brief `id`: saved progress and work are keyed
   by them. Changing a step's locked starter parts (their ids, types or labels) discards
   students' saved circuits for that step (`starterFingerprint` in `stepWork.ts`).
