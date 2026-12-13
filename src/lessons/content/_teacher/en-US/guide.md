@@ -9,9 +9,9 @@ LogicLearn is a logic-circuit editor that runs in the browser, with a course of 
 
 Alongside the lessons there's an optional **editor tour**, a **test-out** for each unit for students who already know it, and a **sandbox** where students can build anything they like.
 
-There are no accounts. Each student's progress is kept in their own browser and LogicLearn doesn't send it anywhere, which also means you can't see it from your own computer (see **Checking progress**). The only thing LogicLearn ever sends out is lesson text, when a student chooses an online voice for read-aloud.
+There are no accounts. Each student's progress is kept in their own browser and LogicLearn doesn't send it anywhere, which also means you can't see it from your own computer (see **Checking progress**). The only thing LogicLearn ever sends out is what it reads aloud, when it uses an online voice: the step's text, and any hints and check results showing on it, which describe the student's circuit but never name the student (see **Accessibility**).
 
-Students can work with a mouse or a touch screen, or with the keyboard alone, and the lessons say **tap** for a tap and a mouse click alike. The layout is made for Chromebook screens and for tablets held sideways, and LogicLearn supports the current versions of Chrome, Edge, Firefox and Safari.
+Students can work with a mouse or a touch screen, or with the keyboard alone, and the lessons say **tap** for a tap and a mouse click alike. The layout is made for Chromebook screens and for tablets held sideways. LogicLearn is tested on the current desktop versions of Chrome, Edge, Firefox and Safari, and with touch on a tablet-sized screen.
 
 ## Getting started
 
@@ -33,9 +33,9 @@ With students:
 Each lesson is a short run of steps, and every step is one of these kinds:
 
 - **Explain** steps introduce an idea, most of them next to an example circuit that students can try but not change.
-- **Guided** steps are building tasks. The switches and lights are already placed and can't be deleted, the **Parts** list is short, and the step is done when **Check** finds every row of the truth table right.
+- **Guided** steps are building tasks. The switches and lights are usually already placed and can't be deleted, the **Parts** list is short, and the step is done when **Check** finds every row of the truth table right. (The tour's second step starts with an empty canvas, and in Lesson 1's _Label and wire_ the lights can be relabelled.)
 - **Predict** steps, in Lesson 4, have students fill in a circuit's truth table before the circuit shows its values.
-- **Challenge** steps end each lesson with less help. In Lessons 1 to 8 the challenge is **predict-first**: its values stay hidden until **Check**, so students have to work out every row on paper before they see any. After the first **Check** the values show as usual. (Lesson 4's challenge is a prediction, which moves to a new circuit after a miss.)
+- **Challenge** steps end each lesson with less help. In Lessons 1 to 8 the challenge is **predict-first**: its values stay hidden until **Check**, so students have to work out every row on paper before they see any. After the first **Check** the values show as usual, and **Start over** hides them again until the next **Check**, unless the step is already done. (Lesson 4's challenge is a prediction, which moves to a new circuit after a miss.)
 
 Each unit's project is a different kind of step again, with a checklist in place of a single check (see **Projects and rubrics**).
 
@@ -60,7 +60,7 @@ Most of the help is there when a student asks for it, and some of it shows up af
 
 ### Before a check
 
-If a student presses **Check** before trying every row, a note comes up first, such as "You have tried 2 of 4 rows." It has a button that sets the switches to a row they haven't tried, and a **Check anyway** button. The note comes up once for each version of a circuit, and only on tables of up to 8 rows while the values are showing.
+If a student presses **Check** before trying every row, a note comes up first, such as "You have tried 2 of 4 rows." It has a button that sets the switches to a row they haven't tried, and a **Check anyway** button. The note comes up once for each version of a circuit, and only on tables of up to 8 rows, while the values are showing, no light shows **?** and the switches have the task's labels.
 
 ### After a failed check
 
@@ -68,7 +68,7 @@ A failed check says **Not yet.** with the number of wrong rows, marks them in th
 
 ### Recognized mistakes
 
-When the wrong rows match a mistake the app knows, the check also names it, and asks a question that points at the rows where it shows. The first four below are swaps that research on students' logic mistakes found: a harder rule built as an easier one that agrees with it in most rows, then tested only in the rows where the two agree.
+When the wrong rows match a mistake the app knows, the check also names it, and asks a question that points at the rows where it shows. The first four below are swaps that research on students' logic mistakes found: a harder rule built as an easier one that agrees with it in all but one or two rows, then tested only in the rows where the two agree.
 
 | The message says, in short                                        | Where it can come up             |
 | ----------------------------------------------------------------- | -------------------------------- |
@@ -86,11 +86,11 @@ The first four are recognized on tasks with two switches, and inside one rule of
 
 Every build step has a **Show a hint** button, which shows one hint at a time. The step's written hints come first and remind the student of the idea. Then come two that the app works out from the student's circuit as it is at that moment: **Look at your circuit** points at the part to look at, and **Try one row** follows one wrong row through the gates. None of them gives the whole circuit. After two failed checks with no hint shown, a note says **Stuck? A hint is ready.**
 
-Predict steps and project briefs have written hints only, and explain steps and test-outs have none. In a predict-first challenge, the two worked-out hints wait until the first **Check**, since they'd give values away.
+Predict steps and project briefs have written hints only, and explain steps and test-outs have none. In a predict-first challenge, the two worked-out hints only show while the values do, since they'd give values away.
 
 ### Practice steps
 
-Lessons 3, 5, 6 and 7 have short practice steps, five in all, each on one idea. Four of them are predictions that set two rules side by side, such as OR next to XOR, and one is a small build. A practice step is offered as a link, **Want a short practice on this first?**, after a check finds the mistake it's made for, or after three failed checks on a step that offers one. Practice steps are optional and don't count toward finishing a lesson, and the progress report shows how many a student has finished.
+Lessons 3, 5, 6 and 7 have short practice steps, five in all, each on one idea. Four of them are predictions that set two rules side by side, such as OR next to XOR, and one is a small build. After a check finds the mistake a practice step is made for, or after three failed checks on a step that offers one, a note asks **Want a short practice on this first?** with a link such as **Practice: OR or XOR? Predict both lights**. Practice steps are optional and don't count toward finishing a lesson, and the progress report shows how many a student has finished.
 
 ### Walkthroughs
 
@@ -98,7 +98,7 @@ Each of Lessons 1 to 8 has a walkthrough: a locked circuit that the student step
 
 ### The Gate reminder
 
-From Lesson 2 on, the **Gate reminder** has a card for each gate taught so far, with its rule in words and its truth table. Since it's a reference card, the test-outs have it too, with every gate of their unit.
+From Lesson 2 on, the **Gate reminder** has a card for each gate taught so far, with its rule in words and its truth table. Since it's a reference card, the test-outs have it too: the Unit 1 test-out with the four Unit 1 gates, and the Unit 2 test-out with all seven.
 
 ## Projects and rubrics
 
@@ -153,7 +153,7 @@ A test-out is an optional quiz for a student who already knows a unit. It's made
 - **Unit 1 test-out, "Already know Unit 1?"** It's open from the start. Its challenges are Lesson 2's _on, but not that one_ and Lesson 3's _exactly one, without XOR_, then a prediction challenge on circuits of its own, whose truth tables never match one that Lesson 4's challenge can show. Passing counts Lessons 1 to 4 as done.
 - **Unit 2 test-out, "Already know Unit 2?"** It opens once Lesson 4 is done, or once the student passes the Unit 1 test-out. Its challenges are Lesson 5's _neither, with only NAND_, Lesson 6's _three rules_ and Lesson 7's _any table_. Passing counts Lessons 5 to 8 as done.
 
-Test-outs have no hints of any kind, and a failed check offers neither a practice step nor a walkthrough. A recognized mistake is still named, without its question, and the **Gate reminder** has every gate of the unit. Students can press **Check** as often as they like, and as in the lessons' challenges, the values stay hidden until the first **Check** and show after it. The prediction challenge moves to a new circuit after a miss, as Lesson 4's does.
+Test-outs have no hints of any kind, and a failed check offers neither a practice step nor a walkthrough. A recognized mistake is still named, without its question, and the **Gate reminder** has every gate up to the end of the unit. Students can press **Check** as often as they like, and as in the lessons' challenges, the values stay hidden until the first **Check** and show after it. The prediction challenge moves to a new circuit after a miss, as Lesson 4's does.
 
 When a student passes:
 
@@ -173,13 +173,13 @@ There's no class dashboard, since each student's progress is only in their own b
 - a name field, which is only for printing and isn't saved, and the date;
 - every lesson, project and test-out, with its status (**Done**, **Tested out**, a count such as **2 of 5 steps**, or **Not started**) and the date of its last activity;
 - the number of practice steps finished;
-- the **Completion code**, such as LL-3F9K2Q-X7MA.
+- the **Completion code**, such as LL-B3F9K2-X7MA.
 
 Students print it, or save it as a PDF, with **Print or save as PDF**.
 
 **Checking a code.** In the teacher view, type the code into **Check a completion code** and press **Check**. Capitals, spaces and dashes don't matter. A good code says "The code checks out", with the day it was made and a list of what's finished. A mistyped or changed one says "That code doesn't check out: it was mistyped or changed."
 
-**What a code shows.** Only what's finished, meaning the lessons, projects and test-outs whose last step is done. A lesson that's partly done isn't in the list, and neither is a lesson counted through a test-out, so "Unit 1 test-out" in the list stands for Lessons 1 to 4. The report makes a new code each time it's opened, with that day's date in it. A code holds nothing about the student or their circuits, and neither the code nor the report shows how many hints or checks a student used.
+**What a code shows.** Only what's finished, meaning the lessons, projects and test-outs whose last step is done. A lesson that's partly done isn't in the list, and neither is a lesson counted through a test-out, so "Unit 1 test-out" in the list stands for Lessons 1 to 4. The report makes a new code each time it's opened, with that day's date in it. A code holds nothing about the student or their circuits, and neither the code nor the report shows how many hints or checks a student used. The progress file keeps those counts, but nothing in LogicLearn shows them to you.
 
 **How far to trust a code.** A changed or mistyped code won't check out, so a student can't simply edit one. LogicLearn's source is public, though, so a determined student could make a code that does check out, and you may want to use the codes alongside what you see in class.
 
@@ -187,8 +187,8 @@ Students print it, or save it as a PDF, with **Print or save as PDF**.
 
 Students' work saves in their browser as they go: which steps are done, and the circuit on each step. Browsers can erase it, though: Safari after 7 days without a visit, and shared or guest-mode Chromebooks when the session ends. On shared devices, it's worth having students save a progress file at the end of each lesson.
 
-- **Save my progress to a file**, on the **Lessons** page, downloads a file named like `logiclearn-progress-2026-12-14.json`. It holds the steps that are done, the circuit saved on each step (with a project's rule), the lessons opened with unlock codes, and choices such as a project's brief and a step's predictions. The app suggests keeping it somewhere safe, like a school drive.
-- **Load progress from a file** brings it back, in the same browser or on another computer. Loading only adds: it never undoes progress, and never replaces a circuit the browser already has.
+- **Save my progress to a file**, on the **Lessons** page, downloads a file named like `logiclearn-progress-2026-12-14.json`. It holds each step's progress (whether it's done, how many checks and hints were used, the rows tried, the dates, prediction scores and any recognized mistakes), the circuit saved on each step (with a project's rule), the lessons opened with unlock codes, and choices such as a project's brief and a step's predictions. The app suggests keeping it somewhere safe, like a school drive.
+- **Load progress from a file** brings it back, in the same browser or on another computer. Loading never undoes progress or replaces a circuit the browser already has. The one thing it can replace is a step's predictions, when the file's are further along.
 - The file doesn't hold the accessibility settings or the sandbox's circuit, which has its own **Save file** button.
 
 ## Unlock codes
@@ -236,7 +236,7 @@ Students open **⚙ Accessibility** at the top right of any page. Settings apply
 
 High contrast and dark mode work together, so there are four themes in all.
 
-- Every step also has a **Read this step aloud** button, and the settings have a **Speaking speed** and a choice of **Voice**. Voices marked **(on this device)** run on the device. A voice marked **(online)** is only used if a student picks it, and it sends the lesson text to an online service, though student work is never sent. In a browser that can't read aloud, the settings suggest Select-to-speak on a Chromebook, or Read&Write for Google Chrome.
+- Every step also has a **Read this step aloud** button, and the settings have a **Speaking speed** and a choice of **Voice**. Voices marked **(on this device)** run on the device. A voice marked **(online)** is used if a student picks it, or on a device with no voice of its own, where the browser's default voice may be an online one. An online voice sends what's read aloud to an online service: the step's text, and any hints and check results showing on it, which describe the student's circuit but never name the student. In a browser that can't read aloud, the settings suggest Select-to-speak on a Chromebook, or Read&Write for Google Chrome.
 - Nothing depends on colour alone. A wire carrying 1 is thick and one carrying 0 is thin, an unknown value is dashed, and wrong rows say "wrong" as well as being marked.
 - LogicLearn is built to the conventions that screen readers such as NVDA, VoiceOver and ChromeVox rely on: parts and wires have names, and check results and hints are read out as they appear.
 
@@ -249,6 +249,8 @@ The lessons are matched to the standards below. This guide is the only place in 
 - **IB Computer Science** (the syllabus first assessed in May 2027): A1.2.3, the purpose and use of logic gates; A1.2.4, truth tables; A1.2.5, logic diagrams.
 - **CSTA 3B-CS-02** (2017 standards): "Illustrate ways computing systems implement logic, input, and output through hardware components."
 - **AP Computer Science Principles** doesn't cover logic gates. Its Topic 3.5 covers Boolean expressions only, so no lesson is matched to it.
+
+The IB codes come from third-party materials, and CSTA is revising its standards, so it's worth checking both against the current documents.
 
 ## Unit 1, lesson by lesson
 
@@ -413,7 +415,7 @@ Students learn a method that builds a circuit for any truth table: an AND gate f
 3. _Full adder_ (guided)
 4. _Challenge: a 2-bit adder_ (challenge, predict-first)
 
-Students learn how numbers are written and added in binary, then build a half adder, which gives a sum bit and a carry bit, a full adder from two half adders and one more gate, and a 2-bit adder. Sum lights are green and carry lights red, and their labels say which is which as well (**S**, **C**, **Cin**, **Cout**, and **S0** to **S2**).
+Students learn how numbers are written and added in binary, then build a half adder, which gives a sum bit and a carry bit, a full adder from two half adders and one more gate, and a 2-bit adder. Sum lights are green and carry lights red, and their labels say which is which as well (**S**, **C** and **Cout**, and **S0** to **S2**). In the 2-bit adder **S2** is red, since it's the last carry, and in the full adder the carry in, **Cin**, is a switch.
 
 **Where students get stuck:** the challenge has the largest truth table in the course. Its four switches give 16 rows, with three lights to get right in each, all worked out on paper before the first **Check**, and the note about trying every row doesn't appear for 16 rows. The columns read with the biggest place first (**A1 A0**, **B1 B0**, **S2 S1 S0**), the same as the numbers.
 

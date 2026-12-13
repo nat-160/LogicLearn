@@ -142,7 +142,7 @@ function CheckCompletionCode({ lessons }: { lessons: readonly Lesson[] }) {
     <section className="panel teacher-section" aria-labelledby="check-code-title">
       <h2 id="check-code-title">Check a completion code</h2>
       <p className="small">
-        A student&apos;s progress report ends with a code such as LL-3F9K2Q-X7MA. It lists what is
+        A student&apos;s progress report ends with a code such as LL-B3F9K2-X7MA. It lists what is
         finished; a code that was changed or mistyped won&apos;t check out.
       </p>
       <form

@@ -203,6 +203,17 @@ select {
   max-width: 560px;
 }
 
+/* The teacher guide is long and has tables of sentences, so it gets a wider column and its
+   table cells line up on the left (truth tables in the lessons stay centered). */
+.page.narrow.teacher-guide {
+  max-width: 760px;
+}
+
+.teacher-guide .prose th,
+.teacher-guide .prose td {
+  text-align: left;
+}
+
 /* ---------- Home ---------- */
 
 .hero {
@@ -1217,6 +1228,12 @@ a.button.next {
   border-left: 4px solid var(--accent);
   border-radius: 6px;
   background: var(--surface-alt);
+}
+
+/* On explain steps, Continue comes straight after the walkthrough offer: keep the same gap
+   as after the Gate reminder. */
+.practice-offer + button {
+  margin-top: 12px;
 }
 
 .practice-offer a,
