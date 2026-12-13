@@ -85,3 +85,6 @@ General rules the author set while proofreading. They apply to every file from t
   with **With a keyboard:**, after the touch and mouse steps, so other students can skip it.
 - **Ctrl shortcuts only.** Give the Windows and Chromebook keys (Ctrl+Z, Ctrl+Shift+Z) and
   leave out the Mac Cmd versions, to keep the text short.
+- **Stay on the step's idea.** Leave out asides the step doesn't need: history and people,
+  other notations or programming, and app features the step doesn't use. If the outline
+  mentions one, put it in the notes instead of the text.
