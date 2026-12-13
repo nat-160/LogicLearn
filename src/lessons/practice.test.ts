@@ -20,6 +20,14 @@ describe('practice steps', () => {
     expect(findPractice(orXor, 'build-or', 'xor-as-or', 5)).toBeUndefined();
   });
 
+  it('offer "AND or XNOR?" when three rules go wrong only with every switch off', () => {
+    // The checker can't say whether rule 2 or rule 3 was misread there (same table).
+    const lesson = findLesson('xnor-if-then', 'en-US')!;
+    expect(findPractice(lesson, 'three-rules', 'missed-all-zeros', 1)?.practiceId).toBe('both-off');
+    expect(findPractice(lesson, 'three-rules', 'iff-as-and', 1)?.practiceId).toBe('both-off');
+    expect(findPractice(lesson, 'three-rules', 'if-then-as-and', 1)?.practiceId).toBe('false-if');
+  });
+
   it('lead back to the first step that offers them and is not done yet', () => {
     const practice = orXor.practice[0];
     const index = (id: string) => orXor.steps.findIndex((s) => s.id === id);

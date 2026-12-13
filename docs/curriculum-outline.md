@@ -64,7 +64,7 @@ Standards: IB CS A1.2.3 (purpose and use of logic gates), A1.2.4 (truth tables),
 ### Lesson 1: Signals – on/off, 0/1
 
 - Explain: computers use signals that are on (1) or off (0); switches are inputs, lights are outputs.
-- Explain: **X means "not connected"** – a gray dashed wire; a light shows "?".
+- Explain: **X means "not connected"** – a wire carrying X is dashed; a light shows "?".
 - Guided: two switches, two lights; label them (A, B, Y, Z); wire A→Y and B→Z.
 - Challenge: "Light Y shows A, and light Z shows A too" (fan-out: one output to two inputs).
 - Standards: A1.2.3.
@@ -155,9 +155,12 @@ Standards: IB CS A1.2.3 (purpose and use of logic gates), A1.2.4 (truth tables),
 
 ---
 
-## Stretch (Phase 4)
+## Stretch (Phase 4): dropped
 
-### Lesson 9: Memory – latches and clocks
+The author dropped the stretch work in December 2026, so Lesson 9 will not be built in
+this course. The outline stays here for later work.
+
+### Lesson 9: Memory – latches and clocks (dropped)
 
 - Explain: a loop can **remember**: the SR latch.
 - Guided: build an SR latch from two NOR gates; set and reset it.

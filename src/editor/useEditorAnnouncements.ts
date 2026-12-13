@@ -27,7 +27,7 @@ export function useEditorAnnouncements(): void {
     return store.subscribe((state, previous) => {
       if (state.notice && state.notice !== previous.notice) announce(state.notice);
       if (!state.report.settled && previous.report.settled) {
-        announce('This circuit never settles – some parts keep flipping.', 'assertive');
+        announce('This circuit never settles: some parts keep flipping.', 'assertive');
       }
       const after = lightValues();
       if (!blind && state.doc === previous.doc) {

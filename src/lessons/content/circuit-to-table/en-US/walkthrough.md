@@ -1,13 +1,11 @@
-<!-- draft -->
-
 # Working out a truth table
 
-To fill in a truth table, take the rows in counting order and follow the signal through each gate, left to right. This circuit is A OR (NOT B).
+This walkthrough works out a truth table the way this lesson's steps ask you to: one row at a time in counting order, following the signal from the switches through each gate to the light. Switch **A** goes straight into an OR gate, while switch **B** goes through a NOT gate first, so the OR gate gets **A** and **NOT B**, and its output goes to light **Y**. Written with gate names, that's **A OR (NOT B)**.
 
 <!-- frames -->
 
-- Start at the all-zeros row, **A = 0, B = 0**, and the first gate: the NOT gate flips B's 0 into a **1**.
-- Now the OR gate gets 0 (from A) and 1 (from the NOT). At least one is on, so **Y = 1**.
-- **A = 0, B = 1.** The NOT turns B's 1 into **0**, and A is 0 too. OR gets 0 and 0: **Y = 0**.
-- **A = 1, B = 0.** A is on, so OR gives **1** whatever the NOT says.
-- **A = 1, B = 1.** A is on again: **Y = 1**. Four rows, and only one is off: A = 0, B = 1.
+- **A = 0, B = 0**, the all-zeros row, which is where every table starts. A gate can only be worked out once its inputs are known, so the NOT gate comes first: B's 0 reaches it on a thin wire, and it sends out a **1**, so the wire leaving it is thick.
+- Same row, now at the OR gate. It gets a 0 from **A** on a thin wire and a 1 from the NOT gate on a thick one, and OR only needs at least one input at 1, so it gives **1** and **Y** lights up. That's the first row done: **Y = 1**.
+- **A = 0, B = 1.** The NOT gate turns B's 1 into a **0**, so both wires into the OR gate are thin now, one carrying A's 0 and the other the NOT gate's 0. With no input at 1, OR gives **0** and **Y** stays off.
+- **A = 1, B = 0.** The wire from **A** into the OR gate is thick, and one input at 1 is already enough for OR, so it gives **1** whatever the NOT gate sends. (Here the NOT gate sends a 1 as well, so both wires into the OR gate are thick.)
+- **A = 1, B = 1.** **A** is 1 again, so OR gives **1** again, even though the NOT gate now sends a 0. That's all four rows, and **Y** is on in every one of them except **A = 0, B = 1**. Since the rows went in counting order, you know none of them was missed.

@@ -263,7 +263,7 @@ function RulePanel({
       )}
       <PredictTable
         id={`rule-${brief.id}`}
-        caption={`The rule for ${brief.title}. Inputs: ${brief.inputs.join(', ')}. Outputs: ${brief.outputs.join(', ')}.`}
+        caption={`${brief.title}: ${fixed ? 'the rule' : 'your rule'}. Inputs: ${brief.inputs.join(', ')}. Outputs: ${brief.outputs.join(', ')}.`}
         inputs={brief.inputs}
         outputs={brief.outputs}
         rows={allInputRows(brief.inputs.length)}
@@ -278,13 +278,20 @@ function RulePanel({
   );
 }
 
-function CriteriaList({ results }: { results: CriterionResult[] }) {
+function CriteriaList({
+  results,
+  fixedRule = false,
+}: {
+  results: CriterionResult[];
+  /** The brief gives the whole rule, so the lines say "the rule", not "your rule". */
+  fixedRule?: boolean;
+}) {
   return (
     <ul className="criteria" data-testid="criteria">
       {results.map((r, i) => (
         <li key={i} className={r.pass ? 'criterion-done' : 'criterion-todo'}>
           <span aria-hidden>{r.pass ? '✓ ' : '✗ '}</span>
-          <strong>{r.pass ? 'Done:' : 'Not yet:'}</strong> {criterionText(r)}
+          <strong>{r.pass ? 'Done:' : 'Not yet:'}</strong> {criterionText(r, { fixedRule })}
         </li>
       ))}
     </ul>
@@ -331,6 +338,7 @@ function ProjectPanel({
   } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const isLast = index === lesson.steps.length - 1;
+  const fixedRule = brief.rule.kind === 'fixed';
   // Results describe one version of the circuit and rule; any change hides them.
   const shown =
     outcome && outcome.version === designVersion && outcome.rule === ruleVersion ? outcome : null;
@@ -366,7 +374,7 @@ function ProjectPanel({
       'result',
       result.pass
         ? 'Project complete! Every item on the checklist is done.'
-        : `${doneCount} of ${result.criteria.length} done. Not yet: ${criterionText(firstTodo!)} ${exampleText(result.check) ?? ''}`.trim(),
+        : `${doneCount} of ${result.criteria.length} done. Not yet: ${criterionText(firstTodo!, { fixedRule })} ${exampleText(result.check) ?? ''}`.trim(),
       INTERFACE_LOCALE,
     );
   };
@@ -406,6 +414,19 @@ function ProjectPanel({
         <button type="button" className="primary" onClick={onCheck} data-testid="check-project">
           Check my project
         </button>
+        {/* Back to the brief's own parts. The rule stays: it's saved with the circuit and
+            only the circuit is replaced. */}
+        <button
+          type="button"
+          onClick={() => store.getState().loadDoc(brief.starter, { keepHistory: true })}
+          title={
+            fixedRule
+              ? "Go back to the brief's starting circuit (you can undo this)"
+              : "Go back to the brief's starting circuit, keeping your rule (you can undo this)"
+          }
+        >
+          Start over
+        </button>
       </div>
       {message && (
         <p className="predict-message" data-testid="project-message">
@@ -414,7 +435,7 @@ function ProjectPanel({
       )}
       {shown && (
         <div className="project-result" data-testid="project-result">
-          <CriteriaList results={shown.results} />
+          <CriteriaList results={shown.results} fixedRule={fixedRule} />
           {shown.example && (
             <p className="check-example" data-testid="check-example">
               {shown.example.text}{' '}

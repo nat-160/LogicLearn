@@ -8,7 +8,8 @@
  * full question, one Tab stop per cell, and arrow keys to choose – no custom widget.
  *
  * After the prediction is checked (`result`), each row also shows the real value and
- * "✓ right" or "✗ wrong" in words, so color is never the only cue.
+ * "✓ right" or "✗ wrong" in words, so color is never the only cue. The row the switches
+ * are set to is highlighted, and says "current row" to screen readers, like the Truth table.
  */
 import type { Bit, Prediction, Value } from '../sim';
 import { TableScroll } from './TableScroll';
@@ -100,11 +101,15 @@ export function PredictTable({
                   className={[r === currentRow && 'is-current', result && !rowRight && 'is-wrong']
                     .filter(Boolean)
                     .join(' ')}
+                  aria-current={r === currentRow ? 'true' : undefined}
                   data-testid={`${id}-row-${r}`}
                 >
                   {bits.map((bit, i) => (
                     <td key={i} className="col-input">
                       {bit}
+                      {i === 0 && r === currentRow && (
+                        <span className="sr-only"> (current row)</span>
+                      )}
                     </td>
                   ))}
                   {outputs.map((label, o) => {

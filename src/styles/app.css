@@ -203,6 +203,17 @@ select {
   max-width: 560px;
 }
 
+/* The teacher guide is long and has tables of sentences, so it gets a wider column and its
+   table cells line up on the left (truth tables in the lessons stay centered). */
+.page.narrow.teacher-guide {
+  max-width: 760px;
+}
+
+.teacher-guide .prose th,
+.teacher-guide .prose td {
+  text-align: left;
+}
+
 /* ---------- Home ---------- */
 
 .hero {
@@ -1219,6 +1230,12 @@ a.button.next {
   background: var(--surface-alt);
 }
 
+/* On explain steps, Continue comes straight after the walkthrough offer: keep the same gap
+   as after the Gate reminder. */
+.practice-offer + button {
+  margin-top: 12px;
+}
+
 .practice-offer a,
 .lesson-header > a {
   font-weight: 700;
@@ -1700,6 +1717,28 @@ a.button.next {
 .predict-message {
   margin: 10px 0 0;
   font-weight: 600;
+}
+
+/* The circuit was rewired after this prediction was made (PredictStepView). The ⚠ and
+   the words carry the meaning; the warning colors only add to them. */
+.prediction-changed {
+  margin: 0 0 10px;
+  padding: 4px 10px;
+  border: var(--line-width) solid var(--warning);
+  border-radius: var(--radius);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+.panel .prediction-changed > summary {
+  gap: 6px; /* the summary is a flex row, which drops the space after the ⚠ */
+  font-size: 14px;
+}
+
+.prediction-changed p {
+  margin: 4px 0 6px;
+  font-size: 14px;
+  line-height: var(--leading);
 }
 
 .predict-reveal {

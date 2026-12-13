@@ -23,12 +23,12 @@ export const editorTourLesson: LessonDef = {
         name: 'Tour example',
         parts: [
           { id: 'A', type: 'SWITCH', at: [0, 0], locked: true },
-          { id: 'n', type: 'NOT', at: [6, 0], locked: true },
+          { id: 'not-1', type: 'NOT', at: [6, 0], locked: true },
           { id: 'Y', type: 'LIGHT', at: [12, 0], locked: true },
         ],
         wires: [
-          ['A', 'n'],
-          ['n', 'Y'],
+          ['A', 'not-1'],
+          ['not-1', 'Y'],
         ],
       }),
     },

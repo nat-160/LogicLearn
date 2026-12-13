@@ -38,9 +38,10 @@ export interface CircuitIO {
 const labelOrder = new Intl.Collator('en', { numeric: true, sensitivity: 'variant' });
 
 /**
- * The circuit's inputs and outputs, sorted by label. An output part with several input
- * pins (a seven-segment display) gives one entry per pin, labelled "D.a" … "D.g" and kept
- * in pin order, so every segment is its own truth-table column.
+ * The circuit's inputs and outputs, sorted by label, or in the circuit's own column order
+ * (`columns`) when it has one. An output part with several input pins (a seven-segment
+ * display) gives one entry per pin, labelled "D.a" … "D.g" and kept in pin order, so every
+ * segment is its own truth-table column.
  */
 export function findIO(doc: CircuitDoc): CircuitIO {
   const io: CircuitIO = { inputs: [], outputs: [] };
@@ -53,9 +54,16 @@ export function findIO(doc: CircuitDoc): CircuitIO {
     const role = findComponentDef(c.type)?.io;
     if (role) parts.push({ component: c, role, label: c.label?.trim() || c.id });
   }
+  // Labels the circuit lists in `columns` come first, in that order; the rest by label.
+  const listed = (label: string) => {
+    const i = doc.columns?.indexOf(label) ?? -1;
+    return i < 0 ? Infinity : i;
+  };
   parts.sort(
     (a, b) =>
-      labelOrder.compare(a.label, b.label) || labelOrder.compare(a.component.id, b.component.id),
+      listed(a.label) - listed(b.label) ||
+      labelOrder.compare(a.label, b.label) ||
+      labelOrder.compare(a.component.id, b.component.id),
   );
   for (const { component: c, role, label } of parts) {
     const layout = pinsOf(c.type, c.props);

@@ -150,7 +150,11 @@ const definitions: ComponentDef[] = [
   gate('NAND', 'NOT-AND: output is 0 only when ALL inputs are 1 ("not both").', (v) => not(and(v))),
   gate('NOR', 'NOT-OR: output is 1 only when ALL inputs are 0.', (v) => not(or(v))),
   gate('XOR', 'Exclusive OR: output is 1 when an ODD number of inputs are 1.', xor),
-  gate('XNOR', 'Output is 1 when the two inputs MATCH ("if and only if").', (v) => not(xor(v))),
+  gate(
+    'XNOR',
+    'Output is 1 when the two inputs MATCH ("if and only if"). With more inputs: 1 when an EVEN number of inputs are 1.',
+    (v) => not(xor(v)),
+  ),
 ];
 
 for (const def of definitions) registerComponent(def);

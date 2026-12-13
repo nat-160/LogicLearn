@@ -49,6 +49,17 @@ export function starterFingerprint(starter: CircuitDoc): string {
     .join('|');
 }
 
+/**
+ * A saved circuit with its step's truth-table column order: the lesson decides the order
+ * (the 2-bit adder reads A1 A0), whatever the saved copy says, and work saved before the
+ * step had an order gets it too.
+ */
+export function withStarterColumns(doc: CircuitDoc, starter: CircuitDoc): CircuitDoc {
+  const rest = { ...doc };
+  delete rest.columns;
+  return starter.columns ? { ...rest, columns: starter.columns } : rest;
+}
+
 export function saveWork(key: string, starter: CircuitDoc, doc: CircuitDoc): void {
   writeLocal(key, JSON.stringify({ starter: starterFingerprint(starter), doc }));
 }
@@ -57,7 +68,9 @@ export function saveWork(key: string, starter: CircuitDoc, doc: CircuitDoc): voi
 export function loadProjectWork(key: string, starter: CircuitDoc): SavedWork | null {
   try {
     const saved = parseSavedWork(JSON.parse(readLocal(key) ?? 'null'));
-    return saved && saved.starter === starterFingerprint(starter) ? saved : null;
+    return saved && saved.starter === starterFingerprint(starter)
+      ? { ...saved, doc: withStarterColumns(saved.doc, starter) }
+      : null;
   } catch {
     return null;
   }
@@ -80,7 +93,7 @@ export function loadWork(key: string, starter: CircuitDoc): CircuitDoc | null {
     const { starter: fingerprint, doc } = saved as { starter?: unknown; doc?: unknown };
     if (fingerprint !== starterFingerprint(starter)) return null;
     const result = loadCircuit(doc);
-    return result.ok ? result.doc : null;
+    return result.ok ? withStarterColumns(result.doc, starter) : null;
   } catch {
     return null;
   }

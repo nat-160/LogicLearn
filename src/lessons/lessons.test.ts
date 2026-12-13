@@ -29,7 +29,7 @@ function tableOf(circuit: CircuitDoc) {
   if (!result.ok) throw new Error(`${circuit.name}: too many inputs`);
   return result.table;
 }
-import { LESSON_DEFS, UNITS } from './catalog';
+import { introducedGates, LESSON_DEFS, UNITS } from './catalog';
 import { LESSON_BITS } from './codes';
 import {
   findLessonFile,
@@ -145,6 +145,12 @@ describe.each(LESSON_DEFS.map((l) => [l.id, l] as const))('lesson %s', (_id, def
         expect(walkthrough.captions).toHaveLength(walkthrough.frames.length);
         for (const caption of walkthrough.captions) expect(caption.length).toBeGreaterThan(20);
       });
+
+      if (walkthrough.offerFrom) {
+        it('is offered from one of its own steps', () => {
+          expect(lesson.steps.map((s) => s.id)).toContain(walkthrough.offerFrom);
+        });
+      }
 
       it('never shows the answer to a step or practice in its lesson', () => {
         // Walkthroughs are offered while students work, so they mustn't give away a
@@ -322,11 +328,25 @@ describe.each(LESSON_DEFS.map((l) => [l.id, l] as const))('lesson %s', (_id, def
       });
 
       it("lists the spec's inputs and outputs in the order the truth table shows them", () => {
-        // The truth table sorts switches and lights by label; the "wanted" column and the
-        // tried-rows count only line up when the spec uses the same order.
-        const { inputs, outputs } = findIO(step.solution);
-        expect(step.spec.inputs).toEqual(inputs.map((p) => p.label));
-        expect(step.spec.outputs).toEqual(outputs.map((p) => p.label));
+        // The truth table sorts switches and lights by label, or by the circuit's own
+        // `columns`; the "wanted" column and the tried-rows count only line up when the
+        // spec uses the same order, in the starter (and so the student's work) too, when
+        // the starter already has every switch and light.
+        const wanted = [...step.spec.inputs, ...step.spec.outputs].sort().join('|');
+        const ready = (doc: typeof step.starter) => {
+          const io = findIO(doc);
+          return (
+            [...io.inputs, ...io.outputs]
+              .map((p) => p.label)
+              .sort()
+              .join('|') === wanted
+          );
+        };
+        for (const doc of [step.starter, step.solution].filter(ready)) {
+          const { inputs, outputs } = findIO(doc);
+          expect(step.spec.inputs).toEqual(inputs.map((p) => p.label));
+          expect(step.spec.outputs).toEqual(outputs.map((p) => p.label));
+        }
       });
 
       it('lists rules (if any) that make exactly the expected rows', () => {
@@ -472,10 +492,56 @@ describe('lessons and units', () => {
     }
   });
 
+  it("the Gate reminder shows the gates taught so far, and a test-out its own unit's", () => {
+    const at = (id: string) =>
+      introducedGates(
+        LESSON_DEFS,
+        LESSON_DEFS.findIndex((l) => l.id === id),
+      );
+    expect(at('signals')).toEqual([]);
+    expect(at('not-and')).toEqual(['NOT', 'AND']);
+    expect(at('test-out-1')).toEqual(['NOT', 'AND', 'OR', 'XOR']);
+    expect(at('test-out-2')).toEqual(['NOT', 'AND', 'OR', 'XOR', 'NAND', 'NOR', 'XNOR']);
+  });
+
+  it('numbers every gate in a lesson circuit, so Circuit as text says "AND gate 1"', () => {
+    // Circuit as text names a gate by the number at the end of its id, so an id like "g"
+    // would be read out as "AND gate g".
+    const circuits = (value: unknown): CircuitDoc[] => {
+      if (typeof value !== 'object' || value === null) return [];
+      if ('components' in value && Array.isArray(value.components)) return [value as CircuitDoc];
+      return Object.values(value).flatMap(circuits);
+    };
+    for (const def of LESSON_DEFS) {
+      for (const circuit of circuits(def)) {
+        for (const part of gateParts(circuit)) {
+          expect(part.id, `${def.id}: ${circuit.name}`).toMatch(/-\d+$/);
+        }
+      }
+    }
+  });
+
   it('lessons only introduce real gates', () => {
     for (const def of LESSON_DEFS) {
       for (const type of def.introduces ?? []) expect(GATE_TYPES, def.id).toContain(type);
     }
+  });
+
+  it('circuits the student only reads (predictions, walkthroughs) use gates taught by then', () => {
+    // These circuits can't be changed, so a gate the student hasn't met would leave them
+    // stuck, and the Gate reminder would have no card for it.
+    LESSON_DEFS.forEach((def, index) => {
+      const taught = introducedGates(LESSON_DEFS, index);
+      const read = [
+        ...[...def.steps, ...(def.practice ?? [])].filter(isPredictStep).flatMap((s) => s.circuits),
+        ...(def.walkthrough ? [def.walkthrough.circuit] : []),
+      ];
+      for (const circuit of read) {
+        for (const part of gateParts(circuit)) {
+          expect(taught, `${def.id}: ${circuit.name}`).toContain(part.type);
+        }
+      }
+    });
   });
 
   it('shared texts only use the placeholders that are filled in', () => {

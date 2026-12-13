@@ -8,7 +8,7 @@
  */
 import { buildCircuit, rowsFrom } from '../../../sim';
 import type { LessonDef } from '../../types';
-import { b, frames, gateExample, io } from '../helpers';
+import { b, frames, gateExample, gateId, io } from '../helpers';
 
 export const notAndLesson: LessonDef = {
   id: 'not-and',
@@ -24,12 +24,12 @@ export const notAndLesson: LessonDef = {
         name: 'NOT example',
         parts: [
           { id: 'A', type: 'SWITCH', at: [0, 0], locked: true },
-          { id: 'n', type: 'NOT', at: [6, 0], locked: true },
+          { id: 'not-1', type: 'NOT', at: [6, 0], locked: true },
           { id: 'Y', type: 'LIGHT', at: [12, 0], locked: true },
         ],
         wires: [
-          ['A', 'n'],
-          ['n', 'Y'],
+          ['A', 'not-1'],
+          ['not-1', 'Y'],
         ],
       }),
     },
@@ -39,10 +39,10 @@ export const notAndLesson: LessonDef = {
       starter: buildCircuit({ name: 'Build NOT', parts: io(['A'], ['Y']) }),
       solution: buildCircuit({
         name: 'Build NOT',
-        parts: [...io(['A'], ['Y']), { id: 'n', type: 'NOT', at: [10, 0] }],
+        parts: [...io(['A'], ['Y']), { id: 'not-1', type: 'NOT', at: [10, 0] }],
         wires: [
-          ['A', 'n'],
-          ['n', 'Y'],
+          ['A', 'not-1'],
+          ['not-1', 'Y'],
         ],
       }),
       spec: { inputs: ['A'], outputs: ['Y'], expected: rowsFrom(1, (a) => b(!a)) },
@@ -56,13 +56,13 @@ export const notAndLesson: LessonDef = {
         parts: [
           { id: 'A', type: 'SWITCH', at: [0, 0], locked: true },
           { id: 'B', type: 'SWITCH', at: [0, 4], locked: true },
-          { id: 'g', type: 'AND', at: [7, 0], locked: true },
+          { id: 'and-1', type: 'AND', at: [7, 0], locked: true },
           { id: 'Y', type: 'LIGHT', at: [14, 1], locked: true },
         ],
         wires: [
-          ['A', 'g.in0'],
-          ['B', 'g.in1'],
-          ['g', 'Y'],
+          ['A', 'and-1.in0'],
+          ['B', 'and-1.in1'],
+          ['and-1', 'Y'],
         ],
       }),
     },
@@ -72,11 +72,11 @@ export const notAndLesson: LessonDef = {
       starter: buildCircuit({ name: 'Build AND', parts: io(['A', 'B'], ['Y']) }),
       solution: buildCircuit({
         name: 'Build AND',
-        parts: [...io(['A', 'B'], ['Y']), { id: 'g', type: 'AND', at: [10, 0] }],
+        parts: [...io(['A', 'B'], ['Y']), { id: 'and-1', type: 'AND', at: [10, 0] }],
         wires: [
-          ['A', 'g.in0'],
-          ['B', 'g.in1'],
-          ['g', 'Y'],
+          ['A', 'and-1.in0'],
+          ['B', 'and-1.in1'],
+          ['and-1', 'Y'],
         ],
       }),
       spec: { inputs: ['A', 'B'], outputs: ['Y'], expected: rowsFrom(2, (x, y) => b(x && y)) },
@@ -90,14 +90,14 @@ export const notAndLesson: LessonDef = {
         name: 'Challenge',
         parts: [
           ...io(['A', 'B'], ['Y']),
-          { id: 'n', type: 'NOT', at: [6, 4] },
-          { id: 'g', type: 'AND', at: [12, 0] },
+          { id: 'not-1', type: 'NOT', at: [6, 4] },
+          { id: 'and-1', type: 'AND', at: [12, 0] },
         ],
         wires: [
-          ['A', 'g.in0'],
-          ['B', 'n'],
-          ['n', 'g.in1'],
-          ['g', 'Y'],
+          ['A', 'and-1.in0'],
+          ['B', 'not-1'],
+          ['not-1', 'and-1.in1'],
+          ['and-1', 'Y'],
         ],
       }),
       spec: { inputs: ['A', 'B'], outputs: ['Y'], expected: rowsFrom(2, (x, y) => b(x && !y)) },
@@ -107,8 +107,9 @@ export const notAndLesson: LessonDef = {
     },
   ],
   walkthrough: {
+    offerFrom: 'meet-and', // not before the step that teaches its idea
     // AND row by row: it is 1 only when every input is 1.
     circuit: gateExample('AND walkthrough', 'AND'),
-    frames: frames(['A', 'B'], ['00', '01', '10', '11'], ['g']),
+    frames: frames(['A', 'B'], ['00', '01', '10', '11'], [gateId('AND')]),
   },
 };

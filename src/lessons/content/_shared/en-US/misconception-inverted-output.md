@@ -1,7 +1,5 @@
-<!-- draft -->
-
-# Output {output} is the opposite of what the rule wants, in every row.
+# Light {output} is the opposite of what the task wants in every row.
 
 <!-- hints -->
 
-- Is there one NOT too many – or one missing – on the way to {output}?
+- Follow the wires back from {output}. Is there one NOT too many on the way, or one missing?

@@ -22,7 +22,7 @@ import {
   type Value,
 } from '../sim';
 
-/** A part's spoken name: "Switch A", "Light Y", "AND gate 1" (from id "and-1"), "NOT gate n". */
+/** A part's spoken name: "Switch A", "Light Y", "AND gate 1" (from id "and-1"). */
 export function partName(c: ComponentInstance): string {
   const def = findComponentDef(c.type);
   if (!def) return c.id;
@@ -97,7 +97,7 @@ export function describeCircuit(
     if (c.type === 'SEVEN_SEG') return `${name}: ${describeDisplay(displaySegments(c.id, values))}`;
     if (def?.io === 'output') {
       const v = values[`${c.id}.in`];
-      return `${name}: ${v === 'X' || v === undefined ? 'unknown – check its wire' : spoken(v)}`;
+      return `${name}: ${v === 'X' || v === undefined ? 'unknown, so check its wire' : spoken(v)}`;
     }
     const out = values[`${c.id}.out`];
     return `${name}: output is ${out === 1 ? '1' : out === 0 ? '0' : 'unknown'}`;

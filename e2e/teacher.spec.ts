@@ -96,8 +96,24 @@ test('passing the Unit 1 test-out opens Unit 2 and the Unit 1 project', async ({
   await expect(page.getByRole('link', { name: /Unit 1 project/ })).toBeVisible();
 });
 
-test('a test-out has no hints', async ({ page }) => {
+test("a test-out has no hints, but its Gate reminder has the unit's gates", async ({
+  page,
+}, testInfo) => {
   await page.goto('#/lesson/test-out-1/1');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByTestId('hint-button')).toHaveCount(0);
+  // It comes before Unit 1's lessons, but tests what they teach.
+  const card = page.getByTestId('gate-reference');
+  await press(card.locator('summary'), testInfo);
+  await expect(card.getByRole('heading', { level: 3 })).toHaveText(['NOT', 'AND', 'OR', 'XOR']);
+});
+
+test('a test-out ends with "Finish test-out"', async ({ page }) => {
+  await seedProgress(page, [
+    'test-out-1/and-not',
+    'test-out-1/exactly-one',
+    'test-out-1/predict-table',
+  ]);
+  await page.goto('#/lesson/test-out-1/3');
+  await expect(page.getByTestId('next-step')).toHaveText('Finish test-out ✔');
 });

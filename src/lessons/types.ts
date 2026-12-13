@@ -108,6 +108,11 @@ export type PracticeDef = (BuildStepDef | PredictStepDef) & {
   for: string[];
   /** The lesson steps that offer it: on a matching mistake, or after 3 failed checks. */
   from: string[];
+  /**
+   * false: a mistake here doesn't offer the lesson's walkthrough, because the walkthrough
+   * explains another idea (Lesson 6's walkthrough is about "if … then", not XNOR).
+   */
+  offersWalkthrough?: false;
 };
 
 /**
@@ -119,6 +124,12 @@ export type PracticeDef = (BuildStepDef | PredictStepDef) & {
 export interface WalkthroughDef {
   /** The circuit to explain. Every part locked. */
   circuit: CircuitDoc;
+  /**
+   * The first step that offers the walkthrough: the step that teaches its idea (a step
+   * id). Earlier steps don't offer it, so it never explains a gate the lesson hasn't
+   * taught yet. Without it, every step offers it.
+   */
+  offerFrom?: string;
   frames: {
     /** Switch settings, by label; switches not listed are off. */
     inputs: Record<string, Bit>;
@@ -190,6 +201,7 @@ export type Practice = (BuildStep | PredictStep) & {
   practiceId: string;
   for: string[];
   from: string[];
+  offersWalkthrough?: false;
 };
 
 /** A lesson with its text in one language: what the lesson screens use. */

@@ -220,7 +220,7 @@ export function check(doc: CircuitDoc, spec: CheckSpec): CheckResult {
       code: 'HAS_CYCLE',
       severity: 'error',
       message:
-        'Part of your circuit loops back into itself. Loops are how computers remember things – that comes in a later lesson. For now, make sure signals only flow forward.',
+        'Part of your circuit loops back into itself. Loops are how computers remember things, but this course doesn’t cover them, so make sure signals only flow forward.',
       componentIds: [...loops],
     });
   }
@@ -231,7 +231,7 @@ export function check(doc: CircuitDoc, spec: CheckSpec): CheckResult {
     diagnostics.push({
       code: 'UNCONNECTED_INPUT',
       severity: 'warning',
-      message: 'Some inputs are not connected to anything (shown as gray dashed X).',
+      message: 'Some inputs are not connected to anything, so their values are unknown (X).',
       componentIds: loose.map((c) => c.id),
     });
   }
@@ -272,7 +272,7 @@ export function check(doc: CircuitDoc, spec: CheckSpec): CheckResult {
     diagnostics.push({
       code: 'OSCILLATES',
       severity: 'error',
-      message: 'Your circuit never settles for some inputs – its outputs keep flipping.',
+      message: 'Your circuit never settles for some inputs: its outputs keep flipping.',
     });
   }
 

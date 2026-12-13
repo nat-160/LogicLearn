@@ -81,6 +81,7 @@ export const signalsLesson: LessonDef = {
     },
   ],
   walkthrough: {
+    offerFrom: 'unknown-x', // not before the step that teaches its idea
     // A switch sends its signal along a wire; a light with no wire shows "unknown".
     circuit: buildCircuit({
       name: 'Signals walkthrough',

@@ -83,6 +83,16 @@ export function validateCircuit(raw: unknown): LoadResult {
   if (!isShortText(raw.name)) errors.push('Missing circuit name.');
   if (!Array.isArray(raw.components)) errors.push('Missing list of parts.');
   if (!Array.isArray(raw.wires)) errors.push('Missing list of wires.');
+  if (
+    raw.columns !== undefined &&
+    !(
+      Array.isArray(raw.columns) &&
+      raw.columns.length <= MAX_PARTS &&
+      raw.columns.every(isShortText)
+    )
+  ) {
+    errors.push('Bad truth table column order.');
+  }
   if (errors.length) return { ok: false, errors };
 
   const rawComponents = raw.components as unknown[];
@@ -168,6 +178,7 @@ export function validateCircuit(raw: unknown): LoadResult {
       name: raw.name as string,
       components,
       wires,
+      ...(Array.isArray(raw.columns) && { columns: [...(raw.columns as string[])] }),
     },
   };
 }

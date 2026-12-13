@@ -9,10 +9,15 @@
  *  - Challenge level: every row must be right. After a miss, the wrong rows are shown and
  *    the student moves on to a circuit whose truth table they haven't seen
  *    (predictVariants.ts), so answers can't be copied.
+ *  - After a miss at either level, the lesson's walkthrough is offered, as on a build step
+ *    after a failed check. It shows a circuit of its own, so it gives no answers away.
  *
  * A prediction in progress is saved in this browser (stepWork.ts saveStepState). If
  * another tab gets further (checks this circuit, or moves on), this tab follows it, so an
  * old tab can't be used to copy the values the other one shows.
+ *
+ * If the circuit was rewired after the prediction was made (a lesson update), the
+ * prediction is kept and a "Circuit changed" note says so (predictState.ts).
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useEditor } from '../editor/editorContext';
@@ -25,8 +30,10 @@ import { HintLadder } from './HintLadder';
 import { LessonGateReference } from './LessonGateReference';
 import { findSharedText } from './lessonText';
 import { Markdown } from './Markdown';
-import { NextStepButton, StepHeader, type PracticePlace } from './PracticeNav';
+import { NextStepButton, StepHeader, WalkthroughOffer, type PracticePlace } from './PracticeNav';
 import {
+  circuitChanged,
+  currentWiring,
   freshState,
   parsePredictState,
   savedForm,
@@ -105,6 +112,7 @@ export function PredictStepView({
           state={state}
           setState={setState}
           savedAhead={(than) => savedAhead(lesson, step, than)}
+          returnIndex={practice?.returnIndex ?? index}
         />
       }
     />
@@ -148,6 +156,7 @@ function PredictSide({
   state,
   setState,
   savedAhead,
+  returnIndex,
 }: {
   lesson: Lesson;
   step: PredictStep;
@@ -156,6 +165,8 @@ function PredictSide({
   setState: (change: (s: PredictState) => PredictState) => void;
   /** What another tab saved, if it is further along. */
   savedAhead: (than: PredictState) => PredictState | null;
+  /** The lesson step the walkthrough comes back to (from a practice step, its lesson step). */
+  returnIndex: number;
 }) {
   const inputs = useEditor((s) => s.inputs);
   const recordAttempt = useProgress((s) => s.recordAttempt);
@@ -206,13 +217,14 @@ function PredictSide({
       pass,
       predicted: { right: check.rowsRight, rows: check.rows },
     });
-    setState((s) => ({ ...s, revealed: true }));
+    // Checked against the circuit as it is now, so a "Circuit changed" note is done with.
+    setState((s) => ({ ...s, revealed: true, wiring: currentWiring(step.circuits, s.variant) }));
     if (check.rowsRight === check.rows) say(`All ${check.rows} rows right!`);
     else if (step.level === 'guided')
       say(`${check.rowsRight} of ${check.rows} rows right. The wrong rows are marked.`);
     else
       say(
-        `${check.rowsRight} of ${check.rows} rows right. The wrong rows are marked – try another circuit to show you've got it.`,
+        `${check.rowsRight} of ${check.rows} rows right. The wrong rows are marked. Try another circuit to show you've got it.`,
       );
   };
 
@@ -226,6 +238,7 @@ function PredictSide({
       <h2 id="predict-title" className="panel-title">
         Your predictions
       </h2>
+      {circuitChanged(step.circuits, state) && <CircuitChangedNote checked={state.revealed} />}
       <PredictTable
         id={tableId}
         caption={`Predict the truth table. Inputs: ${table.inputs.map((p) => p.label).join(', ')}. Outputs: ${table.outputs.map((p) => p.label).join(', ')}.`}
@@ -264,6 +277,30 @@ function PredictSide({
           Try another circuit
         </button>
       )}
+      {state.revealed && !allRight && lesson.kind !== 'test-out' && (
+        <WalkthroughOffer lesson={lesson} returnIndex={returnIndex} step={step} />
+      )}
     </section>
+  );
+}
+
+/**
+ * Shown when the circuit was rewired after the student made this prediction (a lesson
+ * update). The prediction is kept; this says why it may no longer fit. A closed
+ * <details>, so it opens with a tap, a click or the keyboard (no hover tooltip, which
+ * tablets can't show), and a ⚠ sign beside the words, so it never relies on color.
+ */
+function CircuitChangedNote({ checked }: { checked: boolean }) {
+  return (
+    <details className="prediction-changed" data-testid="prediction-changed">
+      <summary>
+        <span aria-hidden="true">⚠</span> Circuit changed
+      </summary>
+      <p>
+        {checked
+          ? 'This circuit was updated after you checked these predictions, so the marks compare your answers with the new circuit and may differ from what you saw before.'
+          : 'This circuit was updated after you started these predictions. Your answers are kept, but some may not fit the new circuit, so look over each row before you check.'}
+      </p>
+    </details>
   );
 }

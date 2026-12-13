@@ -1,5 +1,3 @@
-<!-- draft -->
-
 # Already know Unit 1?
 
-Pass these three challenges to skip Unit 1's lessons and go straight to Unit 2. No hints – it's a test.
+Show what you know about gates and truth tables: pass three challenges, with no hints, to skip Unit 1's lessons and go straight on to Unit 2.
