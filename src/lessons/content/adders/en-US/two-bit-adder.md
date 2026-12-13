@@ -12,7 +12,7 @@ This challenge is **predict-first**. Until you press **Check**, the switches are
 
 So start on paper. Four switches can be set 16 ways, one for each pair of numbers from 0 to 3, so write down all 16 sums with their answers as **S2 S1 S0**. Then build the circuit one place at a time, the way you'd add on paper. Once it's built, take each row of your list through your circuit one gate at a time, writing down each gate's output as you go, since that's a lot to keep track of over 16 rows, and make sure the lights come out the way your list says before you press **Check**.
 
-After your first **Check**, the values and the **Truth table** appear whether the circuit is right or not, with any wrong rows marked. The table lists the switches and lights by their labels, **A0** before **A1** and **S0** before **S2**, so read each number from the labels instead of straight across the row.
+After your first **Check**, the values and the **Truth table** appear whether the circuit is right or not, with any wrong rows marked. Each row reads straight across as **A1 A0**, **B1 B0** and **S2 S1 S0**, the same order as the sums in your list.
 
 **With a keyboard:** add gates from the **Parts** list with Enter, and make the wires in **View and edit connections**. Each gate in the lists has a number after its name, so you can tell two gates of the same kind apart.
 
