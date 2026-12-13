@@ -723,7 +723,7 @@ Two habits run through every lesson, taken from ICER '08:
 | 7 | From truth table to circuit | Sum of products: each 1-row is "exactly this combination", so "by itself" and "without" need NOTs. Boolean expressions ↔ diagrams; notation (`NOT A` = `Ā` = `!A`) | Build a circuit from any 3-input table | A1.2.4–A1.2.5 |
 | 8 | Useful circuits: adders | Half adder, full adder, 2-bit adder | Full adder | CSTA 3B-CS-02 |
 | **U2 project** | *Open project:* e.g. drive a seven-segment display from switches | Uses Phase 2 display parts | Rubric | — |
-| 9 *(stretch)* | Memory: latches and clocks | Feedback, SR latch, D latch | Store one bit | — |
+| 9 *(stretch, dropped Dec 2026)* | Memory: latches and clocks | Feedback, SR latch, D latch | Store one bit | — |
 
 ---
 
@@ -778,6 +778,17 @@ signatures; the progress store; the lesson step types and options.
 
 ### Phase 3: Instructor support and beta (Nov 16 – Nov 27, M3)
 
+> **Detailed plan:** [phase-3-plan.md](phase-3-plan.md) (approved Nov 27): a sprint to
+> Nov 30 that answers the Milestone 2 peer feedback (hints that get more specific without
+> giving the answer, a failing row shown with a trace, in-app walkthroughs, text
+> alternatives, a celebration on finishing) and builds the teacher tools below plus unit
+> test-outs. The beta and survey are not part of this sprint.
+>
+> **Status:** built (P3.1–P3.10). Summary: [phase-3-report.md](phase-3-report.md); demo
+> script: [milestone-3-demo.md](milestone-3-demo.md). Bypass codes are per-lesson unlock
+> codes; the "completion code" and the printable progress report are both built; the
+> teacher "PDFs" are the guide and report pages printed or saved as PDF.
+
 - **Teacher materials:** a teacher guide (onboarding, pacing for 45/50/90-minute periods,
   hidden rubrics) and downloadable PDFs.
 - **Bypass codes**, checked as hashes in the browser. They discourage students but are not
@@ -796,10 +807,16 @@ serialized; lesson data includes reference solutions.
 
 ### Phase 4: Stretch, polish, report (Nov 30 – Dec 14)
 
-- **Sequential logic** (clock, SR/D latches, flip-flops), with the §3.5 settling strategy and
-  possibly sequence-based tests like Digital's.
-- A single-step "slow motion" propagation view.
-- Accessibility and performance polish; offline PWA.
+- **Dropped by the author (Dec 2026):** the stretch work. The time goes into finishing the
+  lesson text instead ([lesson-writing.md](lesson-writing.md)). The dropped items were:
+  - ~~**Sequential logic** (clock, SR/D latches, flip-flops), with the §3.5 settling strategy
+    and possibly sequence-based tests like Digital's.~~
+  - ~~A single-step "slow motion" propagation view.~~
+  - ~~Offline PWA.~~
+- Accessibility and performance polish.
+- **QA passes (done Nov 30):** an automated sweep (page crawler, property tests, flaky-test
+  re-runs), an independent code review, and a review of the fixes. 16 findings, all fixed
+  with regression tests: [phase-4-qa-report.md](phase-4-qa-report.md).
 - **Proposal deliverables:**
   - Write the **user instructions**.
   - Complete the **evaluation document**. It *designs* the high-school control-group study
@@ -808,7 +825,8 @@ serialized; lesson data includes reference solutions.
     is not run this term.
   - Write the final report and record the walkthrough video.
 
-*Seams it relies on:* the event-driven engine; `state` in `evaluate`; oscillation handling.
+*Seams the dropped stretch work would have used:* the event-driven engine; `state` in
+`evaluate`; oscillation handling. They stay in place for later work.
 
 ### Later / post-course
 
@@ -997,3 +1015,27 @@ details are in [phase-2-report.md](phase-2-report.md). Spec changes:
   `parseProgress`/`mergeProgress`, and lesson gating. `truthTable: "predict"` became the
   `predict` step kind; remediation became practice steps (built, since Phase 2 ran ahead).
 - §6: Phase 2 status. Test-outs move to Phase 3, as the author decided.
+
+**v6, Phase 3** (2026-11-27). Built from [phase-3-plan.md](phase-3-plan.md), answering the
+Milestone 2 peer feedback; details in [phase-3-report.md](phase-3-report.md).
+
+- §3.6: check results carry an example wrong row, and `trace.ts` walks one row through a
+  circuit.
+- §3.7: hints never give the whole answer ("Show me how" is gone): written hints, then
+  two worked out from the student's circuit. New: walkthroughs per lesson, the
+  `test-out` lesson kind, the celebration page.
+- §3.9: a "Sound effects" setting (off by default); reduced motion respected; a
+  text-alternatives check on every page.
+- §6 Phase 3: teacher view (guide, answer key, unlock codes, completion-code checker),
+  progress report with completion code, unit test-outs.
+
+**v7, Phase 4 QA** (2026-11-30). Three test-and-review passes; details in
+[phase-4-qa-report.md](phase-4-qa-report.md).
+
+- §3.7: a prediction challenge never comes back to a truth table the student has seen.
+  Its circuits return with their switch labels in another order (`predictVariants.ts`),
+  and the Unit 1 test-out has prediction circuits of its own.
+- §3.7: steps follow work saved in other open tabs, and so do unlock codes and teacher
+  view. Progress files also carry unlock codes, brief choices and predictions.
+- §3.8: undoing or redoing a move keeps the check result; the top bar wraps on narrow
+  screens.

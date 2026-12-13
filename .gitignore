@@ -5,3 +5,8 @@ playwright-report
 test-results
 *.tsbuildinfo
 .DS_Store
+
+# Lesson text proposals waiting for the author's review (/write-lesson-text)
+.lesson-review/
+# The author's writing-voice handoff is private: it is uploaded each session, never committed
+*Writing_Voice*

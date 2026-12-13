@@ -176,6 +176,8 @@ const PAGES: {
   add?: string[];
   /** Test ids to click once the page is open (in order). */
   click?: string[];
+  /** Open in teacher view. */
+  teacher?: boolean;
 }[] = [
   { name: 'home', hash: '#/' },
   { name: 'lessons', hash: '#/lessons' },
@@ -216,6 +218,19 @@ const PAGES: {
     name: 'practice step',
     hash: '#/lesson/or-xor/practice/both-on',
     seed: ['not-and/challenge'],
+  },
+  {
+    name: 'walkthrough',
+    hash: '#/lesson/or-xor/walkthrough',
+    seed: ['not-and/challenge'],
+  },
+  { name: 'progress report', hash: '#/report', seed: ['not-and/challenge'] },
+  { name: 'teacher view', hash: '#/teacher', teacher: true },
+  { name: 'teacher guide', hash: '#/teacher/guide', teacher: true },
+  {
+    name: 'celebration',
+    hash: '#/lesson/signals/complete',
+    seed: ['signals/fan-out'],
   },
   {
     name: 'number display project',
@@ -261,6 +276,9 @@ test.describe('automated WCAG 2.1 AA checks (axe-core)', () => {
           theme.prefs,
         );
         if (target.seed) await seedProgress(page, target.seed);
+        if (target.teacher) {
+          await page.addInitScript(() => localStorage.setItem('logiclearn:teacher', '1'));
+        }
         await page.goto(target.hash);
         if (target.open) await page.locator('summary', { hasText: target.open }).first().click();
         for (const type of target.add ?? []) await page.getByTestId(`palette-${type}`).click();
@@ -275,6 +293,67 @@ test.describe('automated WCAG 2.1 AA checks (axe-core)', () => {
         expect(serious).toEqual([]);
       });
     }
+  }
+});
+
+test.describe('narrow screens (WCAG 1.4.10 Reflow: 320px, like 400% zoom)', () => {
+  test.skip(({ hasTouch }) => !!hasTouch, 'one run is enough');
+
+  for (const hash of ['#/', '#/lessons', '#/report', '#/lesson/not-and/1']) {
+    test(`${hash} fits without scrolling sideways, Accessibility button included`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(hash);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(1);
+      const box = await page.getByRole('button', { name: /Accessibility/ }).boundingBox();
+      expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+    });
+  }
+});
+
+test.describe('text alternatives', () => {
+  test.skip(({ hasTouch }) => !!hasTouch, 'one run is enough');
+
+  for (const target of PAGES) {
+    test(`every graphic on the ${target.name} page is named, or hidden next to its text`, async ({
+      page,
+    }) => {
+      if (target.seed) await seedProgress(page, target.seed);
+      if (target.teacher) {
+        await page.addInitScript(() => localStorage.setItem('logiclearn:teacher', '1'));
+      }
+      await page.goto(target.hash);
+      if (target.open) await page.locator('summary', { hasText: target.open }).first().click();
+      for (const type of target.add ?? []) await page.getByTestId(`palette-${type}`).click();
+      for (const id of target.click ?? []) await page.getByTestId(id).click();
+      await page.waitForTimeout(300);
+      const problems = await page.evaluate(() => {
+        const found: string[] = [];
+        const hidden = (el: Element) => el.closest('[aria-hidden="true"]') !== null;
+        const named = (el: Element) =>
+          !!(el.getAttribute('aria-label')?.trim() || el.getAttribute('aria-labelledby'));
+        for (const img of document.querySelectorAll('img')) {
+          // alt="" marks a decorative image; a missing alt is a problem.
+          if (!hidden(img) && img.getAttribute('alt') === null) found.push(`img ${img.src}`);
+        }
+        for (const svg of document.querySelectorAll('svg')) {
+          if (hidden(svg)) continue;
+          if (svg.getAttribute('role') === 'img' && named(svg)) continue;
+          // A container whose parts have their own names (the canvas's wires).
+          if (svg.getAttribute('role') === 'presentation') continue;
+          found.push(`svg in ${svg.parentElement?.className ?? '?'}`);
+        }
+        for (const el of document.querySelectorAll('[role="img"]')) {
+          if (!hidden(el) && !named(el)) found.push(`role=img ${el.className}`);
+        }
+        return found;
+      });
+      expect(problems).toEqual([]);
+    });
   }
 });
 
@@ -312,6 +391,52 @@ test.describe('without a pointer', () => {
     await page.getByTestId('check-button').press('Enter');
     await expect(page.getByTestId('check-result')).toContainText('Correct');
     await expect(page.getByTestId('announcer')).toContainText('Correct! Every row matches.');
+  });
+
+  test('Lesson 1 "Label and wire" can be done with the keyboard, as its text says', async ({
+    page,
+  }) => {
+    await seedProgress(page, ['signals/on-and-off', 'signals/unknown-x']);
+    await page.goto('#/lesson/signals/3');
+
+    // The lesson text: "Tab to light L1 and press Enter to select it, then Tab on to the
+    // Label box, type Y and press Enter."
+    for (const [from, to] of [
+      ['L1', 'Y'],
+      ['L2', 'Z'],
+    ]) {
+      await page.getByRole('group', { name: new RegExp(`^Light ${from}`) }).focus();
+      await page.keyboard.press('Enter');
+      const labelBox = page.getByTestId('label-input');
+      await expect(labelBox).toBeVisible();
+      let tabs = 0;
+      while (!(await labelBox.evaluate((el) => el === document.activeElement)) && tabs < 10) {
+        await page.keyboard.press('Tab');
+        tabs++;
+      }
+      await expect(labelBox).toBeFocused();
+      await page.keyboard.press('ControlOrMeta+A');
+      await page.keyboard.type(to);
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('group', { name: new RegExp(`^Light ${to}`) })).toHaveCount(1);
+    }
+
+    // "open View and edit connections, choose Switch A under From output and Light Y under
+    // To input, and press Connect, then do the same for B and Z."
+    await page.locator('summary', { hasText: 'View and edit connections' }).press('Enter');
+    for (const [from, to] of [
+      ['A', 'Y'],
+      ['B', 'Z'],
+    ]) {
+      await page.getByTestId('connect-from').selectOption({ label: `Switch ${from}` });
+      await page.getByTestId('connect-to').selectOption({ label: `Light ${to}` });
+      await page.getByTestId('connect-button').press('Enter');
+    }
+
+    // "To try a row, Tab to it in the Truth table and press Enter."
+    for (let row = 0; row < 4; row++) await page.getByTestId(`tt-row-${row}`).press('Enter');
+    await page.getByTestId('check-button').press('Enter');
+    await expect(page.getByTestId('check-result')).toContainText('Correct');
   });
 
   test('parts and wires on the canvas have names, and deleting keeps focus nearby', async ({
@@ -358,6 +483,9 @@ test.describe('without a pointer', () => {
 
   test('a skip link jumps to the main content', async ({ page }) => {
     await page.goto('#/lessons');
+    // Wait for the page to finish drawing: a Tab pressed while it is still loading can land
+    // somewhere else when the test machine is busy.
+    await expect(page.getByRole('heading', { level: 2, name: /^Unit 1/ })).toBeVisible();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Skip to main content' })).toBeFocused();
     await page.keyboard.press('Enter');

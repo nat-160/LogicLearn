@@ -1,5 +1,3 @@
-<!-- draft -->
-
 # Editor tour
 
-A quick look at the editor: add parts, connect them, and fix mistakes. Skip it if you have used LogicLearn before.
+Find your way around the editor by building one small circuit and fixing another, or skip it if you have used LogicLearn before.

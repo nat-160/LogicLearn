@@ -1,7 +1,5 @@
-<!-- draft -->
-
-# Your circuit acts like AND, but "if A then B" says nothing when A is 0.
+# Your circuit acts like AND ("both on"), but an "if … then" rule is always kept when its "if" part is false.
 
 <!-- hints -->
 
-- If A is off, has the rule been broken? Check the rows where A is 0.
+- Which switch is in the "if" part of the rule? In the rows where that switch is off, can the rule be broken?

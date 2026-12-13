@@ -5,6 +5,7 @@ import {
   emptyCircuit,
   moveComponent,
   removeItems,
+  sameDesign,
   setLabel,
 } from './circuit';
 import { parseCircuit, serializeCircuit, validateCircuit } from './serialize';
@@ -94,6 +95,24 @@ describe('editing a circuit', () => {
   });
 });
 
+describe('sameDesign', () => {
+  const doc = buildCircuit({
+    parts: [
+      { id: 'A', type: 'SWITCH' },
+      { id: 'Y', type: 'LIGHT', at: [10, 0] },
+    ],
+    wires: [['A', 'Y']],
+  });
+  it('is true when parts only moved', () => {
+    expect(sameDesign(doc, moveComponent(doc, 'Y', { x: 300, y: 40 }))).toBe(true);
+  });
+  it('is false when a label, part or wire changed', () => {
+    expect(sameDesign(doc, setLabel(doc, 'Y', 'Z'))).toBe(false);
+    expect(sameDesign(doc, addComponent(doc, 'AND', { x: 0, y: 0 }).doc)).toBe(false);
+    expect(sameDesign(doc, removeItems(doc, [], [doc.wires[0].id]))).toBe(false);
+  });
+});
+
 describe('saving and loading', () => {
   const doc = buildCircuit({
     parts: [
@@ -112,6 +131,15 @@ describe('saving and loading', () => {
   it('round-trips through JSON unchanged', () => {
     const result = parseCircuit(serializeCircuit(doc));
     expect(result).toEqual({ ok: true, doc });
+  });
+
+  it('keeps a truth table column order, and refuses a bad one', () => {
+    const ordered = { ...doc, columns: ['B', 'A'] };
+    expect(parseCircuit(serializeCircuit(ordered))).toEqual({ ok: true, doc: ordered });
+    for (const columns of ['B, A', [1, 2], ['x'.repeat(201)]]) {
+      const result = validateCircuit({ ...doc, columns });
+      expect(result.ok).toBe(false);
+    }
   });
 
   it('rejects text that is not JSON with a friendly message', () => {

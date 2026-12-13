@@ -7,7 +7,12 @@
  *   #/lessons                lesson list
  *   #/lesson/<id>/<step>     a lesson step (step numbers start at 1)
  *   #/lesson/<id>/practice/<practice id>   a practice step, outside the numbering
+ *   #/lesson/<id>/complete   the celebration when a lesson is finished
+ *   #/lesson/<id>/walkthrough   the lesson's walkthrough (a step-by-step explanation);
+ *                               …/walkthrough/<step> when opened from that step
  *   #/share/<data>           a circuit someone shared
+ *   #/report                 the student's printable progress report
+ *   #/teacher                the teacher view (#/teacher/guide: the printable guide)
  */
 import { useEffect, useState } from 'react';
 
@@ -15,9 +20,23 @@ export type Route =
   | { page: 'home' }
   | { page: 'sandbox' }
   | { page: 'lessons' }
-  | { page: 'lesson'; lessonId: string; step: number; practice?: string }
+  | {
+      page: 'lesson';
+      lessonId: string;
+      step: number;
+      practice?: string;
+      /** A page about the whole lesson rather than one step. */
+      view?: LessonView;
+      /** The step a walkthrough was opened from (its "Back to step" goes there). */
+      from?: number;
+    }
   | { page: 'share'; data: string }
+  | { page: 'report' }
+  | { page: 'teacher'; guide: boolean }
   | { page: 'not-found'; path: string };
+
+export type LessonView = 'complete' | 'walkthrough';
+const LESSON_VIEWS: readonly string[] = ['complete', 'walkthrough'];
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#/, '') || '/';
@@ -25,6 +44,20 @@ export function parseRoute(hash: string): Route {
   if (parts.length === 0) return { page: 'home' };
   if (parts[0] === 'sandbox' && parts.length === 1) return { page: 'sandbox' };
   if (parts[0] === 'lessons' && parts.length === 1) return { page: 'lessons' };
+  if (parts[0] === 'report' && parts.length === 1) return { page: 'report' };
+  if (parts[0] === 'teacher' && parts.length <= 2 && (parts[1] ?? 'guide') === 'guide') {
+    return { page: 'teacher', guide: parts[1] === 'guide' };
+  }
+  if (parts[0] === 'lesson' && parts[1] && LESSON_VIEWS.includes(parts[2])) {
+    const from = Number(parts[3]);
+    return {
+      page: 'lesson',
+      lessonId: parts[1],
+      step: 1,
+      view: parts[2] as LessonView,
+      ...(Number.isInteger(from) && from >= 1 && { from }),
+    };
+  }
   if (parts[0] === 'lesson' && parts[1] && parts[2] === 'practice' && parts[3]) {
     return { page: 'lesson', lessonId: parts[1], step: 1, practice: parts[3] };
   }
@@ -42,6 +75,11 @@ export function parseRoute(hash: string): Route {
 
 export function lessonHref(lessonId: string, step = 1): string {
   return `#/lesson/${lessonId}/${step}`;
+}
+
+/** `from`: the step number the page is opened from (for a walkthrough's "Back to step"). */
+export function lessonViewHref(lessonId: string, view: LessonView, from?: number): string {
+  return `#/lesson/${lessonId}/${view}${from ? `/${from}` : ''}`;
 }
 
 export function practiceHref(lessonId: string, practiceId: string): string {

@@ -6,9 +6,14 @@
  *
  * Each brief keeps its own circuit and rule, saved together in this browser (and in
  * progress files). The step is done when every criterion of the chosen brief passes.
+ * Changes saved by another open tab (the circuit, the rule, the chosen brief) are shown
+ * here too, so this tab never saves an older copy over them.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { announce } from '../a11y/announcer';
 import { debounce } from '../app/debounce';
+import { SetRowButton } from '../editor/CheckPanel';
+import { exampleText } from '../editor/checkSummary';
 import { useEditor, useEditorStore } from '../editor/editorContext';
 import { Editor } from '../editor/Editor';
 import { Inspector } from '../editor/Inspector';
@@ -22,6 +27,7 @@ import {
   grade,
   gradeRule,
   rowNumber,
+  serializeCircuit,
   type Bit,
   type CheckRow,
   type CheckSpec,
@@ -44,10 +50,13 @@ import {
   loadStepState,
   saveProjectWork,
   saveStepState,
+  stepStateKey,
   workKey,
 } from './stepWork';
+import type { SavedWork } from './progressFile';
 import type { Lesson, ProjectBrief, ProjectStep } from './types';
 import { useHintLadder } from './useHintLadder';
+import { useOtherTabs } from './useOtherTabs';
 import { useTell } from './useTell';
 
 export function ProjectStepView({
@@ -60,10 +69,13 @@ export function ProjectStepView({
   index: number;
 }) {
   const visit = useProgress((s) => s.visit);
-  const [briefId, setBriefId] = useState(() => {
+  const savedBrief = () => {
     const saved = loadStepState('brief', lesson.id, step.id);
     return step.briefs.some((b) => b.id === saved) ? (saved as string) : step.briefs[0].id;
-  });
+  };
+  const [briefId, setBriefId] = useState(savedBrief);
+  // A brief chosen in another tab is chosen here too.
+  useOtherTabs(stepStateKey('brief', lesson.id, step.id), () => setBriefId(savedBrief()));
   const brief = step.briefs.find((b) => b.id === briefId) ?? step.briefs[0];
   useEffect(() => visit(lesson.id, step.id), [visit, lesson.id, step.id]);
   useEffect(
@@ -93,6 +105,14 @@ function givenCells(brief: ProjectBrief): Prediction[][] {
   });
 }
 
+/** The rule's cells: the brief's given cells, and the student's saved choices for the rest. */
+function ruleCells(given: Prediction[][], rule: SavedWork['rule']): Prediction[][] {
+  const fits =
+    rule?.length === given.length && rule.every((row, r) => row.length === given[r].length);
+  // Given cells always come from the brief, even if an old save says otherwise.
+  return fits ? given.map((row, r) => row.map((c, o) => c ?? rule[r][o])) : given;
+}
+
 /** The rule as checker rows, or null while some cells are still empty. */
 function ruleRows(brief: ProjectBrief, cells: Prediction[][]): CheckRow[] | null {
   if (cells.some((row) => row.some((c) => c === null))) return null;
@@ -118,13 +138,7 @@ function BriefView({
   const key = workKey(lesson.id, `${step.id}--${brief.id}`);
   const given = useMemo(() => givenCells(brief), [brief]);
   const saved = useMemo(() => loadProjectWork(key, brief.starter), [key, brief.starter]);
-  const [cells, setCells] = useState<Prediction[][]>(() => {
-    const rule = saved?.rule;
-    const fits =
-      rule?.length === given.length && rule.every((row, r) => row.length === given[r].length);
-    // Given cells always come from the brief, even if an old save says otherwise.
-    return fits ? given.map((row, r) => row.map((c, o) => c ?? rule[r][o])) : given;
-  });
+  const [cells, setCells] = useState<Prediction[][]>(() => ruleCells(given, saved?.rule));
   // The circuit is saved as it changes; the rule already saved with it is kept.
   const autosave = useMemo(
     () =>
@@ -146,6 +160,21 @@ function BriefView({
       window.removeEventListener('pagehide', autosave.flush);
     };
   }, [autosave]);
+  // Another tab saved a newer circuit or rule for this brief: show it here (the circuit
+  // as an undoable change that isn't saved again – it is already saved).
+  useOtherTabs(key, () => {
+    const newer = loadProjectWork(key, brief.starter);
+    if (!newer) return;
+    const nextCells = ruleCells(given, newer.rule);
+    const ruleChanged = JSON.stringify(nextCells) !== JSON.stringify(cells);
+    const docChanged = serializeCircuit(newer.doc) !== serializeCircuit(store.getState().doc);
+    if (ruleChanged) {
+      setCells(nextCells);
+      store.getState().setHighlight({}); // marks from the last check describe the old rule
+    }
+    if (docChanged) store.getState().loadDoc(newer.doc, { keepHistory: true, quiet: true });
+    if (ruleChanged || docChanged) announce('Your project was updated from another tab.');
+  });
 
   const onChangeRule = (row: number, output: number, bit: Bit) => {
     const next = cells.map((r, i) => (i === row ? r.map((c, o) => (o === output ? bit : c)) : r));
@@ -234,7 +263,7 @@ function RulePanel({
       )}
       <PredictTable
         id={`rule-${brief.id}`}
-        caption={`The rule for ${brief.title}. Inputs: ${brief.inputs.join(', ')}. Outputs: ${brief.outputs.join(', ')}.`}
+        caption={`${brief.title}: ${fixed ? 'the rule' : 'your rule'}. Inputs: ${brief.inputs.join(', ')}. Outputs: ${brief.outputs.join(', ')}.`}
         inputs={brief.inputs}
         outputs={brief.outputs}
         rows={allInputRows(brief.inputs.length)}
@@ -249,13 +278,20 @@ function RulePanel({
   );
 }
 
-function CriteriaList({ results }: { results: CriterionResult[] }) {
+function CriteriaList({
+  results,
+  fixedRule = false,
+}: {
+  results: CriterionResult[];
+  /** The brief gives the whole rule, so the lines say "the rule", not "your rule". */
+  fixedRule?: boolean;
+}) {
   return (
     <ul className="criteria" data-testid="criteria">
       {results.map((r, i) => (
         <li key={i} className={r.pass ? 'criterion-done' : 'criterion-todo'}>
           <span aria-hidden>{r.pass ? '✓ ' : '✗ '}</span>
-          <strong>{r.pass ? 'Done:' : 'Not yet:'}</strong> {criterionText(r)}
+          <strong>{r.pass ? 'Done:' : 'Not yet:'}</strong> {criterionText(r, { fixedRule })}
         </li>
       ))}
     </ul>
@@ -297,9 +333,12 @@ function ProjectPanel({
     rule: unknown;
     results: CriterionResult[];
     errors: string[];
+    /** One wrong row in words, with the switch settings to try it. */
+    example?: { text: string; labels: string[]; bits: Bit[] };
   } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const isLast = index === lesson.steps.length - 1;
+  const fixedRule = brief.rule.kind === 'fixed';
   // Results describe one version of the circuit and rule; any change hides them.
   const shown =
     outcome && outcome.version === designVersion && outcome.rule === ruleVersion ? outcome : null;
@@ -319,6 +358,14 @@ function ProjectPanel({
       rule: ruleVersion,
       results: result.criteria,
       errors: result.check.diagnostics.filter((d) => d.severity === 'error').map((d) => d.message),
+      ...(exampleText(result.check) &&
+        result.check.example && {
+          example: {
+            text: exampleText(result.check)!,
+            labels: result.check.labels.inputs,
+            bits: result.check.example.inputs,
+          },
+        }),
     });
     recordAttempt(lesson.id, step.id, { pass: result.pass });
     const doneCount = result.criteria.filter((c) => c.pass).length;
@@ -327,7 +374,7 @@ function ProjectPanel({
       'result',
       result.pass
         ? 'Project complete! Every item on the checklist is done.'
-        : `${doneCount} of ${result.criteria.length} done. Not yet: ${criterionText(firstTodo!)}`,
+        : `${doneCount} of ${result.criteria.length} done. Not yet: ${criterionText(firstTodo!, { fixedRule })} ${exampleText(result.check) ?? ''}`.trim(),
       INTERFACE_LOCALE,
     );
   };
@@ -361,17 +408,24 @@ function ProjectPanel({
         <h2 id="brief-title">{brief.title}</h2>
         <Markdown source={brief.prose} draft={brief.draft} />
       </section>
-      {/* A brief's last hint shows how, as in guided steps. */}
-      <HintLadder
-        step={{ ...brief, kind: 'guided' }}
-        shown={hints.shown}
-        onShow={hints.show}
-        stuck={hints.stuck}
-      />
+      <HintLadder step={brief} shown={hints.shown} onShow={hints.show} stuck={hints.stuck} />
       <LessonGateReference lessonId={lesson.id} />
       <div className="lesson-actions">
         <button type="button" className="primary" onClick={onCheck} data-testid="check-project">
           Check my project
+        </button>
+        {/* Back to the brief's own parts. The rule stays: it's saved with the circuit and
+            only the circuit is replaced. */}
+        <button
+          type="button"
+          onClick={() => store.getState().loadDoc(brief.starter, { keepHistory: true })}
+          title={
+            fixedRule
+              ? "Go back to the brief's starting circuit (you can undo this)"
+              : "Go back to the brief's starting circuit, keeping your rule (you can undo this)"
+          }
+        >
+          Start over
         </button>
       </div>
       {message && (
@@ -381,7 +435,13 @@ function ProjectPanel({
       )}
       {shown && (
         <div className="project-result" data-testid="project-result">
-          <CriteriaList results={shown.results} />
+          <CriteriaList results={shown.results} fixedRule={fixedRule} />
+          {shown.example && (
+            <p className="check-example" data-testid="check-example">
+              {shown.example.text}{' '}
+              <SetRowButton labels={shown.example.labels} bits={shown.example.bits} />
+            </p>
+          )}
           {shown.errors.length > 0 && (
             <ul className="diagnostics">
               {shown.errors.map((e, i) => (

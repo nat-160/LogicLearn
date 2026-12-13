@@ -78,4 +78,36 @@ describe('editor store', () => {
       .connect({ source: 'A', sourceHandle: 'out', target: 'B', targetHandle: 'out' });
     expect(store.getState().notice).toMatch(/output to an input/);
   });
+
+  it('loads a design saved by another tab without saving it again (quiet)', () => {
+    const saves: unknown[] = [];
+    const store = createEditorStore(halfAdder(), { onDocChange: (doc) => saves.push(doc) });
+    const elsewhere = buildCircuit({ parts: [{ id: 'A', type: 'SWITCH' }] });
+    store.getState().loadDoc(elsewhere, { keepHistory: true, quiet: true });
+    expect(store.getState().doc).toBe(elsewhere);
+    expect(saves).toEqual([]); // two tabs never keep saving to each other
+    store.getState().undo(); // still undoable, and undoing is a change of this tab's own
+    expect(saves).toHaveLength(1);
+  });
+
+  it('undoing or redoing a move keeps the rows tried, the check result and highlights', () => {
+    const store = createEditorStore(halfAdder());
+    store.getState().toggleSwitch('A'); // row 2 tried
+    store.getState().setHighlight({ componentIds: ['x'], rows: [2] });
+    const { designVersion, triedRows, highlight } = store.getState();
+    const before = store.getState().doc;
+    store.getState().onNodesChange([{ type: 'position', id: 'x', position: { x: 99, y: 9 } }]);
+
+    store.getState().undo();
+    expect(store.getState().doc).toBe(before);
+    expect(store.getState().nodes.find((n) => n.id === 'x')?.position).toEqual(
+      before.components.find((c) => c.id === 'x')?.position,
+    );
+    expect(store.getState().designVersion).toBe(designVersion); // so the result stays
+    expect(store.getState().triedRows).toEqual(triedRows);
+    expect(store.getState().highlight).toBe(highlight);
+    store.getState().redo();
+    expect(store.getState().designVersion).toBe(designVersion);
+    expect(store.getState().highlight).toBe(highlight);
+  });
 });

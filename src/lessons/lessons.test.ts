@@ -13,12 +13,14 @@ import {
   computeTruthTable,
   findComponentDef,
   findIO,
+  gateParts,
   GATE_TYPES,
   grade,
   gradeRule,
   MISCONCEPTION_IDS,
   rowNumber,
   rowsFromRules,
+  type CheckSpec,
   type CircuitDoc,
 } from '../sim';
 
@@ -27,7 +29,8 @@ function tableOf(circuit: CircuitDoc) {
   if (!result.ok) throw new Error(`${circuit.name}: too many inputs`);
   return result.table;
 }
-import { LESSON_DEFS, UNITS } from './catalog';
+import { introducedGates, LESSON_DEFS, UNITS } from './catalog';
+import { LESSON_BITS } from './codes';
 import {
   findLessonFile,
   findSharedText,
@@ -69,10 +72,27 @@ describe.each(LESSON_DEFS.map((l) => [l.id, l] as const))('lesson %s', (_id, def
     }
   });
 
+  it('never gives the whole answer in a hint ("Show me how" is gone)', () => {
+    const all = [
+      ...lesson.steps,
+      ...lesson.practice,
+      ...lesson.steps.flatMap((s) => (isProjectStep(s) ? s.briefs : [])),
+    ];
+    for (const item of all) {
+      for (const hint of item.hints) expect(hint, item.id).not.toMatch(/^show me how/i);
+    }
+  });
+
   it('every text file belongs to a step (no misspelled file names)', () => {
     const briefIds = def.steps.flatMap((s) => (isProjectStep(s) ? s.briefs.map((b) => b.id) : []));
     const practiceIds = (def.practice ?? []).map((p) => `practice-${p.id}`);
-    const names = new Set(['lesson', ...def.steps.map((s) => s.id), ...briefIds, ...practiceIds]);
+    const names = new Set([
+      'lesson',
+      ...def.steps.map((s) => s.id),
+      ...briefIds,
+      ...practiceIds,
+      ...(def.walkthrough ? ['walkthrough'] : []),
+    ]);
     for (const file of listLessonFiles().filter((f) => f.lesson === def.id)) {
       expect(names.has(file.name), `${file.locale}/${file.name}.md`).toBe(true);
       expect(
@@ -109,8 +129,85 @@ describe.each(LESSON_DEFS.map((l) => [l.id, l] as const))('lesson %s', (_id, def
         }
       });
 
-      it('has at least one hint', () => {
-        expect(step.hints.length).toBeGreaterThan(0);
+      it('has at least one hint (a test-out has none: it is a test)', () => {
+        if (def.kind === 'test-out') expect(step.hints).toEqual([]);
+        else expect(step.hints.length).toBeGreaterThanOrEqual(1);
+      });
+    });
+  }
+
+  if (lesson.walkthrough) {
+    const walkthrough = lesson.walkthrough;
+    describe('walkthrough', () => {
+      it(`has ${DEFAULT_LOCALE} text: a title, and one caption for each frame`, () => {
+        expect(findLessonFile(def.id, DEFAULT_LOCALE, 'walkthrough')?.locale).toBe(DEFAULT_LOCALE);
+        expect(walkthrough.title).not.toBe('Walkthrough');
+        expect(walkthrough.captions).toHaveLength(walkthrough.frames.length);
+        for (const caption of walkthrough.captions) expect(caption.length).toBeGreaterThan(20);
+      });
+
+      if (walkthrough.offerFrom) {
+        it('is offered from one of its own steps', () => {
+          expect(lesson.steps.map((s) => s.id)).toContain(walkthrough.offerFrom);
+        });
+      }
+
+      it('never shows the answer to a step or practice in its lesson', () => {
+        // Walkthroughs are offered while students work, so they mustn't give away a
+        // prediction, a challenge, or a guided build's circuit. (A single gate the explain
+        // step already shows is fine.)
+        const tableOf = (doc: CircuitDoc) => {
+          const result = computeTruthTable(doc);
+          const io = findIO(doc);
+          return JSON.stringify({
+            inputs: io.inputs.map((p) => p.label),
+            outputs: io.outputs.map((p) => p.label),
+            rows: result.ok ? result.table.rows.map((r) => r.outputs) : null,
+          });
+        };
+        const specTable = (spec: CheckSpec) =>
+          JSON.stringify({
+            inputs: spec.inputs,
+            outputs: spec.outputs,
+            rows: spec.expected.map((r) => r.outputs),
+          });
+        const gates = (doc: CircuitDoc) =>
+          gateParts(doc)
+            .map((c) => c.type)
+            .sort()
+            .join(',');
+        const shown = tableOf(walkthrough.circuit);
+        for (const step of [...lesson.steps, ...lesson.practice]) {
+          if (isPredictStep(step)) {
+            for (const c of step.circuits) expect(tableOf(c), step.id).not.toBe(shown);
+          }
+          if (!isBuildStep(step)) continue;
+          // A challenge may share the table only when the walkthrough uses a gate the
+          // challenge doesn't offer (e.g. "exactly one, without an XOR gate"): then the
+          // construction is still the student's to find.
+          const usesOtherGates = gateParts(walkthrough.circuit).some(
+            (c) => !step.palette.includes(c.type),
+          );
+          if (step.kind === 'challenge' && !usesOtherGates) {
+            expect(specTable(step.spec), step.id).not.toBe(shown);
+          }
+          const sameGates = gates(step.solution) === gates(walkthrough.circuit);
+          if (gateParts(step.solution).length > 1 && sameGates) {
+            expect(specTable(step.spec), step.id).not.toBe(shown);
+          }
+        }
+      });
+
+      it('shows a locked circuit, with frames that use its switches and parts', () => {
+        const { circuit, frames } = walkthrough;
+        expect(circuit.components.every((c) => c.locked)).toBe(true);
+        const labels = findIO(circuit).inputs.map((p) => p.label);
+        const ids = new Set(circuit.components.map((c) => c.id));
+        expect(frames.length).toBeGreaterThanOrEqual(3);
+        for (const frame of frames) {
+          for (const label of Object.keys(frame.inputs)) expect(labels).toContain(label);
+          for (const id of frame.highlight ?? []) expect(ids.has(id), id).toBe(true);
+        }
       });
     });
   }
@@ -224,16 +321,32 @@ describe.each(LESSON_DEFS.map((l) => [l.id, l] as const))('lesson %s', (_id, def
         expect(check(step.starter, step.spec).pass).toBe(false);
       });
 
-      it('has enough hints (guided: at least 2, challenge: at least 1)', () => {
-        expect(step.hints.length).toBeGreaterThanOrEqual(step.kind === 'guided' ? 2 : 1);
+      it('has at least one written hint (two more are worked out from the circuit)', () => {
+        // A test-out is a test: no hints at all.
+        if (def.kind === 'test-out') expect(step.hints).toEqual([]);
+        else expect(step.hints.length).toBeGreaterThanOrEqual(1);
       });
 
       it("lists the spec's inputs and outputs in the order the truth table shows them", () => {
-        // The truth table sorts switches and lights by label; the "wanted" column and the
-        // tried-rows count only line up when the spec uses the same order.
-        const { inputs, outputs } = findIO(step.solution);
-        expect(step.spec.inputs).toEqual(inputs.map((p) => p.label));
-        expect(step.spec.outputs).toEqual(outputs.map((p) => p.label));
+        // The truth table sorts switches and lights by label, or by the circuit's own
+        // `columns`; the "wanted" column and the tried-rows count only line up when the
+        // spec uses the same order, in the starter (and so the student's work) too, when
+        // the starter already has every switch and light.
+        const wanted = [...step.spec.inputs, ...step.spec.outputs].sort().join('|');
+        const ready = (doc: typeof step.starter) => {
+          const io = findIO(doc);
+          return (
+            [...io.inputs, ...io.outputs]
+              .map((p) => p.label)
+              .sort()
+              .join('|') === wanted
+          );
+        };
+        for (const doc of [step.starter, step.solution].filter(ready)) {
+          const { inputs, outputs } = findIO(doc);
+          expect(step.spec.inputs).toEqual(inputs.map((p) => p.label));
+          expect(step.spec.outputs).toEqual(outputs.map((p) => p.label));
+        }
       });
 
       it('lists rules (if any) that make exactly the expected rows', () => {
@@ -300,6 +413,42 @@ const REQUIRED_SHARED = [
 ];
 
 describe('lessons and units', () => {
+  it('gives every picture in lesson text a description (alt text)', () => {
+    // ![description](picture.png) – an empty description hides the picture from screen
+    // readers, which is only right for decoration (and lessons have none).
+    const files = import.meta.glob('./content/*/*/*.md', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }) as Record<string, string>;
+    expect(Object.keys(files).length).toBeGreaterThan(50);
+    for (const [path, text] of Object.entries(files)) {
+      expect(text, path).not.toMatch(/!\[\s*\]\(/);
+    }
+  });
+
+  it('fits completion codes, whose bits follow this order', () => {
+    // A completion code has one bit per catalog entry, by position. If this list changes
+    // (an entry added in the middle, or more than LESSON_BITS entries), bump VERSION in
+    // codes.ts so old codes aren't misread, and update this list.
+    expect(LESSON_DEFS.length).toBeLessThanOrEqual(LESSON_BITS);
+    expect(LESSON_DEFS.map((l) => l.id)).toEqual([
+      'editor-tour',
+      'test-out-1',
+      'signals',
+      'not-and',
+      'or-xor',
+      'circuit-to-table',
+      'unit-1-project',
+      'test-out-2',
+      'nand-nor',
+      'xnor-if-then',
+      'table-to-circuit',
+      'adders',
+      'unit-2-project',
+    ]);
+  });
+
   it('lists lessons in course order (gating opens them in this order)', () => {
     const numbers = LESSON_DEFS.map((l) => l.number);
     expect(numbers).toEqual([...numbers].sort((a, b) => a - b));
@@ -343,10 +492,56 @@ describe('lessons and units', () => {
     }
   });
 
+  it("the Gate reminder shows the gates taught so far, and a test-out its own unit's", () => {
+    const at = (id: string) =>
+      introducedGates(
+        LESSON_DEFS,
+        LESSON_DEFS.findIndex((l) => l.id === id),
+      );
+    expect(at('signals')).toEqual([]);
+    expect(at('not-and')).toEqual(['NOT', 'AND']);
+    expect(at('test-out-1')).toEqual(['NOT', 'AND', 'OR', 'XOR']);
+    expect(at('test-out-2')).toEqual(['NOT', 'AND', 'OR', 'XOR', 'NAND', 'NOR', 'XNOR']);
+  });
+
+  it('numbers every gate in a lesson circuit, so Circuit as text says "AND gate 1"', () => {
+    // Circuit as text names a gate by the number at the end of its id, so an id like "g"
+    // would be read out as "AND gate g".
+    const circuits = (value: unknown): CircuitDoc[] => {
+      if (typeof value !== 'object' || value === null) return [];
+      if ('components' in value && Array.isArray(value.components)) return [value as CircuitDoc];
+      return Object.values(value).flatMap(circuits);
+    };
+    for (const def of LESSON_DEFS) {
+      for (const circuit of circuits(def)) {
+        for (const part of gateParts(circuit)) {
+          expect(part.id, `${def.id}: ${circuit.name}`).toMatch(/-\d+$/);
+        }
+      }
+    }
+  });
+
   it('lessons only introduce real gates', () => {
     for (const def of LESSON_DEFS) {
       for (const type of def.introduces ?? []) expect(GATE_TYPES, def.id).toContain(type);
     }
+  });
+
+  it('circuits the student only reads (predictions, walkthroughs) use gates taught by then', () => {
+    // These circuits can't be changed, so a gate the student hasn't met would leave them
+    // stuck, and the Gate reminder would have no card for it.
+    LESSON_DEFS.forEach((def, index) => {
+      const taught = introducedGates(LESSON_DEFS, index);
+      const read = [
+        ...[...def.steps, ...(def.practice ?? [])].filter(isPredictStep).flatMap((s) => s.circuits),
+        ...(def.walkthrough ? [def.walkthrough.circuit] : []),
+      ];
+      for (const circuit of read) {
+        for (const part of gateParts(circuit)) {
+          expect(taught, `${def.id}: ${circuit.name}`).toContain(part.type);
+        }
+      }
+    });
   });
 
   it('shared texts only use the placeholders that are filled in', () => {

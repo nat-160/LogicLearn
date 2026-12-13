@@ -8,7 +8,7 @@
  */
 import { buildCircuit, rowsFromRules, type RulePart } from '../../../sim';
 import type { LessonDef } from '../../types';
-import { gateExample, io, twoGates } from '../helpers';
+import { frames, gateExample, io, twoGates } from '../helpers';
 
 const IF_THEN: RulePart[] = [{ fn: 'IMPLY', inputs: ['A', 'B'] }];
 
@@ -45,15 +45,15 @@ export const xnorIfThenLesson: LessonDef = {
         parts: [
           { id: 'A', type: 'SWITCH', at: [0, 0], locked: true },
           { id: 'B', type: 'SWITCH', at: [0, 4], locked: true },
-          { id: 'n', type: 'NOT', at: [6, -1], locked: true },
-          { id: 'g', type: 'OR', at: [12, 0], locked: true },
+          { id: 'not-1', type: 'NOT', at: [6, -1], locked: true },
+          { id: 'or-1', type: 'OR', at: [12, 0], locked: true },
           { id: 'Y', type: 'LIGHT', at: [19, 1], locked: true },
         ],
         wires: [
-          ['A', 'n'],
-          ['n', 'g.in0'],
-          ['B', 'g.in1'],
-          ['g', 'Y'],
+          ['A', 'not-1'],
+          ['not-1', 'or-1.in0'],
+          ['B', 'or-1.in1'],
+          ['or-1', 'Y'],
         ],
       }),
     },
@@ -170,20 +170,20 @@ export const xnorIfThenLesson: LessonDef = {
           parts: [
             { id: 'A', type: 'SWITCH', at: [0, 0], locked: true },
             { id: 'B', type: 'SWITCH', at: [0, 4], locked: true },
-            { id: 'gx', type: 'AND', at: [10, -4], locked: true },
-            { id: 'n', type: 'NOT', at: [5, 2], locked: true },
-            { id: 'gy', type: 'OR', at: [10, 4], locked: true },
+            { id: 'and-1', type: 'AND', at: [10, -4], locked: true },
+            { id: 'not-1', type: 'NOT', at: [5, 2], locked: true },
+            { id: 'or-1', type: 'OR', at: [10, 4], locked: true },
             { id: 'X', type: 'LIGHT', at: [18, -3], locked: true },
             { id: 'Y', type: 'LIGHT', at: [18, 5], locked: true },
           ],
           wires: [
-            ['A', 'gx.in0'],
-            ['B', 'gx.in1'],
-            ['A', 'n'],
-            ['n', 'gy.in0'],
-            ['B', 'gy.in1'],
-            ['gx', 'X'],
-            ['gy', 'Y'],
+            ['A', 'and-1.in0'],
+            ['B', 'and-1.in1'],
+            ['A', 'not-1'],
+            ['not-1', 'or-1.in0'],
+            ['B', 'or-1.in1'],
+            ['and-1', 'X'],
+            ['or-1', 'Y'],
           ],
         }),
       ],
@@ -196,8 +196,34 @@ export const xnorIfThenLesson: LessonDef = {
       kind: 'predict',
       level: 'guided',
       circuits: [twoGates('AND and XNOR', 'AND', 'XNOR')],
-      for: ['iff-as-and'],
+      // Rule 2 read as AND gives the same table as rule 3 read as XOR, so the checker
+      // names neither rule; it reports the one wrong row, all switches off, instead.
+      for: ['iff-as-and', 'missed-all-zeros'],
       from: ['three-rules'],
+      // The walkthrough is about "if … then", not XNOR.
+      offersWalkthrough: false,
     },
   ],
+  walkthrough: {
+    offerFrom: 'if-then', // not before the step that teaches its idea
+    // "If A then B" built another way: NOT (A AND NOT B) – "it is not the case that A
+    // happens and B doesn't". (The build step uses NOT and OR.)
+    circuit: buildCircuit({
+      name: 'If-then walkthrough',
+      parts: [
+        { id: 'A', type: 'SWITCH', at: [0, 0], locked: true },
+        { id: 'B', type: 'SWITCH', at: [0, 4], locked: true },
+        { id: 'not-1', type: 'NOT', at: [6, 3], locked: true },
+        { id: 'nand-1', type: 'NAND', at: [12, 0], locked: true },
+        { id: 'Y', type: 'LIGHT', at: [19, 1], locked: true },
+      ],
+      wires: [
+        ['A', 'nand-1.in0'],
+        ['B', 'not-1'],
+        ['not-1', 'nand-1.in1'],
+        ['nand-1', 'Y'],
+      ],
+    }),
+    frames: frames(['A', 'B'], ['11', '10', '00', '01'], ['not-1', 'nand-1']),
+  },
 };

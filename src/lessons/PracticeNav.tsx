@@ -2,13 +2,13 @@
  * The pieces that differ between a numbered lesson step and a practice step:
  *  - the header (step dots, or "Practice" with a link back);
  *  - the button at the end ("Next step", or "Back to the step");
- *  - the offer of a practice step after a failed check.
+ *  - the offers after a failed check: a practice step, and the lesson's walkthrough.
  */
-import { lessonHref, practiceHref } from '../app/routes';
+import { lessonHref, lessonViewHref, practiceHref } from '../app/routes';
 import { lessonName } from './gating';
 import { goNext } from './navigation';
 import { StepNav } from './StepNav';
-import type { Lesson, Practice } from './types';
+import type { Lesson, Practice, Step } from './types';
 
 /** Set when a build or predict step is shown as practice: the step to return to. */
 export interface PracticePlace {
@@ -66,7 +66,11 @@ export function NextStepButton({
       onClick={() => goNext(lesson, index)}
       data-testid="next-step"
     >
-      {isLast ? 'Finish lesson ✔' : 'Next step →'}
+      {isLast
+        ? lesson.kind === 'test-out'
+          ? 'Finish test-out ✔'
+          : 'Finish lesson ✔'
+        : 'Next step →'}
     </button>
   );
 }
@@ -77,6 +81,39 @@ export function PracticeOffer({ lesson, practice }: { lesson: Lesson; practice: 
     <p className="practice-offer" data-testid="practice-offer">
       Want a short practice on this first?{' '}
       <a href={practiceHref(lesson.id, practice.practiceId)}>Practice: {practice.title}</a>
+    </p>
+  );
+}
+
+/**
+ * "Watch how it works": the lesson's walkthrough, offered after a failed check.
+ * `returnIndex`: the step to come back to after the walkthrough. `step`: the step it is
+ * offered on, which may be a practice step that says the walkthrough is about another idea.
+ */
+export function WalkthroughOffer({
+  lesson,
+  returnIndex,
+  step,
+}: {
+  lesson: Lesson;
+  returnIndex: number;
+  step?: Step;
+}) {
+  const { walkthrough } = lesson;
+  if (!walkthrough) return null;
+  if (step && 'offersWalkthrough' in step && step.offersWalkthrough === false) return null;
+  // Not before the step that teaches the walkthrough's idea (Lesson 2's AND walkthrough
+  // isn't offered on the NOT steps).
+  const first = walkthrough.offerFrom
+    ? lesson.steps.findIndex((s) => s.id === walkthrough.offerFrom)
+    : 0;
+  if (returnIndex < first) return null;
+  return (
+    <p className="practice-offer" data-testid="walkthrough-offer">
+      See the idea explained step by step:{' '}
+      <a href={lessonViewHref(lesson.id, 'walkthrough', returnIndex + 1)}>
+        Watch how it works – {walkthrough.title}
+      </a>
     </p>
   );
 }

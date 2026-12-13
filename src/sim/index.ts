@@ -3,7 +3,7 @@
  *
  *   circuit.ts        the circuit document (parts + wires) and pure edit operations
  *   registry.ts       what each kind of part is: pins + behavior
- *   components.ts     the Phase 1 parts: switch, light, AND/OR/NOT/NAND/NOR/XOR/XNOR
+ *   components.ts     the parts: switch, push button, light, display, and the seven gates
  *   values.ts         0 / 1 / X and three-valued logic
  *   compile.ts        document → netlist, and loop detection
  *   simulator.ts      event-driven, unit-delay simulation
@@ -25,3 +25,4 @@ export * from './checker';
 export * from './misconceptions';
 export * from './serialize';
 export * from './grader';
+export * from './trace';

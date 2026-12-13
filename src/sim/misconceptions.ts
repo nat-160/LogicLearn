@@ -100,7 +100,7 @@ const MISSED_ALL_ZEROS: Misconception = {
 const INVERTED_OUTPUT: Misconception = {
   id: 'inverted-output',
   summary: 'Output {output} is the opposite of what the rule wants, in every row.',
-  hint: 'Is there one NOT too many – or one missing – on the way to {output}?',
+  hint: 'Is there one NOT too many, or one missing, on the way to {output}?',
 };
 
 const IGNORES_INPUT: Misconception = {
@@ -179,10 +179,12 @@ export interface MisconceptionInput {
 /**
  * Recognize a known mistake from a failed check, or return undefined. In order:
  *  1. a two-input swap (XOR for NAND, …), checked for each output on its own;
- *  2. a swap inside one rule of a word problem ("if-then" read as AND in rule 2);
+ *  2. a swap inside one rule of a word problem ("if-then" read as AND in rule 2), when
+ *     only one rule's swap explains the table;
  *  3. only the all-zeros row is wrong;
  *  4. an output is the exact opposite of what was wanted (inverted);
- *  5. an output ignores an input it should depend on (a missing NOT or wire).
+ *  5. an output ignores an input it should depend on (a missing NOT or wire), unless its
+ *     only mistakes are rows left off.
  */
 export function diagnoseMisconception(input: MisconceptionInput): Misconception | undefined {
   const isWrong = (r: MisconceptionInput['rows'][number], o: number) =>
@@ -216,9 +218,13 @@ export function diagnoseMisconception(input: MisconceptionInput): Misconception 
     }
   }
 
-  // 2. A swap inside one rule of a word problem.
+  // 2. A swap inside one rule of a word problem. If swaps in two different rules give the
+  // same table (Lesson 6's three rules: rule 2 read as AND, or rule 3 read as XOR), the
+  // table can't say which rule it was, so name neither and let the checks below describe
+  // the wrong rows instead.
   if (input.rules && input.inputs && input.outputCount === 1 && !hasX(0)) {
     const labels = input.inputs;
+    const found: Misconception[] = [];
     for (const [k, rule] of input.rules.entries()) {
       const swapped = COMMON_SWAP[rule.fn];
       if (!swapped) continue;
@@ -233,14 +239,15 @@ export function diagnoseMisconception(input: MisconceptionInput): Misconception 
       );
       const signature = SIGNATURES.find((s) => s.target === rule.fn && s.built === swapped);
       if (matches && signature) {
-        return {
+        found.push({
           id: signature.id,
           summary: `Rule ${k + 1}: ${signature.summary}`,
           hint: signature.hint,
           params: { rule: k + 1 },
-        };
+        });
       }
     }
+    if (found.length === 1) return found[0];
   }
 
   // 3. Only the all-zeros row is wrong. (X outputs mean something is unconnected – a
@@ -259,7 +266,9 @@ export function diagnoseMisconception(input: MisconceptionInput): Misconception 
     }
   }
 
-  // 5. An output that ignores an input the rule depends on.
+  // 5. An output that ignores an input the rule depends on. Not when the output comes on
+  // in some rows and its only mistakes are rows left off: that's a forgotten row (Lesson 7's
+  // "any table" without its last row), not a missing NOT, even if one input stops mattering.
   if (input.inputs && input.rows.length === 2 ** input.inputCount) {
     const expected = inputDependencies(
       input.rows.map((r) => ({ inputs: r.inputs, outputs: r.expected })),
@@ -267,8 +276,11 @@ export function diagnoseMisconception(input: MisconceptionInput): Misconception 
     const actual = inputDependencies(
       input.rows.map((r) => ({ inputs: r.inputs, outputs: r.actual })),
     );
+    const onlyRowsLeftOff = (o: number) =>
+      input.rows.some((r) => r.actual[o] === 1) &&
+      input.rows.every((r) => !isWrong(r, o) || (r.expected[o] === 1 && r.actual[o] === 0));
     for (let o = 0; o < input.outputCount; o++) {
-      if (hasX(o)) continue;
+      if (hasX(o) || onlyRowsLeftOff(o)) continue;
       const i = expected[o].findIndex((needed, i) => needed && !actual[o][i]);
       if (i >= 0)
         return withParams(IGNORES_INPUT, { output: outputLabel(o), input: input.inputs[i] });

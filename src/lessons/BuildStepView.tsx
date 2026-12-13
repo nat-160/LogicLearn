@@ -6,9 +6,12 @@
  * Predict-first steps (liveOutputs: false) hide wire and light values until the first
  * Check, so the student has to reason instead of flipping switches until it works.
  *
- * Work is saved in this browser (stepWork.ts), so a reload doesn't lose it.
+ * Work is saved in this browser (stepWork.ts), so a reload doesn't lose it. Work saved by
+ * another open tab on the same step is shown here too, so this tab never saves an older
+ * copy over it.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { announce } from '../a11y/announcer';
 import { debounce } from '../app/debounce';
 import { CheckResultView } from '../editor/CheckPanel';
 import { summarizeCheck } from '../editor/checkSummary';
@@ -24,18 +27,29 @@ import { createEditorStore } from '../editor/store';
 import { TargetTable } from '../editor/TargetTable';
 import { TruthTablePanel } from '../editor/TruthTablePanel';
 import { INTERFACE_LOCALE } from '../i18n/locales';
-import { findIO, type CircuitDoc, type Misconception } from '../sim';
-import { HintLadder } from './HintLadder';
+import { findIO, serializeCircuit, type CircuitDoc, type Misconception } from '../sim';
+import { lookHint, rowHint } from './circuitHints';
+import { HintLadder, type GeneratedHint } from './HintLadder';
 import { LessonGateReference } from './LessonGateReference';
 import { findPractice } from './practice';
-import { NextStepButton, PracticeOffer, StepHeader, type PracticePlace } from './PracticeNav';
+import {
+  NextStepButton,
+  PracticeOffer,
+  StepHeader,
+  WalkthroughOffer,
+  type PracticePlace,
+} from './PracticeNav';
 import { isStepDone, stepKey, useProgress } from './progress';
 import { stepSpeech } from './stepSpeech';
 import { StepText } from './StepText';
-import { loadWork, saveWork, workKey } from './stepWork';
+import { loadStepState, loadWork, saveStepState, saveWork, workKey } from './stepWork';
 import type { BuildStep, Lesson } from './types';
 import { useHintLadder } from './useHintLadder';
+import { useOtherTabs } from './useOtherTabs';
 import { useTell } from './useTell';
+
+/** Step state: Start over hid a predict-first step's values again (until the next Check). */
+const HIDDEN = 'hidden';
 
 export function BuildStepView({
   lesson,
@@ -52,9 +66,19 @@ export function BuildStepView({
   const key = workKey(lesson.id, step.id);
   const visit = useProgress((s) => s.visit);
   const done = useProgress((s) => isStepDone(s.steps, lesson.id, step.id));
-  const [checked, setChecked] = useState(false);
-  // Predict-first: values stay hidden until the first Check (or for good once the step
-  // is done, e.g. when coming back to it after a reload).
+  // Checked already, in an earlier visit (so a reload doesn't hide the values again) –
+  // unless Start over hid them again since (saved, so that a reload keeps them hidden).
+  const [checked, setChecked] = useState(
+    () =>
+      (useProgress.getState().steps[stepKey(lesson.id, step.id)]?.attempts ?? 0) > 0 &&
+      loadStepState(HIDDEN, lesson.id, step.id) !== true,
+  );
+  const hideAgain = (hidden: boolean) => {
+    setChecked(!hidden);
+    if (step.liveOutputs === false) saveStepState(HIDDEN, lesson.id, step.id, hidden);
+  };
+  // Predict-first: values stay hidden until the first Check (and Start over hides them
+  // again); once the step is done, they always show.
   const blind = step.liveOutputs === false && !checked && !done;
   const showTable = !blind && (step.truthTable !== 'hidden' || checked);
 
@@ -69,6 +93,14 @@ export function BuildStepView({
       }),
     [key, step.starter, autosave],
   );
+  // Another tab saved newer work on this step: show it here (undoable, and not saved
+  // again – it is already saved).
+  useOtherTabs(key, () => {
+    const saved = loadWork(key, step.starter);
+    if (!saved || serializeCircuit(saved) === serializeCircuit(store.getState().doc)) return;
+    store.getState().loadDoc(saved, { keepHistory: true, quiet: true });
+    announce('Your circuit was updated from another tab.');
+  });
   useEffect(() => visit(lesson.id, step.id), [visit, lesson.id, step.id]);
   useEffect(() => {
     window.addEventListener('pagehide', autosave.flush);
@@ -90,10 +122,10 @@ export function BuildStepView({
           index={index}
           practice={practice}
           blind={blind}
-          onChecked={() => setChecked(true)}
+          onChecked={() => hideAgain(false)}
           onStartOver={() => {
             store.getState().loadDoc(step.starter, { keepHistory: true });
-            setChecked(false);
+            hideAgain(true);
           }}
         />
       }
@@ -108,7 +140,7 @@ export function BuildStepView({
             <section className="panel">
               <h2 className="panel-title">Truth table</h2>
               <p className="muted">
-                Hidden for this challenge – predict each row, then press Check.
+                Hidden for this challenge: predict each row, then press Check.
               </p>
             </section>
           )}
@@ -146,25 +178,46 @@ function BuildPanel({
     () => rowsToTry(doc, values, triedRows, step.spec, blind),
     [doc, values, triedRows, step.spec, blind],
   );
-  // The design version the "try every row" nudge was shown for (once per version).
-  const [nudgedAt, setNudgedAt] = useState<number | null>(null);
-  const showNudge = nudgedAt === designVersion && untried.length > 0;
+  // The "try every row" nudge is shown once per version of the design. "Check anyway"
+  // puts it away for that version, so the next Check just checks.
+  const [nudge, setNudge] = useState<{ version: number; dismissed: boolean } | null>(null);
+  const showNudge = nudge?.version === designVersion && !nudge.dismissed && untried.length > 0;
   const recordAttempt = useProgress((s) => s.recordAttempt);
   const done = useProgress((s) => isStepDone(s.steps, lesson.id, step.id));
-  const hints = useHintLadder(lesson, step);
+  // A test-out is a test: no hints worked out from the circuit, and no offers of help.
+  const testOut = lesson.kind === 'test-out';
+  // After the written hints come two worked out from the circuit as it is now – except in
+  // a predict-first challenge before its first Check, where they would reveal values.
+  const generated = useMemo<GeneratedHint[]>(
+    () =>
+      blind || testOut
+        ? []
+        : [
+            { title: 'Look at your circuit', hint: lookHint(doc, step.spec) },
+            { title: 'Try one row', hint: rowHint(doc, step.spec) },
+          ],
+    [blind, testOut, doc, step.spec],
+  );
+  // Written and generated hints together, for revealing, announcing and reading aloud.
+  const allHints = [...step.hints, ...generated.map((g) => `${g.title}: ${g.hint.text}`)];
+  const hints = useHintLadder(lesson, { ...step, hints: allHints });
   const attempts = useProgress((s) => s.steps[stepKey(lesson.id, step.id)]?.attempts ?? 0);
   // After a failed check: a practice step on the recognized mistake (or after a few tries).
   const offer =
-    result && !result.pass && !practice
+    result && !result.pass && !practice && !testOut
       ? findPractice(lesson, step.id, result.misconception?.id, attempts)
       : undefined;
   const tell = useTell();
-  const words = (m: Misconception) => misconceptionText(m, step.locale);
+  // In a test-out the recognized mistake is named, but without its hint (it's a test).
+  const words = (m: Misconception) => {
+    const text = misconceptionText(m, step.locale);
+    return testOut ? { ...text, hint: '' } : text;
+  };
 
   const onCheck = () => {
-    if (untried.length > 0 && nudgedAt !== designVersion) {
+    if (untried.length > 0 && nudge?.version !== designVersion) {
       // Not every row tried yet: suggest trying them first (once per version).
-      setNudgedAt(designVersion);
+      setNudge({ version: designVersion, dismissed: false });
       const total = step.spec.expected.length;
       tell('nudge', nudgeTitle(step.locale, total - untried.length, total), step.locale);
       return;
@@ -181,7 +234,10 @@ function BuildPanel({
     });
     onChecked();
     const practiceOffered =
-      !r.pass && !practice && findPractice(lesson, step.id, r.misconception?.id, attempts + 1);
+      !r.pass &&
+      !practice &&
+      !testOut &&
+      findPractice(lesson, step.id, r.misconception?.id, attempts + 1);
     tell(
       'result',
       summarizeCheck(r, words) + (practiceOffered ? ' A short practice is offered below.' : ''),
@@ -195,10 +251,16 @@ function BuildPanel({
       <StepText
         step={step}
         tag={practice ? 'Practice' : step.kind === 'challenge' ? 'Challenge' : undefined}
-        speech={() => stepSpeech(step, hints.shown, result, words)}
+        speech={() => stepSpeech({ ...step, hints: allHints }, hints.shown, result, words)}
       />
 
-      <HintLadder step={step} shown={hints.shown} onShow={hints.show} stuck={hints.stuck} />
+      <HintLadder
+        step={step}
+        generated={generated}
+        shown={hints.shown}
+        onShow={hints.show}
+        stuck={hints.stuck}
+      />
       <LessonGateReference lessonId={lesson.id} />
 
       <div className="lesson-actions">
@@ -224,13 +286,21 @@ function BuildPanel({
             store.getState().setInputs(Object.fromEntries(inputs.map((p, i) => [p.id, bits[i]])));
           }}
           onCheckAnyway={() => {
-            setNudgedAt(null);
+            setNudge({ version: designVersion, dismissed: true });
             runCheck();
           }}
         />
       )}
       {result && <CheckResultView result={result} words={words} />}
       {offer && <PracticeOffer lesson={lesson} practice={offer} />}
+      {result && !result.pass && !testOut && (
+        // From a practice step, back to the lesson step the practice was offered on.
+        <WalkthroughOffer
+          lesson={lesson}
+          returnIndex={practice?.returnIndex ?? index}
+          step={step}
+        />
+      )}
       {done && <NextStepButton lesson={lesson} index={index} practice={practice} />}
     </div>
   );

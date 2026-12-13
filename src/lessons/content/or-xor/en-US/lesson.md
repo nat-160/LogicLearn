@@ -1,5 +1,3 @@
-<!-- draft -->
-
 # OR and XOR
 
-Two kinds of "or": at least one, or exactly one – and how to tell them apart.
+Meet two more gates, OR and XOR, and learn why we have to be specific between the two when creating circuits.

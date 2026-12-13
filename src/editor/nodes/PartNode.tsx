@@ -10,7 +10,7 @@ import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { memo, useContext, useEffect } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { announce } from '../../a11y/announcer';
-import { getComponentDef, LIGHT_COLORS, SEGMENTS, type Value } from '../../sim';
+import { getComponentDef, LIGHT_COLORS, pinsOf, SEGMENTS, type Value } from '../../sim';
 import { describeDisplay } from '../describe';
 import { BlindContext, useEditor } from '../editorContext';
 import { partGeometry } from '../geometry';
@@ -26,6 +26,7 @@ function PartNodeView({ id, data, selected }: NodeProps<PartNode>) {
   const pinIds = Object.keys(geometry.pins);
   const values = useEditor(useShallow((s) => pinIds.map((pin) => s.values[`${id}.${pin}`])));
   const highlighted = useEditor((s) => s.highlight.componentIds.has(id));
+  const pointed = useEditor((s) => s.highlight.tone === 'pointer');
   const inLoop = useEditor((s) => s.loops.has(id));
   const unstable = useEditor((s) => s.report.unstable.includes(id));
   const toggleSwitch = useEditor((s) => s.toggleSwitch);
@@ -37,6 +38,7 @@ function PartNodeView({ id, data, selected }: NodeProps<PartNode>) {
     `part-${data.type.toLowerCase()}`,
     selected && 'is-selected',
     highlighted && 'is-highlighted',
+    highlighted && pointed && 'is-pointed',
     inLoop && 'is-in-loop',
     unstable && 'is-unstable',
     data.locked && 'is-locked',
@@ -90,7 +92,8 @@ function PartNodeView({ id, data, selected }: NodeProps<PartNode>) {
       />
     );
   } else {
-    body = <GateShape type={data.type} />;
+    // A gate's symbol grows with its number of inputs (2 to 4), like its pins.
+    body = <GateShape type={data.type} inputs={pinsOf(data.type, data.props).inputs.length} />;
   }
 
   return (

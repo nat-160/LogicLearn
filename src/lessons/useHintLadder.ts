@@ -24,14 +24,16 @@ export function useHintLadder(
   const revealHint = useProgress((s) => s.revealHint);
   const done = useProgress((s) => isStepDone(s.steps, lesson.id, checkedAs));
   const attempts = useProgress((s) => s.steps[stepKey(lesson.id, checkedAs)]?.attempts ?? 0);
-  const [shown, setShown] = useState(() =>
-    Math.min(useProgress.getState().steps[key]?.hintsUsed ?? 0, step.hints.length),
-  );
+  // How many were revealed. Capped when used, not when loaded: hints worked out from the
+  // circuit aren't there in every moment (not before the first Check of a predict-first
+  // step), and must come back revealed once they are.
+  const [revealed, setRevealed] = useState(() => useProgress.getState().steps[key]?.hintsUsed ?? 0);
+  const shown = Math.min(revealed, step.hints.length);
   const tell = useTell();
 
   const show = () => {
     const next = shown + 1;
-    setShown(next);
+    setRevealed(next);
     revealHint(lesson.id, step.id, next);
     tell('hint', `Hint ${next}: ${inlineMarkdownToSpeech(step.hints[next - 1])}`, step.locale);
   };

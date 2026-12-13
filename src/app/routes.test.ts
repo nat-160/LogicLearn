@@ -1,4 +1,4 @@
-import { parseRoute } from './routes';
+import { lessonViewHref, parseRoute } from './routes';
 
 describe('parseRoute', () => {
   it('reads each kind of page', () => {
@@ -12,6 +12,28 @@ describe('parseRoute', () => {
       step: 3,
     });
     expect(parseRoute('#/share/abc-123')).toEqual({ page: 'share', data: 'abc-123' });
+    expect(parseRoute('#/report')).toEqual({ page: 'report' });
+    expect(parseRoute('#/teacher')).toEqual({ page: 'teacher', guide: false });
+    expect(parseRoute('#/teacher/guide')).toEqual({ page: 'teacher', guide: true });
+    expect(parseRoute('#/teacher/other').page).toBe('not-found');
+    expect(parseRoute('#/lesson/or-xor/complete')).toEqual({
+      page: 'lesson',
+      lessonId: 'or-xor',
+      step: 1,
+      view: 'complete',
+    });
+    expect(parseRoute('#/lesson/or-xor/walkthrough')).toEqual({
+      page: 'lesson',
+      lessonId: 'or-xor',
+      step: 1,
+      view: 'walkthrough',
+    });
+    // Opened from step 4: its "Back to step" goes there. Anything else is ignored.
+    expect(parseRoute('#/lesson/or-xor/walkthrough/4')).toMatchObject({ from: 4 });
+    for (const bad of ['0', '-1', '2.5', 'x']) {
+      expect(parseRoute(`#/lesson/or-xor/walkthrough/${bad}`)).not.toHaveProperty('from');
+    }
+    expect(lessonViewHref('or-xor', 'walkthrough', 4)).toBe('#/lesson/or-xor/walkthrough/4');
     expect(parseRoute('#/lesson/or-xor/practice/both-on')).toEqual({
       page: 'lesson',
       lessonId: 'or-xor',
