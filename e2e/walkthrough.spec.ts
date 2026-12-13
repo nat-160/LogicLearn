@@ -120,3 +120,38 @@ test('a missed prediction offers the walkthrough; a right one does not', async (
   await expect(page.getByTestId('predict-message')).toHaveText('All 8 rows right!');
   await expect(page.getByTestId('walkthrough-offer')).toHaveCount(0);
 });
+
+test("a practice step about another idea doesn't offer the walkthrough", async ({
+  page,
+}, testInfo) => {
+  // Units 1 and Lesson 5 done, so Lesson 6 (and its practice steps) are open.
+  await seedProgress(page, [
+    'not-and/challenge',
+    'or-xor/exactly-one',
+    'circuit-to-table/challenge',
+    ...['not-both', 'build-not-both', 'nand-not', 'nand-and-or', 'neither'].map(
+      (s) => `nand-nor/${s}`,
+    ),
+  ]);
+  const predict = async (step: string, x: number[], y: number[]) => {
+    for (const [o, bits] of [x, y].entries()) {
+      for (const [row, bit] of bits.entries()) {
+        await press(page.getByTestId(`predict-${step}-r${row}-o${o}-${bit}`), testInfo);
+      }
+    }
+    await press(page.getByTestId('check-predictions'), testInfo);
+  };
+
+  // "AND or XNOR?": Lesson 6's walkthrough is about "if … then", so a miss doesn't offer it.
+  await page.goto('#/lesson/xnor-if-then/practice/both-off');
+  await predict('practice-both-off', [0, 0, 0, 1], [0, 0, 0, 1]); // Y wrong with both off
+  await expect(page.getByTestId('predict-message')).toBeVisible();
+  await expect(page.getByTestId('walkthrough-offer')).toHaveCount(0);
+
+  // 'AND or "if A then B"?' is about the walkthrough's idea, so a miss offers it.
+  await page.goto('#/lesson/xnor-if-then/practice/false-if');
+  await predict('practice-false-if', [0, 0, 0, 1], [0, 0, 0, 1]); // Y wrong with A off
+  await expect(page.getByTestId('walkthrough-offer')).toContainText(
+    'When is "if A then B" broken?',
+  );
+});

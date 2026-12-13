@@ -278,7 +278,7 @@ function PredictSide({
         </button>
       )}
       {state.revealed && !allRight && lesson.kind !== 'test-out' && (
-        <WalkthroughOffer lesson={lesson} returnIndex={returnIndex} />
+        <WalkthroughOffer lesson={lesson} returnIndex={returnIndex} step={step} />
       )}
     </section>
   );

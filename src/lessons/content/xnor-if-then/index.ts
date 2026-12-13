@@ -196,8 +196,12 @@ export const xnorIfThenLesson: LessonDef = {
       kind: 'predict',
       level: 'guided',
       circuits: [twoGates('AND and XNOR', 'AND', 'XNOR')],
-      for: ['iff-as-and'],
+      // Rule 2 read as AND gives the same table as rule 3 read as XOR, so the checker
+      // names neither rule; it reports the one wrong row, all switches off, instead.
+      for: ['iff-as-and', 'missed-all-zeros'],
       from: ['three-rules'],
+      // The walkthrough is about "if … then", not XNOR.
+      offersWalkthrough: false,
     },
   ],
   walkthrough: {

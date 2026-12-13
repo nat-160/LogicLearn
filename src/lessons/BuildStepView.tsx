@@ -295,7 +295,11 @@ function BuildPanel({
       {offer && <PracticeOffer lesson={lesson} practice={offer} />}
       {result && !result.pass && !testOut && (
         // From a practice step, back to the lesson step the practice was offered on.
-        <WalkthroughOffer lesson={lesson} returnIndex={practice?.returnIndex ?? index} />
+        <WalkthroughOffer
+          lesson={lesson}
+          returnIndex={practice?.returnIndex ?? index}
+          step={step}
+        />
       )}
       {done && <NextStepButton lesson={lesson} index={index} practice={practice} />}
     </div>

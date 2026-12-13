@@ -108,6 +108,11 @@ export type PracticeDef = (BuildStepDef | PredictStepDef) & {
   for: string[];
   /** The lesson steps that offer it: on a matching mistake, or after 3 failed checks. */
   from: string[];
+  /**
+   * false: a mistake here doesn't offer the lesson's walkthrough, because the walkthrough
+   * explains another idea (Lesson 6's walkthrough is about "if … then", not XNOR).
+   */
+  offersWalkthrough?: false;
 };
 
 /**
@@ -196,6 +201,7 @@ export type Practice = (BuildStep | PredictStep) & {
   practiceId: string;
   for: string[];
   from: string[];
+  offersWalkthrough?: false;
 };
 
 /** A lesson with its text in one language: what the lesson screens use. */

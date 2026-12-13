@@ -179,7 +179,8 @@ export interface MisconceptionInput {
 /**
  * Recognize a known mistake from a failed check, or return undefined. In order:
  *  1. a two-input swap (XOR for NAND, …), checked for each output on its own;
- *  2. a swap inside one rule of a word problem ("if-then" read as AND in rule 2);
+ *  2. a swap inside one rule of a word problem ("if-then" read as AND in rule 2), when
+ *     only one rule's swap explains the table;
  *  3. only the all-zeros row is wrong;
  *  4. an output is the exact opposite of what was wanted (inverted);
  *  5. an output ignores an input it should depend on (a missing NOT or wire).
@@ -216,9 +217,13 @@ export function diagnoseMisconception(input: MisconceptionInput): Misconception 
     }
   }
 
-  // 2. A swap inside one rule of a word problem.
+  // 2. A swap inside one rule of a word problem. If swaps in two different rules give the
+  // same table (Lesson 6's three rules: rule 2 read as AND, or rule 3 read as XOR), the
+  // table can't say which rule it was, so name neither and let the checks below describe
+  // the wrong rows instead.
   if (input.rules && input.inputs && input.outputCount === 1 && !hasX(0)) {
     const labels = input.inputs;
+    const found: Misconception[] = [];
     for (const [k, rule] of input.rules.entries()) {
       const swapped = COMMON_SWAP[rule.fn];
       if (!swapped) continue;
@@ -233,14 +238,15 @@ export function diagnoseMisconception(input: MisconceptionInput): Misconception 
       );
       const signature = SIGNATURES.find((s) => s.target === rule.fn && s.built === swapped);
       if (matches && signature) {
-        return {
+        found.push({
           id: signature.id,
           summary: `Rule ${k + 1}: ${signature.summary}`,
           hint: signature.hint,
           params: { rule: k + 1 },
-        };
+        });
       }
     }
+    if (found.length === 1) return found[0];
   }
 
   // 3. Only the all-zeros row is wrong. (X outputs mean something is unconnected – a

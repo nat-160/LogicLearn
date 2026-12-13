@@ -68,7 +68,8 @@ Before pushing: `npm run lint && npm run typecheck && npm test && npm run e2e`.
   grader's checklist – `src/sim/grader.ts`). Each has its own view in `src/lessons/`.
 - Practice steps (`practice` in a `LessonDef`) are build or predict steps outside the
   numbered steps, offered after a matching mistake (`for`) on the steps in `from`. Their
-  text is `<locale>/practice-<id>.md`; they never count towards finishing a lesson.
+  text is `<locale>/practice-<id>.md`; they never count towards finishing a lesson. One
+  about another idea than the lesson's walkthrough sets `offersWalkthrough: false`.
 - A lesson's `walkthrough` (a locked circuit plus frames) is explained in
   `<locale>/walkthrough.md`: one caption per frame after `<!-- frames -->`. Its `offerFrom`
   names the step that teaches its idea: earlier steps don't offer it.

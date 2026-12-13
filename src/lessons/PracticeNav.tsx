@@ -8,7 +8,7 @@ import { lessonHref, lessonViewHref, practiceHref } from '../app/routes';
 import { lessonName } from './gating';
 import { goNext } from './navigation';
 import { StepNav } from './StepNav';
-import type { Lesson, Practice } from './types';
+import type { Lesson, Practice, Step } from './types';
 
 /** Set when a build or predict step is shown as practice: the step to return to. */
 export interface PracticePlace {
@@ -85,11 +85,23 @@ export function PracticeOffer({ lesson, practice }: { lesson: Lesson; practice: 
   );
 }
 
-/** "Watch how it works": the lesson's walkthrough, offered after a failed check. */
-/** `returnIndex`: the step to come back to after the walkthrough. */
-export function WalkthroughOffer({ lesson, returnIndex }: { lesson: Lesson; returnIndex: number }) {
+/**
+ * "Watch how it works": the lesson's walkthrough, offered after a failed check.
+ * `returnIndex`: the step to come back to after the walkthrough. `step`: the step it is
+ * offered on, which may be a practice step that says the walkthrough is about another idea.
+ */
+export function WalkthroughOffer({
+  lesson,
+  returnIndex,
+  step,
+}: {
+  lesson: Lesson;
+  returnIndex: number;
+  step?: Step;
+}) {
   const { walkthrough } = lesson;
   if (!walkthrough) return null;
+  if (step && 'offersWalkthrough' in step && step.offersWalkthrough === false) return null;
   // Not before the step that teaches the walkthrough's idea (Lesson 2's AND walkthrough
   // isn't offered on the NOT steps).
   const first = walkthrough.offerFrom
