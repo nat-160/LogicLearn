@@ -28,6 +28,8 @@ export interface Preferences {
   locale: string | null;
   /** Sound effects (a chime when a lesson is finished). Off unless chosen: classrooms. */
   sounds: boolean;
+  /** "Maximize text": the lesson text panel takes most of the screen, on every step. */
+  wideText: boolean;
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -39,6 +41,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   voiceURI: null,
   locale: null,
   sounds: false,
+  wideText: false,
 };
 
 export const PREFERENCES_KEY = storageKey('prefs:v1');
@@ -59,6 +62,7 @@ export function sanitizePreferences(raw: unknown): Preferences {
     voiceURI: shortText(p.voiceURI),
     locale: shortText(p.locale),
     sounds: p.sounds === true,
+    wideText: p.wideText === true,
   };
 }
 

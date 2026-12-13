@@ -236,6 +236,7 @@ Students open **⚙ Accessibility** at the top right of any page. Settings apply
 
 High contrast and dark mode work together, so there are four themes in all.
 
+- **⤢ Maximize text**, at the top of the lesson text on every step, makes the text take most of the screen in slightly larger type, with the circuit and truth table in a column beside it. It stays on until the student presses **⤡ Normal size** or **Use my device's settings**. It isn't offered on narrow screens, where the text already spans the screen.
 - Every step also has a **Read this step aloud** button, and the settings have a **Speaking speed** and a choice of **Voice**. Voices marked **(on this device)** run on the device. A voice marked **(online)** is used if a student picks it, or on a device with no voice of its own, where the browser's default voice may be an online one. An online voice sends what's read aloud to an online service: the step's text, and any hints and check results showing on it, which describe the student's circuit but never name the student. In a browser that can't read aloud, the settings suggest Select-to-speak on a Chromebook, or Read&Write for Google Chrome.
 - Nothing depends on colour alone. A wire carrying 1 is thick and one carrying 0 is thin, an unknown value is dashed, and wrong rows say "wrong" as well as being marked.
 - LogicLearn is built to the conventions that screen readers such as NVDA, VoiceOver and ChromeVox rely on: parts and wires have names, and check results and hints are read out as they appear.
