@@ -5,13 +5,18 @@
  */
 import type { CriterionResult } from '../sim';
 
-export function criterionText({ criterion, pass, details = {} }: CriterionResult): string {
+export function criterionText(
+  { criterion, pass, details = {} }: CriterionResult,
+  /** The brief gives the whole rule (its panel says "The rule"), so it isn't the student's. */
+  { fixedRule = false }: { fixedRule?: boolean } = {},
+): string {
+  const rule = fixedRule ? 'the rule' : 'your rule';
   switch (criterion.kind) {
     case 'matches-rule':
-      if (pass) return 'Your circuit follows your rule in every row.';
+      if (pass) return `Your circuit follows ${rule} in every row.`;
       return details.errors
         ? 'Your circuit isn’t finished yet. See the messages below.'
-        : `Your circuit doesn’t follow your rule in ${details.wrong} of ${details.rows} rows (marked in the truth table).`;
+        : `Your circuit doesn’t follow ${rule} in ${details.wrong} of ${details.rows} rows (marked in the truth table).`;
     case 'rule-keeps-rows':
       return pass
         ? 'Your rule keeps the cases the brief gives.'

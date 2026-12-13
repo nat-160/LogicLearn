@@ -43,7 +43,9 @@ test('a "build this table" challenge shows the target while the values stay hidd
   await expect(page.getByTestId('truth-table')).toHaveCount(0);
 });
 
-test('the number display project: one brief, a fixed rule, and a checklist', async ({ page }) => {
+test('the number display project: one brief, a fixed rule, and a checklist', async ({
+  page,
+}, testInfo) => {
   await seedProgress(page, [
     ...UNIT_1,
     'nand-nor/neither',
@@ -61,6 +63,22 @@ test('the number display project: one brief, a fixed rule, and a checklist', asy
     '✗ Not yet: Your circuit isn’t finished yet. See the messages below.',
     /Is everything connected\?/,
   ]);
+
+  // The rule is the brief's, not the student's, so the checklist calls it "the rule".
+  for (const segment of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) {
+    await connect(page, testInfo, ['A', 'out'], ['D', segment]);
+  }
+  await press(page.getByTestId('check-project'), testInfo);
+  await expect(page.getByTestId('project-result').locator('li')).toHaveText([
+    '✗ Not yet: Your circuit doesn’t follow the rule in 4 of 4 rows (marked in the truth table).',
+  ]);
+
+  // The rule's row for the switches is highlighted, and screen readers hear which it is.
+  const current = page.locator('[data-testid^="rule-digits-row-"][aria-current="true"]');
+  await expect(current).toHaveAttribute('data-testid', 'rule-digits-row-0');
+  await expect(current).toContainText('(current row)');
+  await press(page.getByTestId('tt-row-2'), testInfo);
+  await expect(current).toHaveAttribute('data-testid', 'rule-digits-row-2');
 });
 
 test('binary numbers read with the biggest place first in the adders truth tables', async ({

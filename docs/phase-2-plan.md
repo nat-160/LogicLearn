@@ -272,7 +272,7 @@ This plan covers the research and work breakdown for all of it. The author's dec
 - New `TargetTable.tsx` (for `showTarget`).
 - e2e smoke test: the "only NAND" step rejects AND.
 
-**P2.11 Unit 2 project (Thu Nov 12, on the cut line).** Brief `digits`: digits 0–3 from switches A, B on a locked display D, with a fixed rule. Criteria `matches-rule` and `uses-part SEVEN_SEG`. Reference solution of 6 gates (a = d = A + B̄, b = A + Ā, c = Ā + B, e = B̄, f = NOR(A, B), g = A).
+**P2.11 Unit 2 project (Thu Nov 12, on the cut line).** Brief `digits`: digits 0–3 from switches A, B on a locked display D, with a fixed rule. Criterion `matches-rule` only: the display is locked, so a `uses-part SEVEN_SEG` check could never fail. Reference solution of 6 gates (a = d = A + B̄, b = A + Ā, c = Ā + B, e = B̄, f = NOR(A, B), g = A).
 
 **P2.12 Stretch: practice steps and test-outs (only if ahead; otherwise Nov 16–18)**
 
