@@ -183,7 +183,8 @@ export interface MisconceptionInput {
  *     only one rule's swap explains the table;
  *  3. only the all-zeros row is wrong;
  *  4. an output is the exact opposite of what was wanted (inverted);
- *  5. an output ignores an input it should depend on (a missing NOT or wire).
+ *  5. an output ignores an input it should depend on (a missing NOT or wire), unless its
+ *     only mistakes are rows left off.
  */
 export function diagnoseMisconception(input: MisconceptionInput): Misconception | undefined {
   const isWrong = (r: MisconceptionInput['rows'][number], o: number) =>
@@ -265,7 +266,9 @@ export function diagnoseMisconception(input: MisconceptionInput): Misconception 
     }
   }
 
-  // 5. An output that ignores an input the rule depends on.
+  // 5. An output that ignores an input the rule depends on. Not when the output comes on
+  // in some rows and its only mistakes are rows left off: that's a forgotten row (Lesson 7's
+  // "any table" without its last row), not a missing NOT, even if one input stops mattering.
   if (input.inputs && input.rows.length === 2 ** input.inputCount) {
     const expected = inputDependencies(
       input.rows.map((r) => ({ inputs: r.inputs, outputs: r.expected })),
@@ -273,8 +276,11 @@ export function diagnoseMisconception(input: MisconceptionInput): Misconception 
     const actual = inputDependencies(
       input.rows.map((r) => ({ inputs: r.inputs, outputs: r.actual })),
     );
+    const onlyRowsLeftOff = (o: number) =>
+      input.rows.some((r) => r.actual[o] === 1) &&
+      input.rows.every((r) => !isWrong(r, o) || (r.expected[o] === 1 && r.actual[o] === 0));
     for (let o = 0; o < input.outputCount; o++) {
-      if (hasX(o)) continue;
+      if (hasX(o) || onlyRowsLeftOff(o)) continue;
       const i = expected[o].findIndex((needed, i) => needed && !actual[o][i]);
       if (i >= 0)
         return withParams(IGNORES_INPUT, { output: outputLabel(o), input: input.inputs[i] });

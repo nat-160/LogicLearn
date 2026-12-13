@@ -137,6 +137,38 @@ describe('misconceptions v2', () => {
     }
   });
 
+  it('calls a forgotten row a forgotten row, not an ignored input', () => {
+    // Lesson 7's "any table": Y on for 001, 011 and 110. Built: (NOT A) AND C, which gets
+    // the first two and leaves 110 off. B no longer matters, but no NOT is missing.
+    const doc = buildCircuit({
+      parts: [
+        ...['A', 'B', 'C'].map((id) => ({ id, type: 'SWITCH' })),
+        { id: 'not-1', type: 'NOT' },
+        { id: 'and-1', type: 'AND' },
+        { id: 'Y', type: 'LIGHT' },
+      ],
+      wires: [
+        ['A', 'not-1'],
+        ['not-1', 'and-1.in0'],
+        ['C', 'and-1.in1'],
+        ['and-1', 'Y'],
+      ],
+    });
+    const on = ['001', '011', '110'];
+    const spec = {
+      inputs: ['A', 'B', 'C'],
+      outputs: ['Y'],
+      expected: rowsFrom(3, (a, c, d) => b(on.includes(`${a}${c}${d}`))),
+    };
+    const result = check(doc, spec);
+    expect(result.mismatches.map((m) => m.inputs)).toEqual([[1, 1, 0]]);
+    expect(result.misconception).toBeUndefined();
+    // A missing NOT still is one: "C by itself" built as C lights extra rows.
+    const alone = gates(['A', 'B', 'C'], [['Y', 'AND', ['C', 'C']]]);
+    const cAlone = { ...spec, expected: rowsFrom(3, (a, c, d) => b(!a && !c && d)) };
+    expect(check(alone, cAlone).misconception).toMatchObject({ id: 'ignores-input' });
+  });
+
   it('finds an output that is upside down in every row', () => {
     const doc = gates(['A', 'B'], [['Y', 'NAND', ['A', 'B']]]);
     const spec = { inputs: ['A', 'B'], outputs: ['Y'], expected: rowsFrom(2, (a, c) => b(a && c)) };
