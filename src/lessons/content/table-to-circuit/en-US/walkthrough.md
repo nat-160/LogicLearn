@@ -1,12 +1,10 @@
-<!-- draft -->
-
 # One row, by itself
 
-The circuit is (NOT A) AND B: it lights **Y** in exactly one row. Watch why it needs the NOT.
+In this lesson's method, each row where the output is 1 gets an AND that gives 1 in that row and in no other. This walkthrough takes one of those through all four rows, for the row **A = 0, B = 1**, which is "**B by itself**". **A** is the switch that's 0 in that row, so switch **A** goes through a NOT gate on its way into an AND gate, while switch **B** goes straight in, and the AND gate's output goes to light **Y**. Written with gate names, **Y** is **(NOT A) AND B**, with the NOT on **A** where this lesson's example had it on **B**. The row it's built for comes first, then the three rows where **Y** has to stay off.
 
 <!-- frames -->
 
-- **A = 0, B = 1.** The NOT turns A's 0 into 1, so the AND gets 1 and 1: **Y = 1**. This is the row we want – "B by itself".
-- **A = 1, B = 1.** Now the NOT turns A's 1 into **0**, so the AND gets a 0: **Y = 0**. Without the NOT, this row would light up too. "By itself" means the other input must be **off**.
-- **A = 0, B = 0.** B is off, so the AND gives **0**.
-- **A = 1, B = 0.** B is off again: **0**. One AND for one row: an input that is 1 in the row goes straight in, and an input that is 0 goes in through a NOT.
+- **A = 0, B = 1**, the row the circuit is built for. The wire from **A** into the NOT gate is thin, carrying a 0, and the NOT gate turns it into a **1**, so the wire from the NOT gate into the AND gate is thick. The wire from **B** is thick too, so the AND gate gets 1 and 1 and gives **1**: the wire out to **Y** turns thick and **Y** lights up.
+- **A = 1, B = 1.** **B** is still on, but it isn't by itself any more. **A**'s 1 reaches the NOT gate on a thick wire and leaves as a **0** on a thin one, so the AND gate gets a 0 from it and gives **0**, and **Y** stays off. If **Y** were wired to **B** alone, it would light up in this row too, which is why "B by itself" needs **A** in the circuit as well, through a NOT.
+- **A = 0, B = 0.** The NOT gate sends a 1 again, the same as in the row that lit **Y**, but now the wire from **B** is thin. A single 0 is enough to keep AND at **0**, so **Y** stays off: with **B** off, there's nothing on to be by itself.
+- **A = 1, B = 0.** Both wires into the AND gate are thin now, since the NOT gate turns **A**'s 1 into a 0 and **B** sends a 0. AND gives **0** and **Y** stays off, so out of all four rows, **Y** is on only in the one the circuit was built for. The same goes for any row: a switch that's 1 in the row goes straight into the AND, and a switch that's 0 goes in through a NOT.
