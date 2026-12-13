@@ -483,6 +483,9 @@ test.describe('without a pointer', () => {
 
   test('a skip link jumps to the main content', async ({ page }) => {
     await page.goto('#/lessons');
+    // Wait for the page to finish drawing: a Tab pressed while it is still loading can land
+    // somewhere else when the test machine is busy.
+    await expect(page.getByRole('heading', { level: 2, name: /^Unit 1/ })).toBeVisible();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Skip to main content' })).toBeFocused();
     await page.keyboard.press('Enter');
