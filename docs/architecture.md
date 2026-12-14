@@ -69,8 +69,10 @@ lint rule keep it that way.
 **`src/editor` — the canvas.** One zustand store per editor holds the document, the
 switch settings, the latest simulation values, React Flow's nodes and edges, and the
 undo history. React Flow handles panning, zooming, dragging and connecting; our own
-components draw the gates (hand-made ANSI symbols) and wires. Touch is first-class:
-tap-to-add, tap-to-connect, 36px pin targets, and buttons for every shortcut.
+components draw the gates (hand-made ANSI/IEEE distinctive shapes, whose input edge grows
+for 3 or 4 inputs, `nodes/shapes.tsx`) and wires. Touch is first-class: tap-to-add,
+tap-to-connect, 36px pin targets, and buttons for every shortcut. In a lesson the editor
+also holds the lesson text panel, which **Maximize text** widens (`LeadWidthToggle.tsx`).
 
 **`src/lessons` — the course.** A lesson is data: steps with starter circuits, reference
 solutions, check specs and hints, plus one Markdown file of text per step (and shared
@@ -82,8 +84,16 @@ text in `content/_shared/`). There are five step kinds, each with its own view:
 - `project` – choose a brief, write your own rule, build, get a checklist.
 
 Practice steps are build or predict steps kept outside the numbered steps (so they never
-shift the numbering), offered after a recognized mistake (`practice.ts`). Each lesson
-also has a walkthrough (`WalkthroughPage.tsx`), and each unit a test-out.
+shift the numbering), offered after a recognized mistake (`practice.ts`). Lessons 1 to 8
+each have a walkthrough (`WalkthroughPage.tsx`), and each unit has a test-out that reuses
+its challenges.
+
+Hints come in two kinds: the step's written ones, then two worked out from the student's
+circuit (`circuitHints.ts`, using `trace.ts`). Each step's circuit is saved as the student
+works (`stepWork.ts`); changing a step's locked starter parts discards saved circuits made
+for the old ones. Predictions are saved too (`predictState.ts`), with a fingerprint of the
+wiring they were made for, so a later change to the circuit's wiring shows a "Circuit
+changed" note instead of silently keeping or losing them.
 
 Teachers have their own view (`TeacherPage.tsx`: guide, answer key, unlock codes,
 completion-code checker) behind a teacher code. Every code is checked in the browser with
@@ -99,4 +109,12 @@ already solved.
 
 **`src/storage`, `src/app`** — localStorage with safe fallbacks, circuit files, share
 links (the circuit is compressed into the link itself, so no server is needed), pages,
-and hash-based routing for GitHub Pages.
+and hash-based routing for GitHub Pages. Every saved name goes through `storageKey()`, so
+the test version (`npm run build:dev`) saves under its own names.
+
+**`src/settings`, `src/a11y`, `src/narration`, `src/i18n`** — display preferences (themes,
+the dyslexia-friendly font, Maximize text, read-aloud, sound), saved and checked field by
+field (`preferences.ts`) and applied to the page (`display.ts`); screen reader
+announcements through one pair of live regions (`announce()`); read-aloud with the
+browser's own speech; and the languages the lesson text can be shown in (`locales.ts`).
+See [accessibility.md](accessibility.md) and [translating.md](translating.md).

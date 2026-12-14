@@ -1,8 +1,9 @@
 # Project Plan: Web-Based Logic Circuit Learning Platform
 
-> Status: **v3**, 2026-10-29. Drafted from the approved project proposal. v2 added the
+> Status: **v8**, 2026-12-14. Drafted from the approved project proposal. v2 added the
 > findings of an independent review and of Herman et al. (ICER '08); v3 adds the author's
-> answers (see §10).
+> answers. Later versions record what each phase built; the review log (§10) lists every
+> version. Phases 1 to 3 and the Phase 4 QA are done, and the lesson text is final.
 > Repository: `nat-160/LogicLearn` (formerly `CS6460`). Working name for the site: **LogicLearn**.
 > Scope: a detailed plan for **Phase 1**, plus a roadmap for later phases. Phase 1 includes
 > design "seams" so that later phases add to the code rather than rewrite it.
@@ -36,7 +37,7 @@ together because the repository currently holds only a README.
 | Wire model | **Port-to-port now, routing later.** Wires connect an output pin to an input pin. The data model keeps an optional `waypoints` field so drawn routing can be added later without a migration. |
 | Data / backend | **Static, no accounts.** Everything stays in the browser (localStorage). **The app never sends data anywhere.** Anything that leaves the device is a file or link the student chooses to create. Beta surveys and evaluation tests are run separately (see §6). |
 | Devices | **Touch and mouse are both first-class in the design** (tap-to-add, tap-to-connect, large hit areas). **Testing targets current desktop browsers** (Chrome, Edge, Firefox, Safari). There is no partner school or target device fleet, so touch is checked with browser touch emulation. A real-iPad pass is optional. |
-| Lesson text | The author writes the final lesson prose. Claude builds each lesson's structure, check specs, circuits and hints, with **short bullet-point placeholder text** covering each topic (§3.7). |
+| Lesson text | Claude builds each lesson's structure, check specs and circuits, with **short bullet-point placeholder text** covering each topic (§3.7). *Changed Dec 2026:* the final text is written by the `lesson-writer` agent in the author's voice, and the author approves each file ([lesson-writing.md](lesson-writing.md)). All of it is final. |
 | Curriculum | The §5 order is confirmed. **Implication ("if-then") is taught**, in Lesson 6. |
 | Beta testers | The author and peers (adults). |
 
@@ -245,7 +246,7 @@ exists now so that sequential components can be added later.
 
 **Phase 1 component set:** Switch (`io: input`), Light (`io: output`), AND, OR, NOT, NAND,
 NOR, XOR, XNOR. Gates have 2 inputs (NOT has 1). The `inputs` prop is in place for 2–4-input
-gates later.
+gates later. *(Built Dec 2026: the sandbox offers 2, 3 or 4 inputs; lessons keep 2.)*
 
 ### 3.5 Simulation engine
 
@@ -356,10 +357,11 @@ gates later.
   text and hints, so the author can write the final text without touching code (see
   §3.10).
   - Claude writes each file first as **short bullet points** covering the step's topics,
-    starting with a `<!-- draft -->` marker.
+    starting with a `<!-- draft -->` marker. The final text replaces it once the author
+    approves it ([lesson-writing.md](lesson-writing.md)); all current files are final.
   - `npm run lessons:drafts` lists the steps that are still drafts.
-  - Hints are short. Claude drafts them in the TypeScript step definitions, and the author
-    can revise them.
+  - Hints are short, and live in the same Markdown file after a `<!-- hints -->` marker.
+    After the written hints, two more are worked out from the student's own circuit.
 
   Each lesson is a list of **steps**:
   - `explain`: text, an optional picture, an optional read-only embedded circuit.
@@ -696,8 +698,9 @@ order, and each task is a reviewable commit or PR.
 
 ## 5. Scaffolded lesson plan (order confirmed by the author)
 
-The author writes the final lesson text. Claude's placeholder text is short bullet points
-covering these topics (§3.7).
+Claude's placeholder text was short bullet points covering these topics (§3.7); the final
+text is in the author's voice and approved by the author. The lessons as built, step by
+step, are in [curriculum-outline.md](curriculum-outline.md).
 
 Each lesson moves from **direct instruction** to **guided construction** (with locked I/O and
 a restricted palette) to **open construction**, then ends with an automatically checked
@@ -713,16 +716,16 @@ Two habits run through every lesson, taken from ICER '08:
 | # | Lesson | Key ideas | Example challenge | Standards |
 |---|---|---|---|---|
 | 0 | *Editor tour* (skippable) | Placing parts, wiring, toggling, undo | Wire a switch to a light | — |
-| 1 | Signals: on/off, 0/1 | Inputs, outputs, binary signals, unknown (X) means "not connected" | Two switches, two lights; label them | IB A1.2.3 |
-| 2 | NOT and AND | Gate behavior, reading a truth table | "The light is on only when both switches are on" | A1.2.3–A1.2.4 |
+| 1 | Signals: on/off, 0/1 | Inputs, outputs, binary signals, unknown (X) means "not connected" | One switch, two lights (fan-out) | IB A1.2.3 |
+| 2 | NOT and AND | Gate behavior, reading a truth table | "On when A is on and B is off" | A1.2.3–A1.2.4 |
 | 3 | OR and XOR | Inclusive vs exclusive "or" (everyday "or" often means XOR); tracing multi-gate circuits | Build `(A AND B) OR C` from its table; tell OR and XOR apart on the `1,1` row | A1.2.4–A1.2.5 |
 | 4 | From circuit to truth table | Building full truth tables by hand, then checking with the tool | Predict the whole table (predict mode), then verify it | A1.2.4 |
 | **U1 project** | *Open project:* e.g. a door alarm or voting machine | Free design with basic automatic criteria | Rubric (hidden; for teachers) | CSTA 3B-CS-02 |
-| 5 | NAND and NOR | "Not both" (NAND) vs "exactly one" (XOR): they differ only when both are off. NAND is universal: build NOT, AND and OR from NAND only. | "Only NAND" constraint | A1.2.3 |
-| 6 | XNOR, implication, and English → logic | "If and only if" / "exactly when" is XNOR, not AND. **"If A then B" is implication, `NOT A OR B`**: it is broken only when A is on and B is off, and **a false "if" never breaks the rule**. Logic "if" is a rule, not cause and effect, unlike `if` in code. Method: **translate each rule separately, then AND them**. | Build "if A then B" from NOT and OR. Then a word problem with 2–3 rules (sandwich-shop style) | A1.2.5 |
+| 5 | NAND and NOR | "Not both" (NAND) vs "exactly one" (XOR): they differ only when both are off. NAND is universal: build NOT, AND and OR from NAND only. | "Neither", with only NAND | A1.2.3–A1.2.4 |
+| 6 | XNOR, implication, and English → logic | "If and only if" / "exactly when" is XNOR, not AND. **"If A then B" is implication, `NOT A OR B`**: it is broken only when A is on and B is off, and **a false "if" never breaks the rule**. Logic "if" is a rule, not cause and effect, unlike `if` in code. Method: **translate each rule separately, then AND them**. | Build "if A then B". Then word problems with 2 and 3 rules (getting to school; a day at the lake) | A1.2.3–A1.2.5 |
 | 7 | From truth table to circuit | Sum of products: each 1-row is "exactly this combination", so "by itself" and "without" need NOTs. Boolean expressions ↔ diagrams; notation (`NOT A` = `Ā` = `!A`) | Build a circuit from any 3-input table | A1.2.4–A1.2.5 |
-| 8 | Useful circuits: adders | Half adder, full adder, 2-bit adder | Full adder | CSTA 3B-CS-02 |
-| **U2 project** | *Open project:* e.g. drive a seven-segment display from switches | Uses Phase 2 display parts | Rubric | — |
+| 8 | Useful circuits: adders | Half adder, full adder, 2-bit adder | 2-bit adder (16 rows) | A1.2.3, A1.2.5, CSTA 3B-CS-02 |
+| **U2 project** | *Project:* drive a seven-segment display from switches (show 0–3) | Uses Phase 2 display parts; a fixed rule | Rubric | CSTA 3B-CS-02 |
 | 9 *(stretch, dropped Dec 2026)* | Memory: latches and clocks | Feedback, SR latch, D latch | Store one bit | — |
 
 ---
@@ -806,6 +809,11 @@ signatures; the progress store; the lesson step types and options.
 serialized; lesson data includes reference solutions.
 
 ### Phase 4: Stretch, polish, report (Nov 30 – Dec 14)
+
+> **Status (Dec 14):** the lesson text is final: every file was rewritten in the author's
+> voice and approved by the author. The full teacher guide is written. Also built: 3- and
+> 4-input gates in the sandbox, a "Circuit changed" note on predictions, and Maximize
+> text for the lesson panel (v8 in §10).
 
 - **Dropped by the author (Dec 2026):** the stretch work. The time goes into finishing the
   lesson text instead ([lesson-writing.md](lesson-writing.md)). The dropped items were:
@@ -1039,3 +1047,22 @@ Milestone 2 peer feedback; details in [phase-3-report.md](phase-3-report.md).
   view. Progress files also carry unlock codes, brief choices and predictions.
 - §3.8: undoing or redoing a move keeps the check result; the top bar wraps on narrow
   screens.
+
+**v8, December** (2026-12-14). The stretch work was dropped, and the time went into the
+lesson text and polish.
+
+- §1, §3.7: the lesson text is written by the `lesson-writer` agent in the author's voice,
+  and the author approved every file (`/write-lesson-text`,
+  [lesson-writing.md](lesson-writing.md)). No drafts are left. The teacher guide is
+  written in full, and the README and docs describe the built course.
+- §3.4: gates with 3 or 4 inputs, drawn with a longer input edge, in the sandbox only.
+- §3.7: a saved prediction whose circuit was rewired is kept, with a "Circuit changed"
+  note. Binary-number truth-table columns read with the biggest place first. Changes from
+  the lesson review: test-outs show the unit's gates in the Gate reminder and end with
+  "Finish test-out"; the gates in lesson circuits are numbered, so "Circuit as text" says
+  "AND gate 1"; projects with a fixed rule call it "the rule", and rule tables tell
+  screen readers the current row; in a word problem, a mistake that fits two rules isn't
+  pinned on either.
+- §3.9: **Maximize text** gives the lesson text most of the screen (a saved preference),
+  with the circuit above the truth table beside it. A table's screen-reader labels no
+  longer widen the page.

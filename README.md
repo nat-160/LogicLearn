@@ -20,10 +20,12 @@ install and no account.
   regression tests ([docs/phase-4-qa-report.md](docs/phase-4-qa-report.md)).
 - **The Phase 4 stretch work was dropped:** memory circuits (latches and clocks), a
   slow-motion view of signals moving through a circuit, and offline install.
-- **The lesson text is being finalized.** Most lesson files are still short draft notes.
-  Each one is rewritten in the author's voice and approved by the author one file at a
-  time ([docs/lesson-writing.md](docs/lesson-writing.md)). `npm run lessons:drafts` lists
-  the files still to do.
+- **The lesson text is final.** Every lesson file was rewritten from its draft notes in
+  the author's voice and approved by the author one file at a time
+  ([docs/lesson-writing.md](docs/lesson-writing.md)), and the full teacher guide is
+  written. `npm run lessons:drafts` lists any file still marked as a draft (none now).
+- **Added in December:** gates with 3 or 4 inputs in the sandbox, a "Circuit changed"
+  note on predictions, and a **Maximize text** button for the lesson text.
 
 ## What it does
 
@@ -41,7 +43,9 @@ install and no account.
 ### Truth tables and checking
 
 - The truth table fills in as you build. The row for the current switches is highlighted,
-  tapping a row tries it, and ✓ marks the rows you have tested.
+  tapping a row tries it, and ✓ marks the rows you have tested. Columns go in label
+  order, and binary numbers (such as the adders' **A1 A0**) read with the biggest place
+  first.
 - The checker compares a circuit with a target rule on every row. When a row is wrong it
   gives that row as an example ("with A = 0, B = 1, your circuit gives Y = 1, but the task
   wants Y = 0") and can set the switches to it, so you can follow the signal through.
@@ -57,15 +61,17 @@ The course follows [docs/curriculum-outline.md](docs/curriculum-outline.md).
   (NOT and AND), Lesson 3 (OR and XOR), Lesson 4 (From circuit to truth table) and a
   design project.
 - **Unit 2, Building with gates:** Lesson 5 (NAND and NOR), Lesson 6 (XNOR, "if … then"
-  and rules in words), Lesson 7 (From truth table to circuit), Lesson 8 (Adders) and a
-  project that drives the seven-segment display.
-- **Test-outs:** students who already know a unit can try its challenges with no hints.
-  Passing counts the unit's lessons as done.
+  and rules in words), Lesson 7 (From truth table to circuit), Lesson 8 (Useful circuits:
+  adding numbers) and a project that drives the seven-segment display.
+- **Test-outs:** students who already know a unit can try three of its challenges with no
+  hints. Passing counts the unit's lessons as done and opens the unit's project.
 
 Inside a lesson:
 
 - Steps open in order. Explain steps introduce an idea, guided steps build with locked
-  starter parts and a short parts list, and challenges leave more to the student.
+  starter parts and a short parts list, and challenges leave more to the student. Each
+  lesson's challenge is **predict-first**: the circuit's values stay hidden until the
+  first **Check**.
 - **Prediction steps** ask the student to fill in a circuit's truth table before they see
   it run. After a miss, "Try another circuit" gives a fresh one. If a circuit changes after
   a student has started predicting, the answers are kept and marked "Circuit changed".
@@ -74,13 +80,18 @@ Inside a lesson:
   then one wrong row walked through the gates. No hint gives the whole answer.
 - **Misconception feedback** names a likely mix-up when a wrong circuit matches one, and
   may offer a short practice step on it.
-- **Walkthroughs** step through a finished circuit and explain why each part is there.
+- The **Gate reminder** has a card for each gate taught so far: its rule in words and its
+  truth table.
+- **Walkthroughs** (Lessons 1 to 8) step through a locked circuit with **Next** and
+  **Back**, with a caption on each frame that says why it does what it does.
 - **Projects** offer briefs, or the student's own rule, and a checklist the grader marks.
 - Finishing a lesson shows a short celebration. Its sound is optional and off by default.
 
 ### Progress, saving and sharing
 
-- Everything is saved in the browser, on the student's device. Nothing is sent anywhere.
+- Everything is saved in the browser, on the student's device. Nothing is sent anywhere,
+  except what an online read-aloud voice reads, if one is used
+  ([docs/accessibility.md](docs/accessibility.md)).
 - Lessons open in course order. A teacher can let a student skip ahead by giving them a
   lesson's unlock code.
 - Students can save their progress to a file and load it on another device.
@@ -91,7 +102,8 @@ Inside a lesson:
 
 ### Teacher view
 
-`#/teacher`, opened with the teacher code, has the printable teacher guide, an answer key
+`#/teacher`, opened with the teacher code, has the teacher guide (getting started,
+pacing, the help built into the lessons, rubrics and notes on every lesson), an answer key
 for every step (with a link that opens each circuit in the sandbox), each lesson's unlock
 code and a completion-code checker. The codes discourage skipping ahead. They are not
 secure.
@@ -99,8 +111,9 @@ secure.
 ### Accessibility and translation
 
 - Four themes (light and dark, each with a high-contrast version), a dyslexia-friendly
-  font, a "Maximize text" button for the lesson text, narration that reads lessons aloud,
-  screen reader support, and building with the keyboard alone. Automated accessibility scans run in every theme as part of the tests.
+  font, a **Maximize text** button that gives the lesson text most of the screen,
+  narration that reads lessons aloud, screen reader support, and building with the
+  keyboard alone. Automated accessibility scans run in every theme as part of the tests.
   See [docs/accessibility.md](docs/accessibility.md).
 - Lesson text is kept apart from the lesson code, in a folder per language (`en-US` for
   now). See [docs/translating.md](docs/translating.md).
@@ -165,7 +178,7 @@ version). Changes go through `dev` first: [docs/branches.md](docs/branches.md).
 - [accessibility.md](docs/accessibility.md): themes, narration, keyboard use and text
   alternatives
 - [translating.md](docs/translating.md): adding a language
-- [lesson-writing.md](docs/lesson-writing.md): the brief for writing the final lesson text
+- [lesson-writing.md](docs/lesson-writing.md): how lesson text is written and approved
 - [branches.md](docs/branches.md): the live site, the test version and how changes reach
   students
 - Phase plans and reports: [phase-1-report.md](docs/phase-1-report.md),

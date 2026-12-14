@@ -13,9 +13,12 @@ site.
 ## How a change gets to students
 
 1. Work happens on a feature branch, such as a Claude Code session's `claude/…` branch.
-2. Open a pull request **into `dev`**. CI tests it. When it is merged, the test version
-   updates within about 5 minutes.
-3. Try it on the test version: you, beta testers, the milestone demo.
+2. Open a pull request **into `dev`**. CI tests it. When it is merged, CI tests `dev`
+   again and then publishes, so the test version updates about 10 minutes later.
+3. Try it on the test version: you, beta testers, the milestone demo. A browser can keep
+   showing the copy it already had for up to 10 minutes after a deploy (GitHub Pages lets
+   it reuse a page that long), and clearing saved data doesn't change that. A hard reload
+   (Ctrl+Shift+R, or Cmd+Shift+R on a Mac) loads the new one.
 4. To release, open a pull request **from `dev` into `main`**. When it is merged, the live
    site updates.
 

@@ -10,15 +10,16 @@ is in `docs/curriculum-outline.md`. Read the plan's §3 before changing architec
 npm run dev            # local dev server
 npm test               # unit tests (Vitest)
 npm run e2e            # end-to-end tests (Playwright; builds + serves the app itself)
+npm run build          # build the live site
 npm run build:dev      # build the test version (dev branch settings, .env.dev-branch)
 npm run lint           # ESLint
 npm run typecheck      # tsc -b (three projects: sim, app, node)
-npm run format         # Prettier
+npm run format         # Prettier (format:check only reports, as CI does)
 npm run lessons:drafts # lesson text files still marked as drafts
 npm run lessons:review # check the lesson-writer's proposals (.lesson-review/)
 ```
 
-Before pushing: `npm run lint && npm run typecheck && npm test && npm run e2e`.
+Before pushing: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run e2e`.
 
 ## Architecture rules
 
@@ -92,11 +93,11 @@ Before pushing: `npm run lint && npm run typecheck && npm test && npm run e2e`.
 - Text used by many lessons (unit titles, the gate reminder, misconception feedback,
   nudges) is in `src/lessons/content/_shared/<locale>/`. A new misconception id needs a
   `misconception-<id>.md` there (a content test checks it).
-- Placeholder text is short bullet points and starts with `<!-- draft -->`. The final
-  text is written in the author's voice by the `lesson-writer` agent through
-  **`/write-lesson-text`** (`.claude/skills/`), and the author approves each file in
-  review. Remove `<!-- draft -->` only through that review, after the author approved
-  that file. The brief is `docs/lesson-writing.md`. The author's voice handoff is private:
+- All current lesson text is final (December 2026). New text starts as placeholder text:
+  short bullet points that start with `<!-- draft -->`. The final text is written in the
+  author's voice by the `lesson-writer` agent through **`/write-lesson-text`**
+  (`.claude/skills/`), and the author approves each file in review. Remove
+  `<!-- draft -->` only through that review, after the author approved that file. The brief is `docs/lesson-writing.md`. The author's voice handoff is private:
   it is uploaded each session and never committed (`.gitignore` has `*Writing_Voice*`).
 - Every guided/challenge step needs a reference `solution`, and every project brief an
   `example` rule and circuit. `src/lessons/lessons.test.ts` checks that each solution
