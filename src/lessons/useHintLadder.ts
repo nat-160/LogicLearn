@@ -41,7 +41,9 @@ export function useHintLadder(
   const stuck = !done && attempts >= 2 && shown === 0 && step.hints.length > 0;
   const wasStuck = useRef(stuck);
   useEffect(() => {
-    if (stuck && !wasStuck.current) tell('stuck', stuckText(step.locale), step.locale);
+    // After the check result that made it appear, not instead of it.
+    if (stuck && !wasStuck.current)
+      tell('stuck', stuckText(step.locale), step.locale, { after: true });
     wasStuck.current = stuck;
   }, [stuck, step.locale, tell]);
 

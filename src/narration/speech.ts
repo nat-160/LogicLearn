@@ -101,6 +101,8 @@ export interface SpeakOptions {
   lang: string;
   rate: number;
   voiceURI: string | null;
+  /** Read it after what is being read now, instead of stopping that (a follow-up note). */
+  after?: boolean;
 }
 
 interface NarrationState {
@@ -118,14 +120,18 @@ export const useNarration = create<NarrationState>()((set, get) => {
   let queued: SpeechSynthesisUtterance[] = [];
   return {
     speaking: null,
-    speak(id, text, { lang, rate, voiceURI }) {
+    speak(id, text, { lang, rate, voiceURI, after = false }) {
       if (!isSpeechSupported() || !text.trim()) return;
       const synth = window.speechSynthesis;
-      synth.cancel();
+      const following = after && get().speaking !== null;
+      if (!following) {
+        synth.cancel();
+        queued = [];
+      }
+      // A new session: only the last text's end clears "speaking".
       const mySession = ++session;
       const voice = pickVoice(getVoices(), lang, voiceURI);
       const chunks = splitIntoChunks(text, chunkLength(rate));
-      queued = [];
       chunks.forEach((chunk, i) => {
         const utterance = new SpeechSynthesisUtterance(chunk);
         utterance.lang = voice?.lang ?? lang;
@@ -143,7 +149,8 @@ export const useNarration = create<NarrationState>()((set, get) => {
         queued.push(utterance);
         synth.speak(utterance);
       });
-      set({ speaking: id });
+      // A follow-up belongs to what is being read: its "Stop reading" stops both.
+      if (!following) set({ speaking: id });
     },
     stop() {
       session++;

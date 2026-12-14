@@ -9,7 +9,9 @@
  * page also prints well.
  */
 import { useEffect, useId, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { announce } from '../a11y/announcer';
+import { pageHeading, pressAndKeepFocus } from '../a11y/keepFocus';
 import { partName, pinName } from '../editor/describe';
 import { useLocale } from '../settings/display';
 import {
@@ -66,8 +68,12 @@ function TeacherCodeForm() {
         className="teacher-code"
         onSubmit={async (e) => {
           e.preventDefault();
+          const form = e.currentTarget; // gone from the event after the await
           if (await isTeacherCode(code)) {
-            setOn(true);
+            // The form is replaced by the teacher view: keep focus on the page, not lost.
+            const hadFocus = form.contains(document.activeElement);
+            flushSync(() => setOn(true));
+            if (hadFocus) pageHeading()?.focus();
             announce('Teacher view is open.');
           } else {
             setWrong(true);
@@ -103,7 +109,10 @@ function TeacherHome() {
         <a className="button primary" href="#/teacher/guide">
           Teacher guide (printable)
         </a>
-        <button type="button" onClick={() => setOn(false)}>
+        <button
+          type="button"
+          onClick={(e) => pressAndKeepFocus(e.currentTarget, () => setOn(false), pageHeading)}
+        >
           Leave teacher view
         </button>
       </div>

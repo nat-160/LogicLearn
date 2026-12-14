@@ -4,6 +4,7 @@
  * row (one tap sets the switches) and "Check anyway". It never blocks: it appears once
  * per version of the circuit, and it doesn't count as a check attempt.
  */
+import { pressAndKeepFocus } from '../a11y/keepFocus';
 import type { Bit } from '../sim';
 import { fillPlaceholders, findSharedText } from './lessonText';
 import { Markdown } from './Markdown';
@@ -17,6 +18,7 @@ export function TriedRowsNudge({
   locale,
   onTryRow,
   onCheckAnyway,
+  focusAfter,
 }: {
   /** The spec's input labels. */
   inputs: readonly string[];
@@ -25,6 +27,8 @@ export function TriedRowsNudge({
   locale: string;
   onTryRow: (bits: readonly Bit[]) => void;
   onCheckAnyway: () => void;
+  /** Where focus goes when the nudge closes under the student's press (the Check button). */
+  focusAfter: () => HTMLElement | null;
 }) {
   const text = findSharedText('nudge-untried-rows', locale);
   const params = { tried: total - untried.length, total };
@@ -38,13 +42,18 @@ export function TriedRowsNudge({
           <button
             type="button"
             className="primary"
-            onClick={() => onTryRow(next)}
+            // The last untried row closes the nudge.
+            onClick={(e) => pressAndKeepFocus(e.currentTarget, () => onTryRow(next), focusAfter)}
             data-testid="try-row"
           >
             Try row {inputs.map((label, i) => `${label} = ${next[i]}`).join(', ')}
           </button>
         )}
-        <button type="button" onClick={onCheckAnyway} data-testid="check-anyway">
+        <button
+          type="button"
+          onClick={(e) => pressAndKeepFocus(e.currentTarget, onCheckAnyway, focusAfter)}
+          data-testid="check-anyway"
+        >
           Check anyway
         </button>
       </div>

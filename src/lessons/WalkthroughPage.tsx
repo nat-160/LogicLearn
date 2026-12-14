@@ -15,6 +15,7 @@ import { TruthTablePanel } from '../editor/TruthTablePanel';
 import { inputsForRow } from '../editor/useCheck';
 import { inlineMarkdownToSpeech, markdownToSpeech } from '../narration/plainText';
 import { ReadAloudButton } from '../narration/ReadAloud';
+import { useStopSpeakingOnUnmount } from '../narration/useSpeaker';
 import type { Bit } from '../sim';
 import { lessonName } from './gating';
 import { Markdown, MarkdownInline } from './Markdown';
@@ -50,6 +51,7 @@ function WalkthroughView({
   const [frame, setFrame] = useState(0);
   const steps = useProgress((s) => s.steps);
   const tell = useTell();
+  useStopSpeakingOnUnmount(); // leaving the walkthrough stops its reading, as a step does
   const total = walkthrough.frames.length;
   const caption = walkthrough.captions[frame] ?? '';
   const lang = textLang(walkthrough);

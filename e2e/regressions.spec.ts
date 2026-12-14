@@ -1,8 +1,8 @@
 /**
  * Regression tests for defects found by an independent review of the UI.
  */
-import { expect, test } from '@playwright/test';
-import { addPart, light, press, seedProgress, switchButton } from './helpers';
+import { expect, test, type Page } from '@playwright/test';
+import { addPart, connect, light, press, seedProgress, switchButton } from './helpers';
 
 const nodes = (page: import('@playwright/test').Page) => page.locator('.react-flow__node');
 
@@ -186,6 +186,121 @@ test.describe('editor bug hunt (December 2026)', () => {
       await page.keyboard.press('Escape');
       await expect(page.getByTestId('share-link')).toHaveCount(0);
       await expect(page.getByTestId('share-button')).toBeFocused();
+    });
+  });
+});
+
+test.describe('lesson view bug hunt (December 2026)', () => {
+  const unit1 = ['not-and/challenge', 'or-xor/exactly-one', 'circuit-to-table/challenge'];
+  const lesson4 = unit1
+    .slice(0, 2)
+    .concat([
+      'circuit-to-table/count-the-rows',
+      'circuit-to-table/predict-two',
+      'circuit-to-table/find-the-row',
+    ]);
+  const predict = async (page: Page, id: string, bits: number[]) => {
+    for (const [row, bit] of bits.entries()) {
+      await page.getByTestId(`predict-${id}-r${row}-o0-${bit}`).check();
+    }
+  };
+
+  test('a project\'s "rule isn\'t finished" note goes once the rule changes', async ({ page }) => {
+    await seedProgress(page, [...unit1, 'unit-1-project/brief']);
+    await page.goto('#/lesson/unit-1-project/2');
+    await page.getByTestId('check-project').click();
+    await expect(page.getByTestId('project-message')).toContainText("Your rule isn't finished");
+    await page.getByTestId('rule-door-alarm-r2-o0-1').check();
+    await expect(page.getByTestId('project-message')).toHaveCount(0);
+  });
+
+  test('Start over says what it did', async ({ page }, testInfo) => {
+    await seedProgress(page, ['not-and/what-is-a-gate']);
+    await page.goto('#/lesson/not-and/2');
+    await press(page.getByRole('button', { name: 'Start over' }), testInfo);
+    await expect(page.getByTestId('announcer')).toContainText('Back to the starting circuit.');
+  });
+
+  test.describe('keyboard (mouse project only)', () => {
+    test.skip(({ hasTouch }) => !!hasTouch, 'keyboard focus');
+
+    test('the last hint leaves focus on the hints, not the top of the page', async ({ page }) => {
+      await seedProgress(page, ['not-and/what-is-a-gate']);
+      await page.goto('#/lesson/not-and/2');
+      const hintButton = page.getByTestId('hint-button');
+      await expect(hintButton).toHaveText('Show a hint (1 of 5)');
+      for (let i = 0; i < 5; i++) await hintButton.press('Enter');
+      await expect(hintButton).toHaveCount(0);
+      await expect(page.locator('.hints')).toBeFocused();
+    });
+
+    test('checking predictions, then another circuit, keeps focus in the panel', async ({
+      page,
+    }) => {
+      await seedProgress(page, lesson4);
+      await page.goto('#/lesson/circuit-to-table/4');
+      await predict(page, 'challenge', [1, 0, 1, 0, 1, 0, 1, 0]); // the first row is wrong
+      await page.getByTestId('check-predictions').press('Enter');
+      await expect(page.getByTestId('predict-message')).toBeFocused();
+      await expect(page.getByTestId('predict-message')).toContainText('7 of 8 rows right');
+
+      await page.getByTestId('try-another').press('Enter');
+      await expect(page.locator('#predict-title')).toBeFocused();
+      await expect(page.getByTestId('announcer')).toContainText('Here is another circuit.');
+    });
+
+    test('"Check anyway" leaves focus on Check', async ({ page }, testInfo) => {
+      await seedProgress(page, [
+        'not-and/challenge',
+        'or-xor/meet-or',
+        'or-xor/build-or',
+        'or-xor/exclusive-or',
+      ]);
+      await page.goto('#/lesson/or-xor/4');
+      await addPart(page, testInfo, 'OR'); // or-1
+      await connect(page, testInfo, ['A', 'out'], ['or-1', 'in0']);
+      await connect(page, testInfo, ['B', 'out'], ['or-1', 'in1']);
+      await connect(page, testInfo, ['or-1', 'out'], ['Y', 'in']);
+      await page.getByTestId('check-button').press('Enter');
+      await page.getByTestId('check-anyway').press('Enter');
+      await expect(page.getByTestId('check-result')).toBeVisible();
+      await expect(page.getByTestId('check-button')).toBeFocused();
+    });
+
+    test('the arrow keys move through the project briefs', async ({ page }) => {
+      await seedProgress(page, [...unit1, 'unit-1-project/brief']);
+      await page.goto('#/lesson/unit-1-project/2');
+      await page.getByTestId('brief-door-alarm').focus();
+      await page.keyboard.press('ArrowDown');
+      await expect(page.getByTestId('brief-voting')).toBeChecked();
+      await expect(page.getByTestId('brief-voting')).toBeFocused();
+      await page.keyboard.press('ArrowUp');
+      await expect(page.getByTestId('brief-door-alarm')).toBeChecked();
+      await expect(page.getByTestId('brief-door-alarm')).toBeFocused();
+    });
+
+    test('leaving the teacher view leaves focus on the page heading', async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('logiclearn:teacher', '1'));
+      await page.goto('#/teacher');
+      await page.getByRole('button', { name: 'Leave teacher view' }).press('Enter');
+      await expect(page.getByTestId('teacher-code')).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: 'Teacher view' })).toBeFocused();
+    });
+
+    test('an unlock code leaves focus on the lesson it opened', async ({ context }) => {
+      const teacher = await context.newPage();
+      await teacher.addInitScript(() => localStorage.setItem('logiclearn:teacher', '1'));
+      await teacher.goto('#/teacher');
+      const code = (await teacher.getByTestId('unlock-code-for-nand-nor').textContent())!;
+      await teacher.close();
+
+      const page = await context.newPage();
+      await page.goto('#/lessons');
+      const card = page.locator('.lesson-card', { hasText: 'NAND and NOR' });
+      await card.getByText('Have a code from your teacher?').click();
+      await card.getByTestId('unlock-code-nand-nor').fill(code);
+      await card.getByTestId('unlock-code-nand-nor').press('Enter');
+      await expect(page.getByRole('link', { name: /NAND and NOR/ })).toBeFocused();
     });
   });
 });

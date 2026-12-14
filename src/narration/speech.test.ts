@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { markdownToSpeech } from './plainText';
-import { chunkLength, pickVoice, splitIntoChunks } from './speech';
+import { chunkLength, pickVoice, splitIntoChunks, useNarration } from './speech';
 
 const voice = (voiceURI: string, lang: string, localService: boolean) => ({
   voiceURI,
@@ -65,5 +65,50 @@ describe('markdownToSpeech', () => {
 
   it('reads nested lists once', () => {
     expect(markdownToSpeech('- Outer\n  - Inner')).toBe('Outer. Inner.');
+  });
+});
+
+describe('useNarration', () => {
+  // A stand-in for the browser's speech engine: it records what it was asked to say.
+  const spoken: string[] = [];
+  const synth = {
+    speak: (u: { text: string }) => spoken.push(u.text),
+    cancel: () => spoken.splice(0),
+    getVoices: () => [],
+  };
+  beforeEach(() => {
+    spoken.splice(0);
+    vi.stubGlobal('speechSynthesis', synth);
+    vi.stubGlobal(
+      'SpeechSynthesisUtterance',
+      class {
+        constructor(public text: string) {}
+      },
+    );
+  });
+  afterEach(() => {
+    useNarration.getState().stop();
+    vi.unstubAllGlobals();
+  });
+  const options = { lang: 'en-US', rate: 1, voiceURI: null };
+
+  it('stops what it was reading when asked to read something else', () => {
+    useNarration.getState().speak('step', 'Build an AND gate.', options);
+    useNarration.getState().speak('result', 'Not yet.', options);
+    expect(spoken).toEqual(['Not yet.']);
+    expect(useNarration.getState().speaking).toBe('result');
+  });
+
+  it('reads a follow-up note after the text being read, as part of it', () => {
+    useNarration.getState().speak('result', 'Not yet.', options);
+    useNarration.getState().speak('stuck', 'A hint is ready.', { ...options, after: true });
+    expect(spoken).toEqual(['Not yet.', 'A hint is ready.']);
+    expect(useNarration.getState().speaking).toBe('result');
+  });
+
+  it('reads a follow-up note straight away when nothing is being read', () => {
+    useNarration.getState().speak('stuck', 'A hint is ready.', { ...options, after: true });
+    expect(spoken).toEqual(['A hint is ready.']);
+    expect(useNarration.getState().speaking).toBe('stuck');
   });
 });

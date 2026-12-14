@@ -76,11 +76,20 @@ export function NextStepButton({
 }
 
 /** "Practice this idea first" – a link, never required. */
-export function PracticeOffer({ lesson, practice }: { lesson: Lesson; practice: Practice }) {
+export function PracticeOffer({
+  lesson,
+  practice,
+  from,
+}: {
+  lesson: Lesson;
+  practice: Practice;
+  /** The step number offering it, so "Back to step" returns there. */
+  from: number;
+}) {
   return (
     <p className="practice-offer" data-testid="practice-offer">
       Want a short practice on this first?{' '}
-      <a href={practiceHref(lesson.id, practice.practiceId)}>Practice: {practice.title}</a>
+      <a href={practiceHref(lesson.id, practice.practiceId, from)}>Practice: {practice.title}</a>
     </p>
   );
 }

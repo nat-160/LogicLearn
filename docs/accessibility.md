@@ -78,9 +78,14 @@ The conventions:
   - lights changing, and the digit a display shows;
   - circuits that never settle;
   - the "try every row" and "stuck?" notes;
-  - prediction results and the project checklist's summary.
+  - prediction results and the project checklist's summary;
+  - Start over, and a new circuit after "Try another circuit".
 - Parts and wires on the canvas have names ("AND gate 1", "Wire from Switch A to AND
   gate 1, input 1"). After a delete, focus stays nearby instead of jumping to the top.
+- A button that goes away when pressed (the last "Show a hint", "Check my predictions",
+  "Check anyway", "Leave teacher view") hands focus to what replaced it or the nearest
+  thing to carry on with, never the top of the page: `pressAndKeepFocus` in
+  `src/a11y/keepFocus.ts`.
 - In predict-first challenges, light values stay hidden from screen readers too, until
   Check.
 
