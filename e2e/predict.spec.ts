@@ -87,6 +87,20 @@ test('a tab left open follows a challenge checked in another tab (no copying ans
   await expect(other.getByTestId('check-predictions')).toBeVisible();
 });
 
+test('predictions typed in one tab show in another, so neither saves over them', async ({
+  page,
+  context,
+}) => {
+  await openLesson4(page, 2, ['count-the-rows']);
+  const other = await context.newPage();
+  await other.goto('#/lesson/circuit-to-table/2');
+  await predict(page, 'predict-two', [0, 1, 0]); // three rows in the first tab …
+  await expect(other.getByTestId('predict-predict-two-r2-o0-0')).toBeChecked(); // … show here
+  await other.getByTestId('predict-predict-two-r3-o0-1').check(); // and this tab adds one
+  await page.reload();
+  await expect(page.getByTestId('predict-predict-two-count')).toHaveText('4 of 4 rows filled in');
+});
+
 test('a prediction in progress survives a reload', async ({ page }) => {
   await openLesson4(page, 2, ['count-the-rows']);
   await predict(page, 'predict-two', [0, 1]);

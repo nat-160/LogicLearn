@@ -19,7 +19,7 @@
  * If the circuit was rewired after the prediction was made (a lesson update), the
  * prediction is kept and a "Circuit changed" note says so (predictState.ts).
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useEditor } from '../editor/editorContext';
 import { Editor } from '../editor/Editor';
 import { PredictTable } from '../editor/PredictTable';
@@ -79,6 +79,9 @@ export function PredictStepView({
   const [state, setState] = useState<PredictState>(
     () => loadState(lesson, step) ?? freshState(step.circuits),
   );
+  // A prediction this tab didn't make (the one it opened with, or one taken from another
+  // tab) isn't saved: by then another tab may have saved newer answers, which it would undo.
+  const notMine = useRef(state);
   const circuit = useMemo(
     () => variantCircuit(step.circuits, state.variant),
     [step.circuits, state.variant],
@@ -86,14 +89,21 @@ export function PredictStepView({
   const table = useMemo(() => tableOf(circuit), [circuit]);
   const store = useMemo(() => createEditorStore(circuit), [circuit]);
 
+  // Take another tab's save unless this tab is further along: a save on the same circuit
+  // has newer cells, and keeping the old ones here would save them over it later.
   useOtherTabs(stepStateKey(STATE_KIND, lesson.id, step.id), () =>
-    setState((s) => savedAhead(lesson, step, s) ?? s),
+    setState((s) => {
+      const saved = loadState(lesson, step);
+      if (!saved || isFurtherAlong(s, saved)) return s;
+      notMine.current = saved;
+      return saved;
+    }),
   );
 
   useEffect(() => visit(lesson.id, step.id), [visit, lesson.id, step.id]);
   useEffect(() => {
     // Never save over a prediction that another tab took further.
-    if (savedAhead(lesson, step, state)) return;
+    if (state === notMine.current || savedAhead(lesson, step, state)) return;
     saveStepState(STATE_KIND, lesson.id, step.id, savedForm(step.circuits, state));
   }, [state, lesson, step]);
 

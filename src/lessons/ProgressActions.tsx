@@ -5,7 +5,9 @@
 import { useRef, useState } from 'react';
 import { announce } from '../a11y/announcer';
 import { IS_TEST_VERSION } from '../app/site';
+import type { CircuitDoc } from '../sim';
 import { downloadJson, MAX_FILE_BYTES } from '../storage/storage';
+import { LESSON_DEFS } from './catalog';
 import {
   buildProgressFile,
   describeImport,
@@ -25,6 +27,14 @@ import {
 } from './stepWork';
 
 const SITE = IS_TEST_VERSION ? 'dev' : 'live';
+
+/** The circuits of the prediction step that a saved state ("predict:lesson/step") is for. */
+function predictCircuits(key: string): readonly CircuitDoc[] | undefined {
+  const [lessonId, stepId] = key.slice('predict:'.length).split('/');
+  const lesson = LESSON_DEFS.find((l) => l.id === lessonId);
+  const step = [...(lesson?.steps ?? []), ...(lesson?.practice ?? [])].find((s) => s.id === stepId);
+  return step?.kind === 'predict' ? step.circuits : undefined;
+}
 
 export function ProgressActions() {
   const fileInput = useRef<HTMLInputElement>(null);
@@ -59,6 +69,7 @@ export function ProgressActions() {
     const plan = planImport(useProgress.getState().steps, parsed, hasWork, {
       unlocked: useUnlocked.getState().unlocked,
       state: readStepState,
+      predictCircuits,
     });
     for (const [key, saved] of Object.entries(plan.restore)) writeWork(key, saved);
     for (const [key, value] of Object.entries(plan.restoreState)) writeStepState(key, value);

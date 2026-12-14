@@ -88,6 +88,9 @@ export function isLessonUnlocked(
 ): boolean {
   const lesson = lessons[index];
   if (unlockAll || unlocked.has(lesson.id) || isLessonStarted(steps, lesson)) return true;
+  // A lesson that counts as done (its unit was tested out) is open, even when the lesson
+  // before it isn't done: a teacher's code can open a test-out without the unit before.
+  if (isLessonDone(steps, lessons, lesson)) return true;
   const before = prerequisite(lessons, index);
   return !before || isLessonDone(steps, lessons, before);
 }

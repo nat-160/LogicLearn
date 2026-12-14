@@ -6,6 +6,7 @@
 import { renderHook } from '@testing-library/react';
 import { storageKey } from '../storage/storage';
 import { useUnlocked } from './gating';
+import { useProgress } from './progress';
 import { useOtherTabs } from './useOtherTabs';
 import { useTeacher } from './teacher';
 
@@ -80,5 +81,21 @@ describe('useOtherTabs', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
     window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
     expect(onChange).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('lesson progress', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('catches up when the page comes back from the back-forward cache', () => {
+    const done = { done: true, attempts: 1, hintsUsed: 0, triedRows: [] };
+    localStorage.setItem(
+      storageKey('progress:v1'),
+      JSON.stringify({ 'signals/on-and-off': { ...done, firstSeen: '', lastSeen: '' } }),
+    );
+    const restored = new Event('pageshow');
+    Object.defineProperty(restored, 'persisted', { value: true });
+    window.dispatchEvent(restored);
+    expect(useProgress.getState().steps['signals/on-and-off']?.done).toBe(true);
   });
 });

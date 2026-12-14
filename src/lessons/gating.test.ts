@@ -116,6 +116,21 @@ describe('test-outs and unlock codes', () => {
     ]);
   });
 
+  it('opens every lesson a passed test-out counts as done, even without the unit before', () => {
+    // A teacher's code opened Unit 2's test-out for a student with no Unit 1 progress.
+    const passed = progress('test-out-2/c');
+    expect(openIn(passed, new Set(['test-out-2']))).toEqual([
+      'tour',
+      'test-out-1',
+      'one',
+      '-',
+      '-',
+      'test-out-2',
+      'three',
+      'four',
+    ]);
+  });
+
   it("passing a test-out counts the unit's lessons as done, without marking their steps", () => {
     const passed = progress('test-out-1/c');
     expect(isLessonDone(passed, course, two)).toBe(true);
