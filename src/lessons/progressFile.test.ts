@@ -7,6 +7,9 @@ import {
   progressFileName,
   type SavedWork,
 } from './progressFile';
+import { circuitToTableLesson } from './content/circuit-to-table';
+import { freshState, savedForm } from './predictState';
+import { nextVariant } from './predictVariants';
 import type { StepProgress } from './progress';
 
 const step = (over: Partial<StepProgress> = {}): StepProgress => ({
@@ -201,5 +204,34 @@ describe('unlock codes, brief choices and predictions in a progress file', () =>
     // In a browser without any of it, everything is copied in.
     const fresh = planImport({}, parsed, () => false);
     expect(Object.keys(fresh.restoreState)).toHaveLength(3);
+  });
+
+  it('compares a prediction saved before the renumbering as the step reads it', () => {
+    const challenge = circuitToTableLesson.steps.find((s) => s.id === 'challenge');
+    if (challenge?.kind !== 'predict') throw new Error('challenge step missing');
+    const circuits = challenge.circuits;
+    const key = 'predict:circuit-to-table/challenge';
+    // The file: the first reordered circuit, already checked (its values seen).
+    const next = nextVariant(circuits, circuits.length - 1);
+    const theirs = savedForm(circuits, { ...freshState(circuits, next), revealed: true });
+    // This browser: an old save past the written circuits, which now reads as that same
+    // circuit, not yet checked. Its bigger number must not make it look further along.
+    const old: Record<string, unknown> = {
+      ...savedForm(circuits, freshState(circuits)),
+      variant: circuits.length + 2,
+    };
+    delete old.numbering;
+    const file = buildProgressFile({}, {}, 'live', new Date(), {
+      unlocked: new Set(),
+      state: { [key]: theirs },
+    });
+    const parsed = parseProgressFile(JSON.stringify(file));
+    if (!parsed.ok) throw new Error('not loaded');
+    const plan = planImport({}, parsed, () => false, {
+      unlocked: new Set(),
+      state: (k) => (k === key ? old : null),
+      predictCircuits: () => circuits,
+    });
+    expect(plan.restoreState).toEqual({ [key]: theirs });
   });
 });

@@ -26,6 +26,7 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import { announce } from '../a11y/announcer';
 import {
   addComponent,
+  canDelete,
   connect as connectPins,
   findIO,
   findLoops,
@@ -33,6 +34,7 @@ import {
   removeItems as removeFromDoc,
   rowNumber,
   sameDesign,
+  samePin,
   setLabel as setLabelInDoc,
   setProps as setPropsInDoc,
   Simulator,
@@ -42,7 +44,7 @@ import {
   type SettleReport,
   type Value,
 } from '../sim';
-import { describeRemoval, partName, wireEnds } from './describe';
+import { describeRemoval, partName, pinName, wireEnds } from './describe';
 
 export interface PartNodeData extends Record<string, unknown> {
   type: string;
@@ -211,13 +213,26 @@ export function createEditorStore(
       connect(connection) {
         const { source, sourceHandle, target, targetHandle } = connection;
         if (!sourceHandle || !targetHandle) return;
-        const result = connectPins(
-          get().doc,
-          { component: source, pin: sourceHandle },
-          { component: target, pin: targetHandle },
+        const before = get().doc;
+        const from = { component: source, pin: sourceHandle };
+        const to = { component: target, pin: targetHandle };
+        const result = connectPins(before, from, to);
+        if (!result.ok) {
+          set({ notice: result.reason });
+          return;
+        }
+        const ends = `${pinName(before, from)} to ${pinName(before, to)}`;
+        if (result.doc === before) {
+          announce(`${ends} is already connected.`);
+          return;
+        }
+        // An input takes one wire, so a new one replaces any wire already there: say so,
+        // or that wire would disappear without a word.
+        const replaced = before.wires.find((w) => samePin(w.to, to));
+        commit(result.doc);
+        announce(
+          `Connected ${ends}${replaced ? `, replacing the wire from ${pinName(before, replaced.from)}` : ''}.`,
         );
-        if (result.ok) commit(result.doc);
-        else set({ notice: result.reason });
       },
 
       onNodesChange(changes) {
@@ -236,6 +251,12 @@ export function createEditorStore(
           options.onDocChange?.(doc);
         } else {
           set({ nodes, doc });
+          // A drag ends with a position change marked "not dragging". When a second finger
+          // cuts a drag short, that change still comes but onNodeDragStop never does, so
+          // finish the drag here (undo step + autosave). endDrag only acts once.
+          if (dragOrigin && kept.some((c) => c.type === 'position' && c.dragging === false)) {
+            get().endDrag();
+          }
         }
       },
 
@@ -344,7 +365,7 @@ function buildNodes(doc: CircuitDoc, previous: PartNode[]): PartNode[] {
     position: c.position,
     data: { type: c.type, label: c.label, locked: !!c.locked, props: c.props },
     draggable: !c.locked,
-    deletable: !c.locked,
+    deletable: canDelete(c),
   }));
 }
 

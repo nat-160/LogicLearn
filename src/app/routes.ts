@@ -6,7 +6,8 @@
  *   #/sandbox                free building
  *   #/lessons                lesson list
  *   #/lesson/<id>/<step>     a lesson step (step numbers start at 1)
- *   #/lesson/<id>/practice/<practice id>   a practice step, outside the numbering
+ *   #/lesson/<id>/practice/<practice id>   a practice step, outside the numbering;
+ *                               …/practice/<practice id>/<step> when offered by that step
  *   #/lesson/<id>/complete   the celebration when a lesson is finished
  *   #/lesson/<id>/walkthrough   the lesson's walkthrough (a step-by-step explanation);
  *                               …/walkthrough/<step> when opened from that step
@@ -27,7 +28,7 @@ export type Route =
       practice?: string;
       /** A page about the whole lesson rather than one step. */
       view?: LessonView;
-      /** The step a walkthrough was opened from (its "Back to step" goes there). */
+      /** The step a walkthrough or practice was opened from ("Back to step" goes there). */
       from?: number;
     }
   | { page: 'share'; data: string }
@@ -59,7 +60,14 @@ export function parseRoute(hash: string): Route {
     };
   }
   if (parts[0] === 'lesson' && parts[1] && parts[2] === 'practice' && parts[3]) {
-    return { page: 'lesson', lessonId: parts[1], step: 1, practice: parts[3] };
+    const from = Number(parts[4]);
+    return {
+      page: 'lesson',
+      lessonId: parts[1],
+      step: 1,
+      practice: parts[3],
+      ...(Number.isInteger(from) && from >= 1 && { from }),
+    };
   }
   if (parts[0] === 'lesson' && parts[1]) {
     const step = Number(parts[2] ?? '1');
@@ -82,8 +90,9 @@ export function lessonViewHref(lessonId: string, view: LessonView, from?: number
   return `#/lesson/${lessonId}/${view}${from ? `/${from}` : ''}`;
 }
 
-export function practiceHref(lessonId: string, practiceId: string): string {
-  return `#/lesson/${lessonId}/practice/${practiceId}`;
+/** `from`: the step number that offers the practice (its "Back to step" goes there). */
+export function practiceHref(lessonId: string, practiceId: string, from?: number): string {
+  return `#/lesson/${lessonId}/practice/${practiceId}${from ? `/${from}` : ''}`;
 }
 
 export function useRoute(): Route {

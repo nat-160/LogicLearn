@@ -92,8 +92,18 @@ function PartNodeView({ id, data, selected }: NodeProps<PartNode>) {
       />
     );
   } else {
-    // A gate's symbol grows with its number of inputs (2 to 4), like its pins.
-    body = <GateShape type={data.type} inputs={pinsOf(data.type, data.props).inputs.length} />;
+    // A gate's symbol grows with its number of inputs (2 to 4), like its pins. Its name
+    // ("AND gate 1") is on the node; its value is said after it ("output is 0"), except in
+    // predict-first mode, where gate values stay hidden until Check.
+    const out = valueOf('out');
+    body = (
+      <>
+        <GateShape type={data.type} inputs={pinsOf(data.type, data.props).inputs.length} />
+        {!blind && (
+          <span className="sr-only">output is {out === 1 ? '1' : out === 0 ? '0' : 'unknown'}</span>
+        )}
+      </>
+    );
   }
 
   return (

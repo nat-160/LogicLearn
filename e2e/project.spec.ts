@@ -39,7 +39,7 @@ test('the door alarm: finish the rule, build it, pass every item, then cut a wir
   await page.getByTestId('check-project').click();
   await expect(checklist(page)).toHaveCount(5);
   await expect(checklist(page).filter({ hasText: 'Not yet:' })).toHaveCount(0);
-  await expect(page.getByTestId('announcer')).toHaveText(
+  await expect(page.getByTestId('announcer')).toContainText(
     'Project complete! Every item on the checklist is done.',
   );
   await expect(page.getByTestId('next-step')).toHaveText('Finish project ✔');

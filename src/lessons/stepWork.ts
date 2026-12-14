@@ -60,6 +60,32 @@ export function withStarterColumns(doc: CircuitDoc, starter: CircuitDoc): Circui
   return starter.columns ? { ...rest, columns: starter.columns } : rest;
 }
 
+/**
+ * A saved circuit with the step's own rules about its starter parts: the lesson decides
+ * which of them are locked or kept (can't be deleted), whatever the saved copy says, so
+ * work saved before a part was kept can't delete it either. Parts the student added are
+ * left as they are.
+ */
+export function withStarterFlags(doc: CircuitDoc, starter: CircuitDoc): CircuitDoc {
+  const fromStarter = new Map(starter.components.map((c) => [c.id, c]));
+  return {
+    ...doc,
+    components: doc.components.map((c) => {
+      const own = fromStarter.get(c.id);
+      if (!own || own.type !== c.type) return c;
+      const copy = { ...c };
+      delete copy.locked;
+      delete copy.keep;
+      return { ...copy, ...(own.locked && { locked: true }), ...(own.keep && { keep: true }) };
+    }),
+  };
+}
+
+/** A saved circuit made to fit its step again: the step's column order and part rules. */
+function fitToStarter(doc: CircuitDoc, starter: CircuitDoc): CircuitDoc {
+  return withStarterFlags(withStarterColumns(doc, starter), starter);
+}
+
 export function saveWork(key: string, starter: CircuitDoc, doc: CircuitDoc): void {
   writeLocal(key, JSON.stringify({ starter: starterFingerprint(starter), doc }));
 }
@@ -69,7 +95,7 @@ export function loadProjectWork(key: string, starter: CircuitDoc): SavedWork | n
   try {
     const saved = parseSavedWork(JSON.parse(readLocal(key) ?? 'null'));
     return saved && saved.starter === starterFingerprint(starter)
-      ? { ...saved, doc: withStarterColumns(saved.doc, starter) }
+      ? { ...saved, doc: fitToStarter(saved.doc, starter) }
       : null;
   } catch {
     return null;
@@ -93,7 +119,7 @@ export function loadWork(key: string, starter: CircuitDoc): CircuitDoc | null {
     const { starter: fingerprint, doc } = saved as { starter?: unknown; doc?: unknown };
     if (fingerprint !== starterFingerprint(starter)) return null;
     const result = loadCircuit(doc);
-    return result.ok ? withStarterColumns(result.doc, starter) : null;
+    return result.ok ? fitToStarter(result.doc, starter) : null;
   } catch {
     return null;
   }

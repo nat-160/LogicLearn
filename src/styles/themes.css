@@ -31,6 +31,7 @@
   --focus-width: 3px;
   --line-width: 1px;
   --shadow: 0 10px 30px rgb(15 23 42 / 0.15);
+  --backdrop: rgb(15 23 42 / 0.5); /* behind a dialog */
   --header-bg: #0f172a;
   --header-text: #ffffff;
   --header-text-muted: #cbd5e1;
@@ -126,6 +127,7 @@
   --accent-text: #bfdbfe;
   --focus: #93c5fd;
   --shadow: 0 10px 30px rgb(0 0 0 / 0.5);
+  --backdrop: rgb(0 0 0 / 0.6);
   --header-bg: #020617;
   --header-text: #f8fafc;
   --header-text-muted: #94a3b8;
@@ -196,6 +198,7 @@
   --focus-width: 4px;
   --line-width: 2px;
   --shadow: none;
+  --backdrop: rgb(0 0 0 / 0.6);
   --header-bg: #000000;
   --header-text: #ffffff;
   --header-text-muted: #ffffff;

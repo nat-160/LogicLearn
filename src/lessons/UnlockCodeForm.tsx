@@ -4,7 +4,9 @@
  * them). The code is checked in this browser; an opened lesson stays open.
  */
 import { useId, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { announce } from '../a11y/announcer';
+import { lessonHref } from '../app/routes';
 import { canUseCodes, lessonForUnlockCode } from './codes';
 import { useUnlocked } from './gating';
 
@@ -17,8 +19,17 @@ export function UnlockCodeForm({ lessonId, name }: { lessonId: string; name: str
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const form = e.currentTarget; // gone from the event after the await
     if ((await lessonForUnlockCode(code, [lessonId])) === lessonId) {
-      unlock(lessonId);
+      // The card turns into a link to the lesson and this form goes: move focus to that
+      // link, so a keyboard user doesn't land back at the top of the page.
+      const hadFocus = form.contains(document.activeElement);
+      flushSync(() => unlock(lessonId));
+      if (hadFocus) {
+        document
+          .querySelector<HTMLElement>(`.lesson-card a[href="${lessonHref(lessonId)}"]`)
+          ?.focus();
+      }
       announce(`${name} is open.`);
     } else {
       const text = "That code doesn't open this lesson. Check it with your teacher.";

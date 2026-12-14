@@ -45,6 +45,12 @@ describe('preferences', () => {
     expect(sanitizePreferences({ sounds: 1 }).sounds).toBe(false);
   });
 
+  it('keep the lesson text at its normal size unless it was maximized', () => {
+    expect(DEFAULT_PREFERENCES.wideText).toBe(false);
+    expect(sanitizePreferences({ wideText: true }).wideText).toBe(true);
+    expect(sanitizePreferences({ wideText: 'yes' }).wideText).toBe(false);
+  });
+
   it('reset forgets every choice', () => {
     usePreferences.getState().update({ colorScheme: 'dark', autoRead: true });
     usePreferences.getState().reset();

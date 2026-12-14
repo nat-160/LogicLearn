@@ -10,7 +10,9 @@
  * The highest hint revealed is saved with the step's progress, so hints stay shown after a
  * reload. After two failed checks without a hint, a short note points to the hints.
  */
+import { useRef } from 'react';
 import { announce } from '../a11y/announcer';
+import { pressAndKeepFocus } from '../a11y/keepFocus';
 import { SetRowButton } from '../editor/CheckPanel';
 import { useEditorStore } from '../editor/editorContext';
 import type { CircuitHint } from './circuitHints';
@@ -45,12 +47,15 @@ export function HintLadder({
   /** Show the "Stuck? A hint is ready" note. */
   stuck: boolean;
 }) {
+  const hints = useRef<HTMLDivElement>(null);
   const written = step.hints.length;
   const total = written + generated.length;
   if (total === 0) return null;
   const next = shown + 1;
   return (
-    <div className="hints">
+    // Focusable so the last "Show a hint", which disappears once pressed, can leave focus
+    // on the hints it opened rather than at the top of the page.
+    <div className="hints" ref={hints} tabIndex={-1}>
       {step.hints.slice(0, shown).map((hint, i) => (
         <p key={i} className="hint">
           <span aria-hidden>💡 </span>
@@ -68,7 +73,11 @@ export function HintLadder({
               {stuckText(step.locale)}
             </p>
           )}
-          <button type="button" onClick={onShow} data-testid="hint-button">
+          <button
+            type="button"
+            onClick={(e) => pressAndKeepFocus(e.currentTarget, onShow, () => hints.current)}
+            data-testid="hint-button"
+          >
             Show a hint ({next} of {total})
           </button>
         </>

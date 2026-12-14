@@ -47,7 +47,7 @@ export function LessonPage({
   practice?: string;
   /** A page about the whole lesson (#/lesson/<id>/complete). */
   view?: LessonView;
-  /** The step a walkthrough was opened from (#/lesson/<id>/walkthrough/<step>). */
+  /** The step a walkthrough or practice was opened from (…/walkthrough/<step>). */
   from?: number;
 }) {
   const lessons = getLessons(useLocale());
@@ -97,7 +97,7 @@ export function LessonPage({
         </div>
       );
     }
-    const returnIndex = practiceReturnIndex(lesson, practice, steps);
+    const returnIndex = practiceReturnIndex(lesson, practice, steps, from);
     const place = { returnIndex };
     return isPredictStep(practice) ? (
       <PredictStepView lesson={lesson} step={practice} index={returnIndex} practice={place} />

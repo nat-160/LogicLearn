@@ -43,6 +43,9 @@ function gate(
     category: 'gate',
     description,
     defaultProps: { inputs: 2 },
+    // A saved count is kept as the whole number 2–4 it stands for.
+    normalizeProps: (props) =>
+      props.inputs === undefined ? props : { inputs: gateInputCount(props) },
     pins: (props) => gatePins(gateInputCount(props)),
     evaluate: (inputs) => ({ outputs: [logic(inputs)] }),
   };

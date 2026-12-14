@@ -138,4 +138,40 @@ describe('review regressions', () => {
     expect(check(doc, { ...spec, constraints: { maxGates: 1 } }).pass).toBe(true);
     expect(computeTruthTable(doc).ok).toBe(true);
   });
+
+  it("keeps only the props a part has, so a file or link can't smuggle in others", () => {
+    let deep: unknown = 0;
+    for (let i = 0; i < 100_000; i++) deep = [deep];
+    const file = JSON.stringify({
+      ...base,
+      components: [
+        { id: 's', type: 'SWITCH', position: { x: 0, y: 0 }, props: { z: 1 } },
+        { id: 'g', type: 'AND', position: { x: 0, y: 0 }, props: { inputs: 99, junk: 'x' } },
+        { id: 'y', type: 'LIGHT', position: { x: 0, y: 0 }, props: { color: 'red', on: 1 } },
+        { id: 'n', type: 'NOT', position: { x: 0, y: 0 }, props: { inputs: '3' } },
+      ],
+      wires: [],
+    });
+    // The deep value is spliced in as text: JSON.stringify itself would overflow on it.
+    const text = file.replace('"z":1', `"z":${'['.repeat(100_000)}0${']'.repeat(100_000)}`);
+    const result = parseCircuit(text);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.doc.components.map((c) => c.props)).toEqual([
+      {},
+      { inputs: 4 },
+      { color: 'red' },
+      {},
+    ]);
+    expect(() => serializeCircuit(result.doc)).not.toThrow();
+  });
+
+  it('names the wire limit when a file has too many wires', () => {
+    const wires = Array.from({ length: 6001 }, (_, i) => ({ id: `w${i}` }));
+    const result = parseCircuit(JSON.stringify({ ...base, components: [], wires }));
+    expect(result).toEqual({
+      ok: false,
+      errors: ['This circuit is too big (the limit is 6000 wires).'],
+    });
+  });
 });

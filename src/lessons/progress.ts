@@ -10,7 +10,7 @@
  * is done stays done, counts only go up, and tried rows are added together.
  */
 import { create } from 'zustand';
-import { readLocal, storageKey, writeLocal } from '../storage/storage';
+import { followOtherTabs, readLocal, storageKey, writeLocal } from '../storage/storage';
 import type { Lesson } from './types';
 
 export interface StepProgress {
@@ -218,12 +218,8 @@ export const useProgress = create<ProgressState>()((set, get) => {
     writeLocal(KEY, JSON.stringify(steps));
   };
 
-  // Follow progress made in other tabs.
-  if (typeof window !== 'undefined') {
-    window.addEventListener('storage', (e) => {
-      if (e.key === KEY) set({ steps: mergeProgress(get().steps, load()) });
-    });
-  }
+  // Follow progress made in other tabs, and while this page sat in the back-forward cache.
+  followOtherTabs(KEY, () => set({ steps: mergeProgress(get().steps, load()) }));
 
   return {
     steps: load(),

@@ -28,6 +28,17 @@ describe('practice steps', () => {
     expect(findPractice(lesson, 'three-rules', 'if-then-as-and', 1)?.practiceId).toBe('false-if');
   });
 
+  it('lead back to the step that offered them, when the link says which', () => {
+    const practice = orXor.practice[0];
+    const index = (id: string) => orXor.steps.findIndex((s) => s.id === id);
+    const exactlyOne = index('exactly-one') + 1; // a step number, as in the link
+    expect(practiceReturnIndex(orXor, practice, {}, exactlyOne)).toBe(index('exactly-one'));
+    // A step that doesn't offer it (an edited link) is ignored.
+    expect(practiceReturnIndex(orXor, practice, {}, index('build-or') + 1)).toBe(
+      index('build-xor'),
+    );
+  });
+
   it('lead back to the first step that offers them and is not done yet', () => {
     const practice = orXor.practice[0];
     const index = (id: string) => orXor.steps.findIndex((s) => s.id === id);

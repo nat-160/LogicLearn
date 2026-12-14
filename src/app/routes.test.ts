@@ -1,4 +1,4 @@
-import { lessonViewHref, parseRoute } from './routes';
+import { lessonViewHref, parseRoute, practiceHref } from './routes';
 
 describe('parseRoute', () => {
   it('reads each kind of page', () => {
@@ -40,6 +40,13 @@ describe('parseRoute', () => {
       step: 1,
       practice: 'both-on',
     });
+    // A practice remembers the step that offered it.
+    expect(practiceHref('or-xor', 'both-on', 6)).toBe('#/lesson/or-xor/practice/both-on/6');
+    expect(parseRoute('#/lesson/or-xor/practice/both-on/6')).toMatchObject({
+      practice: 'both-on',
+      from: 6,
+    });
+    expect(parseRoute('#/lesson/or-xor/practice/both-on/x')).not.toHaveProperty('from');
   });
 
   it('defaults to step 1 for a missing or bad step number', () => {

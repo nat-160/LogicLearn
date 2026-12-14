@@ -12,8 +12,8 @@ export function useSpeaker() {
   return {
     supported: isSpeechSupported(),
     speaking,
-    speak: (id: string, text: string, lang = locale) =>
-      useNarration.getState().speak(id, text, { lang, rate, voiceURI }),
+    speak: (id: string, text: string, lang = locale, after = false) =>
+      useNarration.getState().speak(id, text, { lang, rate, voiceURI, after }),
     stop: () => useNarration.getState().stop(),
   };
 }

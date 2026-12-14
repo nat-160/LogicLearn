@@ -24,12 +24,18 @@ export function findPractice(
   return failures >= PRACTICE_AFTER_FAILURES ? offered[0] : undefined;
 }
 
-/** The lesson step (index) to go back to: the first step offering it that isn't done. */
+/**
+ * The lesson step (index) to go back to: the step that offered it (`offeredBy`, a step
+ * number from the link), or else the first step offering it that isn't done.
+ */
 export function practiceReturnIndex(
   lesson: Lesson,
   practice: Practice,
   steps: ProgressMap,
+  offeredBy?: number,
 ): number {
+  const by = offeredBy !== undefined ? lesson.steps[offeredBy - 1] : undefined;
+  if (by && practice.from.includes(by.id)) return offeredBy! - 1;
   const from = lesson.steps
     .map((s, i) => ({ s, i }))
     .filter(({ s }) => practice.from.includes(s.id));
