@@ -5,7 +5,9 @@
  *   - DRAG a part onto the canvas: it appears where you drop it.
  *
  * Dragging uses pointer events rather than the browser's built-in drag-and-drop, which
- * does not work reliably with touch on iPad Safari.
+ * does not work reliably with touch on iPad Safari. On a touch screen a mostly vertical
+ * swipe scrolls the list instead (touch-action: pan-y in app.css): the browser takes the
+ * swipe and cancels the pointer, so no drag starts. Parts are dragged out sideways.
  */
 import { useReactFlow } from '@xyflow/react';
 import {

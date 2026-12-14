@@ -422,7 +422,10 @@ select {
   }
 }
 
-@media (max-width: 860px) {
+/* Stacked layout below 940px: a lesson step needs 270px of text, 110px of parts, a 320px
+   canvas and a 240px truth table side by side, and any narrower cuts the truth table off.
+   939.98 rather than 939, so a zoomed window 939.5px wide doesn't fall between the two. */
+@media (max-width: 939.98px) {
   .editor {
     flex-wrap: wrap;
     height: auto;
@@ -458,7 +461,7 @@ select {
 
 /* On narrow screens the lesson text already spans the screen, so there's nothing to
    maximize. (This comes after the rule above so it wins.) */
-@media (max-width: 860px) {
+@media (max-width: 939.98px) {
   .lead-bar {
     display: none;
   }
@@ -469,7 +472,7 @@ select {
    that's left, so it stays wide enough to see and tap: a column squeezed between the text and
    the truth table would be too narrow, since the zoom can't go lower without making pins too
    small to tap. The parts column is "auto" so steps without a palette leave no gap. */
-@media (min-width: 861px) {
+@media (min-width: 940px) {
   .editor.lead-wide {
     display: grid;
     grid-template-columns: min(58%, 960px) auto minmax(0, 1fr);
@@ -572,7 +575,9 @@ select {
   min-height: 64px;
   padding: 6px 4px;
   gap: 2px;
-  touch-action: none; /* we handle drags ourselves */
+  /* A mostly vertical swipe scrolls the list (on a tablet the list is often longer than
+     the screen); any other move drags the part out, handled in Palette.tsx. */
+  touch-action: pan-y;
 }
 
 .palette-name {

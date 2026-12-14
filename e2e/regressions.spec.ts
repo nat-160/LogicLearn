@@ -161,6 +161,52 @@ test.describe('editor bug hunt (December 2026)', () => {
     expect(width).toBeGreaterThan(600);
   });
 
+  test('between 860px and 940px wide, a build step stacks instead of cutting off the table', async ({
+    page,
+  }) => {
+    await seedProgress(page, ['not-and/what-is-a-gate', 'not-and/build-not', 'not-and/meet-and']);
+    await page.setViewportSize({ width: 900, height: 800 });
+    await page.goto('#/lesson/not-and/4');
+    const side = await page.locator('.editor-side').boundingBox();
+    expect(side!.x + side!.width).toBeLessThanOrEqual(900);
+    // From 940px there is room for everything side by side.
+    await page.setViewportSize({ width: 940, height: 800 });
+    const main = await page.locator('.editor-main').boundingBox();
+    const wide = await page.locator('.editor-side').boundingBox();
+    expect(wide!.x).toBeGreaterThanOrEqual(main!.x + main!.width - 1);
+    expect(wide!.x + wide!.width).toBeLessThanOrEqual(940);
+  });
+
+  test('on a touch screen, a vertical swipe scrolls the parts list and a sideways drag adds a part', async ({
+    page,
+    context,
+  }) => {
+    test.skip(!test.info().project.use.hasTouch, 'touch only');
+    await page.goto('#/sandbox');
+    const palette = page.locator('.palette');
+    const cdp = await context.newCDPSession(page);
+    // Playwright's touchscreen only taps, so the swipes are sent through Chromium directly.
+    const swipe = async (from: { x: number; y: number }, dx: number, dy: number) => {
+      const at = (i: number) => [{ x: from.x + (dx * i) / 10, y: from.y + (dy * i) / 10 }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+      for (let i = 1; i <= 10; i++) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i) });
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    const middle = async (type: string) => {
+      const box = (await page.getByTestId(`palette-${type}`).boundingBox())!;
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+
+    await swipe(await middle('AND'), 0, -150);
+    await expect.poll(() => palette.evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
+    await expect(nodes(page)).toHaveCount(4);
+
+    await swipe(await middle('OR'), 400, 60);
+    await expect(nodes(page)).toHaveCount(5);
+  });
+
   test('a gate says its output value to screen readers', async ({ page }) => {
     await page.goto('#/sandbox');
     await expect(page.getByTestId('part-and-1')).toContainText(/output is (0|1|unknown)/);
