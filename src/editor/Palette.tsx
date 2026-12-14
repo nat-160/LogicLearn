@@ -70,6 +70,9 @@ function PaletteItem({ type }: { type: string }) {
   };
 
   const onPointerDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    // A touch drag fires no click afterwards, so a flag left from the last drag would
+    // otherwise swallow the next tap.
+    suppressClick.current = false;
     start.current = { x: e.clientX, y: e.clientY };
     e.currentTarget.setPointerCapture(e.pointerId);
   };

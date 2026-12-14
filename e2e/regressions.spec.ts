@@ -149,3 +149,43 @@ test('a light in a predict-first step cannot be read through the truth table', a
   await page.reload(); // checked again: values show, and stay shown
   await expect(light(page, 'Y')).toHaveAttribute('aria-label', /Light Y: (on|off|unknown)/);
 });
+
+test.describe('editor bug hunt (December 2026)', () => {
+  test('on a narrow screen, a step with no parts list still gets a full-width canvas', async ({
+    page,
+  }) => {
+    await seedProgress(page, ['signals/on-and-off', 'signals/unknown-x']);
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto('#/lesson/signals/3');
+    const width = await page.locator('.editor-main').evaluate((e) => e.clientWidth);
+    expect(width).toBeGreaterThan(600);
+  });
+
+  test('a gate says its output value to screen readers', async ({ page }) => {
+    await page.goto('#/sandbox');
+    await expect(page.getByTestId('part-and-1')).toContainText(/output is (0|1|unknown)/);
+  });
+
+  test.describe('keyboard (mouse project only)', () => {
+    test.skip(({ hasTouch }) => !!hasTouch, 'keyboard focus');
+
+    test('Delete in the toolbar leaves focus on the canvas, not the page', async ({ page }) => {
+      await page.goto('#/sandbox');
+      await page.getByTestId('part-and-1').click();
+      await page.getByTestId('delete-selected').press('Enter');
+      await expect(nodes(page)).toHaveCount(3);
+      await expect(page.getByTestId('canvas')).toBeFocused();
+    });
+
+    test('the share link box closes with Escape and gives focus back to Share', async ({
+      page,
+    }) => {
+      await page.goto('#/sandbox');
+      await page.getByTestId('share-button').press('Enter');
+      await expect(page.getByTestId('share-link')).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(page.getByTestId('share-link')).toHaveCount(0);
+      await expect(page.getByTestId('share-button')).toBeFocused();
+    });
+  });
+});

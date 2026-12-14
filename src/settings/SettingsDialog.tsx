@@ -12,7 +12,11 @@ import { getVoices, isSpeechSupported, onVoicesChanged } from '../narration/spee
 import { useDisplay } from './display';
 import { usePreferences } from './preferences';
 
-/** An on/off switch. Its state is announced ("on"/"off") and shown by position and text. */
+/**
+ * An on/off switch. Its state is announced ("on"/"off") and shown by position and text.
+ * Its name is the setting plus its visible "On"/"Off", so the name includes the text
+ * shown on it (WCAG 2.5.3), as the canvas switches' names do.
+ */
 function Toggle({
   id,
   label,
@@ -39,9 +43,10 @@ function Toggle({
       <button
         type="button"
         role="switch"
+        id={`${id}-toggle`}
         className="toggle"
         aria-checked={checked}
-        aria-labelledby={`${id}-label`}
+        aria-labelledby={`${id}-label ${id}-toggle`}
         aria-describedby={hint ? `${id}-hint` : undefined}
         onClick={() => onChange(!checked)}
         data-testid={`toggle-${id}`}

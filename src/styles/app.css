@@ -436,7 +436,10 @@ select {
   .editor-main {
     height: 70vh;
     min-width: 0;
-    width: calc(100% - 110px);
+    /* A basis, not a width: "flex: 1" would ignore a width, and a step with no parts list
+       would then get a canvas 0px wide. This fills the row next to the parts list, or the
+       whole row without one. */
+    flex: 1 1 calc(100% - 110px);
   }
 }
 
@@ -840,22 +843,23 @@ select {
   box-shadow: 0 0 0 3px var(--accent);
 }
 
-/* Wires */
+/* Wires. The ".react-flow__edge" in front outranks React Flow's own rule for a focused
+   wire, which would otherwise paint it grey and hide its value while it has focus. */
 .react-flow__edge-path.wire {
   stroke-linecap: round;
 }
 
-.react-flow__edge-path.wire.v1 {
+.react-flow__edge .react-flow__edge-path.wire.v1 {
   stroke: var(--signal-on);
   stroke-width: var(--wire-on-width);
 }
 
-.react-flow__edge-path.wire.v0 {
+.react-flow__edge .react-flow__edge-path.wire.v0 {
   stroke: var(--signal-off);
   stroke-width: var(--wire-off-width);
 }
 
-.react-flow__edge-path.wire.vx {
+.react-flow__edge .react-flow__edge-path.wire.vx {
   stroke: var(--signal-unknown);
   stroke-width: var(--wire-unknown-width);
   stroke-dasharray: var(--wire-unknown-dash);
@@ -871,7 +875,7 @@ select {
 }
 
 /* Predict-first mode: hide every signal value except the switches. */
-.editor.is-blind .react-flow__edge-path.wire {
+.editor.is-blind .react-flow__edge .react-flow__edge-path.wire {
   stroke: var(--signal-blind);
   stroke-width: 2.5;
   stroke-dasharray: none;
@@ -1456,7 +1460,7 @@ a.button.next {
 }
 
 .settings-dialog::backdrop {
-  background: rgb(0 0 0 / 0.5);
+  background: var(--backdrop);
 }
 
 .settings-dialog form,

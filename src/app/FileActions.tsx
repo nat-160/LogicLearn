@@ -8,14 +8,23 @@ import { downloadCircuit, FILE_EXTENSION, readCircuitFile, shareUrl } from '../s
 
 export function FileActions({ store }: { store: EditorStore }) {
   const fileInput = useRef<HTMLInputElement>(null);
+  const shareButton = useRef<HTMLButtonElement>(null);
   const [link, setLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   const onOpen = async (file: File | undefined) => {
     if (!file) return;
     const result = await readCircuitFile(file);
-    if (result.ok) store.getState().loadDoc(unlockAll(result.doc), { keepHistory: true });
-    else store.getState().setNotice(`Couldn't open that file: ${result.errors[0]}`);
+    if (result.ok) {
+      store.getState().loadDoc(unlockAll(result.doc), { keepHistory: true });
+      store.getState().setNotice(null); // an earlier "Couldn't open" no longer applies
+    } else store.getState().setNotice(`Couldn't open that file: ${result.errors[0]}`);
+  };
+
+  /** Close the share link box, putting keyboard focus back on the Share button. */
+  const closeLink = () => {
+    setLink(null);
+    shareButton.current?.focus();
   };
 
   const onShare = async () => {
@@ -24,6 +33,7 @@ export function FileActions({ store }: { store: EditorStore }) {
       store.getState().setNotice('This circuit is too big for a link. Use "Save file" instead.');
       return;
     }
+    store.getState().setNotice(null); // an earlier "too big for a link" no longer applies
     setLink(url);
     setCopied(false);
     try {
@@ -38,7 +48,10 @@ export function FileActions({ store }: { store: EditorStore }) {
     <>
       <button
         type="button"
-        onClick={() => store.getState().loadDoc(emptyCircuit('My circuit'), { keepHistory: true })}
+        onClick={() => {
+          store.getState().loadDoc(emptyCircuit('My circuit'), { keepHistory: true });
+          store.getState().setNotice(null);
+        }}
         title="Start an empty circuit (you can undo this)"
       >
         ✚ New
@@ -66,6 +79,7 @@ export function FileActions({ store }: { store: EditorStore }) {
       />
       <button
         type="button"
+        ref={shareButton}
         onClick={() => void onShare()}
         title="Get a link to this circuit"
         data-testid="share-button"
@@ -73,7 +87,14 @@ export function FileActions({ store }: { store: EditorStore }) {
         🔗 Share
       </button>
       {link && (
-        <div className="share-popover" role="dialog" aria-label="Share link">
+        <div
+          className="share-popover"
+          role="dialog"
+          aria-label="Share link"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') closeLink();
+          }}
+        >
           <p>
             {copied
               ? 'Link copied! Anyone with it can open a copy of this circuit.'
@@ -86,7 +107,7 @@ export function FileActions({ store }: { store: EditorStore }) {
             onFocus={(e) => e.target.select()}
             data-testid="share-link"
           />
-          <button type="button" onClick={() => setLink(null)}>
+          <button type="button" onClick={closeLink}>
             Close
           </button>
         </div>
