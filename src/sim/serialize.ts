@@ -115,6 +115,8 @@ export function validateCircuit(raw: unknown): LoadResult {
     if (c.label !== undefined && !isShortText(c.label)) errors.push(`${where} has a bad label.`);
     if (c.locked !== undefined && typeof c.locked !== 'boolean')
       errors.push(`${where} has a bad "locked" flag.`);
+    if (c.keep !== undefined && typeof c.keep !== 'boolean')
+      errors.push(`${where} has a bad "keep" flag.`);
     if (c.rotation !== undefined && ![0, 90, 180, 270].includes(c.rotation as number)) {
       errors.push(`${where} has a bad rotation.`);
     }
@@ -131,6 +133,7 @@ export function validateCircuit(raw: unknown): LoadResult {
       props: normalizeProps(c.type, { ...c.props }),
       ...(typeof c.label === 'string' && { label: c.label }),
       ...(c.locked === true && { locked: true }),
+      ...(c.keep === true && { keep: true }),
       ...(c.rotation !== undefined && { rotation: c.rotation as ComponentInstance['rotation'] }),
     });
   });

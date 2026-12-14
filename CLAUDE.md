@@ -105,6 +105,10 @@ Before pushing: `npm run lint && npm run format:check && npm run typecheck && np
 - Truth-table columns go in label order. A lesson circuit whose labels name a binary
   number sets `columns` (`buildCircuit({ columns: ['A1', 'A0', …] })`) so the number
   reads biggest place first. A step's own order replaces any saved one (`stepWork.ts`).
+- A step's starter parts can't be deleted (their Delete buttons are greyed out): mark
+  them `locked`, or `keep: true` for one the student must relabel. A content test checks
+  every starter part the solution still has; only a part the task removes (the tour's
+  NOT gate) is left deletable. Saved work gets the starter's flags back (`stepWork.ts`).
 - Don't rename a published lesson, step or brief `id`: saved progress and work are keyed
   by them. Changing a step's locked starter parts (their ids, types or labels) discards
   students' saved circuits for that step (`starterFingerprint` in `stepWork.ts`).

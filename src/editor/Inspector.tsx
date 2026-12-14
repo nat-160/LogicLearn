@@ -1,12 +1,14 @@
 /**
  * Details of the selected part: what it does, its label, (for lights) its color and (in
  * the sandbox) how many inputs a gate has. Editing a label here is the touch-friendly
- * alternative to keyboard shortcuts.
+ * alternative to keyboard shortcuts. A part that belongs to the lesson's task shows its
+ * Delete button greyed out, with a note saying why, so it's clear it stays.
  */
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { announce } from '../a11y/announcer';
 import {
+  canDelete,
   findComponent,
   getComponentDef,
   LIGHT_COLORS,
@@ -75,7 +77,10 @@ function PartForm({ part, gateInputs }: { part: ComponentInstance; gateInputs: b
       <h2 className="panel-title">{def.name}</h2>
       <p className="muted small">{def.description}</p>
       {part.locked ? (
-        <p className="muted small">This part belongs to the task, so it can't be changed.</p>
+        <>
+          <p className="muted small">This part belongs to the task, so it can't be changed.</p>
+          <KeptDeleteButton />
+        </>
       ) : (
         <>
           <label className="field">
@@ -120,18 +125,37 @@ function PartForm({ part, gateInputs }: { part: ComponentInstance; gateInputs: b
               </select>
             </label>
           )}
-          <button
-            type="button"
-            onClick={(e) => {
-              const editor = e.currentTarget.closest('.editor');
-              flushSync(() => removeItems([part.id], []));
-              focusCanvas(editor);
-            }}
-          >
-            Delete this part
-          </button>
+          {canDelete(part) ? (
+            <button
+              type="button"
+              onClick={(e) => {
+                const editor = e.currentTarget.closest('.editor');
+                flushSync(() => removeItems([part.id], []));
+                focusCanvas(editor);
+              }}
+              data-testid="delete-part"
+            >
+              Delete this part
+            </button>
+          ) : (
+            <>
+              <p className="muted small">
+                This part belongs to the task, so it can't be deleted. You can change its label.
+              </p>
+              <KeptDeleteButton />
+            </>
+          )}
         </>
       )}
     </section>
+  );
+}
+
+/** The Delete button of a part that belongs to the task: there, but greyed out. */
+function KeptDeleteButton() {
+  return (
+    <button type="button" disabled data-testid="delete-part">
+      Delete this part
+    </button>
   );
 }

@@ -26,6 +26,7 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import { announce } from '../a11y/announcer';
 import {
   addComponent,
+  canDelete,
   connect as connectPins,
   findIO,
   findLoops,
@@ -344,7 +345,7 @@ function buildNodes(doc: CircuitDoc, previous: PartNode[]): PartNode[] {
     position: c.position,
     data: { type: c.type, label: c.label, locked: !!c.locked, props: c.props },
     draggable: !c.locked,
-    deletable: !c.locked,
+    deletable: canDelete(c),
   }));
 }
 

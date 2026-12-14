@@ -91,7 +91,9 @@ its challenges.
 Hints come in two kinds: the step's written ones, then two worked out from the student's
 circuit (`circuitHints.ts`, using `trace.ts`). Each step's circuit is saved as the student
 works (`stepWork.ts`); changing a step's locked starter parts discards saved circuits made
-for the old ones. Predictions are saved too (`predictState.ts`), with a fingerprint of the
+for the old ones. Starter parts belong to the task, so they can't be deleted: `locked`
+parts can't be changed at all, and `keep` parts (Lesson 1's lights to rename) can still be
+relabelled. Their Delete buttons stay on screen, greyed out. Predictions are saved too (`predictState.ts`), with a fingerprint of the
 wiring they were made for, so a later change to the circuit's wiring shows a "Circuit
 changed" note instead of silently keeping or losing them.
 

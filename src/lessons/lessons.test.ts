@@ -9,6 +9,7 @@
  */
 import { DEFAULT_LOCALE, LOCALES } from '../i18n/locales';
 import {
+  canDelete,
   check,
   computeTruthTable,
   findComponentDef,
@@ -516,6 +517,27 @@ describe('lessons and units', () => {
       for (const circuit of circuits(def)) {
         for (const part of gateParts(circuit)) {
           expect(part.id, `${def.id}: ${circuit.name}`).toMatch(/-\d+$/);
+        }
+      }
+    }
+  });
+
+  it("keeps every part a step starts with, so the task's parts can't be deleted", () => {
+    // A part a lesson puts on the canvas belongs to the task: locked, or kept (it can be
+    // relabelled but not deleted). The one exception is a part the task is to remove, which
+    // the reference solution leaves out (the editor tour's "Fix a mistake").
+    for (const def of LESSON_DEFS) {
+      for (const step of [...def.steps, ...(def.practice ?? [])]) {
+        const starts: [CircuitDoc, CircuitDoc][] = isBuildStep(step)
+          ? [[step.starter, step.solution]]
+          : isProjectStep(step)
+            ? step.briefs.map((brief) => [brief.starter, brief.example.solution])
+            : [];
+        for (const [starter, solution] of starts) {
+          for (const part of starter.components) {
+            if (!solution.components.some((c) => c.id === part.id)) continue;
+            expect(canDelete(part), `${def.id}/${step.id}: ${part.label ?? part.id}`).toBe(false);
+          }
         }
       }
     }
