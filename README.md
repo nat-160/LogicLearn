@@ -99,8 +99,8 @@ secure.
 ### Accessibility and translation
 
 - Four themes (light and dark, each with a high-contrast version), a dyslexia-friendly
-  font, narration that reads lessons aloud, screen reader support, and building with the
-  keyboard alone. Automated accessibility scans run in every theme as part of the tests.
+  font, a "Maximize text" button for the lesson text, narration that reads lessons aloud,
+  screen reader support, and building with the keyboard alone. Automated accessibility scans run in every theme as part of the tests.
   See [docs/accessibility.md](docs/accessibility.md).
 - Lesson text is kept apart from the lesson code, in a folder per language (`en-US` for
   now). See [docs/translating.md](docs/translating.md).

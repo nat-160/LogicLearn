@@ -440,6 +440,63 @@ select {
   }
 }
 
+/* "Maximize text" (LeadWidthToggle.tsx): a bar at the top of the lesson panel that stays in
+   view while the text scrolls, so the student can always get back to the normal size. */
+.lead-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+/* On narrow screens the lesson text already spans the screen, so there's nothing to
+   maximize. (This comes after the rule above so it wins.) */
+@media (max-width: 860px) {
+  .lead-bar {
+    display: none;
+  }
+}
+
+/* Maximized, the lesson text takes most of the width (capped, so lines stay readable on
+   big screens) and is slightly larger. The circuit goes above the truth table in the column
+   that's left, so it stays wide enough to see and tap: a column squeezed between the text and
+   the truth table would be too narrow, since the zoom can't go lower without making pins too
+   small to tap. The parts column is "auto" so steps without a palette leave no gap. */
+@media (min-width: 861px) {
+  .editor.lead-wide {
+    display: grid;
+    grid-template-columns: min(58%, 960px) auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-areas:
+      'lead parts main'
+      'lead parts side';
+  }
+  .editor.lead-wide .editor-lead {
+    grid-area: lead;
+    width: auto;
+  }
+  .editor.lead-wide .palette {
+    grid-area: parts;
+  }
+  .editor.lead-wide .editor-main {
+    grid-area: main;
+    min-width: 0;
+  }
+  .editor.lead-wide .editor-side {
+    grid-area: side;
+    width: auto;
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+  .editor.lead-wide .editor-lead .prose {
+    font-size: 17px;
+  }
+}
+
 /* ---------- Toolbar ---------- */
 
 .toolbar {
@@ -884,6 +941,9 @@ select {
 }
 
 .table-scroll {
+  /* Positioned, so screen-reader-only labels inside the table (position: absolute) are
+     clipped by this scroll box instead of widening the whole page on narrow panels. */
+  position: relative;
   overflow-x: auto;
 }
 

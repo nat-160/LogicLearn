@@ -11,7 +11,9 @@ import { ReactFlowProvider } from '@xyflow/react';
 import { useEffect, type ReactNode } from 'react';
 import { CircuitDescription, ConnectionsPanel } from './AccessPanels';
 import { Canvas } from './Canvas';
+import { usePreferences } from '../settings/preferences';
 import { BlindContext, EditorContext } from './editorContext';
+import { LeadWidthToggle } from './LeadWidthToggle';
 import { Palette } from './Palette';
 import { ALL_PARTS } from './parts';
 import type { EditorStore } from './store';
@@ -24,7 +26,7 @@ export interface EditorProps {
   palette?: string[];
   /** Panel shown to the right of the canvas. */
   side?: ReactNode;
-  /** Panel shown to the left of the palette (lesson instructions). */
+  /** Panel shown to the left of the palette (lesson instructions), with "Maximize text". */
   lead?: ReactNode;
   /** Predict-first mode: hide wire and light values (switches still show theirs). */
   blind?: boolean;
@@ -42,6 +44,9 @@ export function Editor({
   toolbarExtras,
   readOnly = false,
 }: EditorProps) {
+  // "Maximize text" widens the lesson panel (only editors that have one).
+  const wideLead = usePreferences((s) => s.wideText) && !!lead;
+
   // Undo/redo shortcuts. They listen on the whole page, because focus often lands on
   // <body> (e.g. after a deleted part disappears). Typing in a text field keeps its own undo.
   useEffect(() => {
@@ -66,10 +71,11 @@ export function Editor({
     <EditorContext.Provider value={store}>
       <ReactFlowProvider>
         <BlindContext.Provider value={blind}>
-          <div className={`editor ${blind ? 'is-blind' : ''}`}>
+          <div className={`editor ${blind ? 'is-blind' : ''} ${wideLead ? 'lead-wide' : ''}`}>
             <EditorAnnouncements />
             {lead && (
               <aside className="editor-lead" aria-label="Lesson instructions">
+                <LeadWidthToggle />
                 {lead}
               </aside>
             )}
