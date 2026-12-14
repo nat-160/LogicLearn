@@ -39,7 +39,9 @@ reuse their approved wording; the shared texts and the teacher guide come last:
 With a lesson folder as the argument, use it. With `next` or no argument, take the first
 folder in that order that still has draft files: `npm run -s lessons:drafts` lists them
 as `draft      <folder>/en-US/<file>`. Tell the author which lesson it is and how many
-files are still drafts.
+files are still drafts. A folder not in the list above (a new lesson) goes where the
+catalog puts it. If no file is a draft, tell the author all the lesson text is final and
+stop.
 
 If `.lesson-review/<folder>/` already has proposals from earlier in this session, review
 those instead of writing new ones.

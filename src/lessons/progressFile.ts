@@ -19,7 +19,7 @@
  * version can be loaded into either.
  */
 import { loadCircuit, type CircuitDoc, type Prediction } from '../sim';
-import { isVariant } from './predictState';
+import { isVariant, parsePredictState } from './predictState';
 import { isFurtherAlong, type PredictionPlace } from './predictVariants';
 import { isStepKey, mergeProgress, parseProgress, type ProgressMap } from './progress';
 
@@ -191,6 +191,8 @@ export interface LocalExtras {
   unlocked: ReadonlySet<string>;
   /** The step state saved under "<kind>:lesson/step", or null. */
   state(key: string): unknown;
+  /** The circuits of the prediction step saved under "predict:lesson/step". */
+  predictCircuits?(key: string): readonly CircuitDoc[] | undefined;
 }
 
 const NO_EXTRAS: LocalExtras = { unlocked: new Set(), state: () => null };
@@ -231,8 +233,13 @@ export function planImport(
   const restoreState: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(incoming.state ?? {})) {
     const mine = localExtras.state(key);
-    const mineAt = predictionPlace(mine);
-    const theirsAt = predictionPlace(value);
+    // Compared as the step reads them: a save from before the circuits were renumbered
+    // (no "numbering") means another circuit than its number says now.
+    const circuits = key.startsWith('predict:') ? localExtras.predictCircuits?.(key) : undefined;
+    const placeOf = (v: unknown) =>
+      circuits ? (parsePredictState(v, circuits) ?? undefined) : predictionPlace(v);
+    const mineAt = placeOf(mine);
+    const theirsAt = placeOf(value);
     // A brief choice only fills a gap; a prediction also replaces one that is behind (on
     // the same circuits: the fingerprint says the lesson hasn't changed in between).
     const sameCircuits =

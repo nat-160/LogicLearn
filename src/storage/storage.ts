@@ -105,8 +105,9 @@ export function loadSandbox(): CircuitDoc | null {
   return null;
 }
 
-export function saveSandbox(doc: CircuitDoc): void {
-  writeLocal(SANDBOX_KEY, serializeCircuit(doc));
+/** Save the sandbox circuit. False when the browser wouldn't save it (blocked or full). */
+export function saveSandbox(doc: CircuitDoc): boolean {
+  return writeLocal(SANDBOX_KEY, serializeCircuit(doc));
 }
 
 // --- Files --------------------------------------------------------------------
@@ -167,7 +168,9 @@ export function decodeShareData(data: string): LoadResult {
   try {
     // Some apps percent-encode characters in links they pass on (e.g. "$" → "%24").
     const raw = data.includes('%') ? decodeURIComponent(data) : data;
-    text = decompressFromEncodedURIComponent(raw);
+    // No link the app makes is longer, and unpacking a much longer one could take so much
+    // memory that the tab crashes.
+    text = raw.length > MAX_SHARE_LINK_LENGTH ? null : decompressFromEncodedURIComponent(raw);
   } catch {
     text = null;
   }

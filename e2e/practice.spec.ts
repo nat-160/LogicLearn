@@ -22,7 +22,7 @@ test('building OR for XOR offers a practice, which leads back to the step', asyn
   await expect(page.getByTestId('announcer')).toContainText('A short practice is offered below.');
 
   await press(page.getByTestId('practice-offer').getByRole('link'), testInfo);
-  await expect(page).toHaveURL(/#\/lesson\/or-xor\/practice\/both-on$/);
+  await expect(page).toHaveURL(/#\/lesson\/or-xor\/practice\/both-on\/4$/);
   await expect(page.getByRole('heading', { level: 1, name: /OR or XOR/ })).toBeVisible();
   // X = A OR B, Y = A XOR B.
   for (const [row, [x, y]] of [
@@ -42,4 +42,23 @@ test('building OR for XOR offers a practice, which leads back to the step', asyn
   await expect(page).toHaveURL(/#\/lesson\/or-xor\/4$/);
   // The practice is not one of the lesson's steps: the step is still to do.
   await expect(page.getByRole('link', { name: /Step 4: .*\(done\)/ })).toHaveCount(0);
+});
+
+test('a practice goes back to the step that offered it, even one already done', async ({
+  page,
+}) => {
+  // Both build-xor (step 4) and exactly-one (step 6) offer this practice; step 4 is done.
+  await seedProgress(page, [
+    'not-and/challenge',
+    'or-xor/meet-or',
+    'or-xor/build-or',
+    'or-xor/exclusive-or',
+    'or-xor/build-xor',
+    'or-xor/table-to-circuit',
+  ]);
+  await page.goto('#/lesson/or-xor/practice/both-on/4');
+  await expect(page.getByTestId('practice-back')).toHaveText(/Back to step 4:/);
+  // Opened some other way (an old link), it goes to the first offering step still to do.
+  await page.goto('#/lesson/or-xor/practice/both-on');
+  await expect(page.getByTestId('practice-back')).toHaveText(/Back to step 6:/);
 });

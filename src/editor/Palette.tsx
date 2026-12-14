@@ -5,7 +5,9 @@
  *   - DRAG a part onto the canvas: it appears where you drop it.
  *
  * Dragging uses pointer events rather than the browser's built-in drag-and-drop, which
- * does not work reliably with touch on iPad Safari.
+ * does not work reliably with touch on iPad Safari. On a touch screen a mostly vertical
+ * swipe scrolls the list instead (touch-action: pan-y in app.css): the browser takes the
+ * swipe and cancels the pointer, so no drag starts. Parts are dragged out sideways.
  */
 import { useReactFlow } from '@xyflow/react';
 import {
@@ -70,6 +72,9 @@ function PaletteItem({ type }: { type: string }) {
   };
 
   const onPointerDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    // A touch drag fires no click afterwards, so a flag left from the last drag would
+    // otherwise swallow the next tap.
+    suppressClick.current = false;
     start.current = { x: e.clientX, y: e.clientY };
     e.currentTarget.setPointerCapture(e.pointerId);
   };

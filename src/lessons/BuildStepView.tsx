@@ -10,7 +10,7 @@
  * another open tab on the same step is shown here too, so this tab never saves an older
  * copy over it.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { announce } from '../a11y/announcer';
 import { debounce } from '../app/debounce';
 import { CheckResultView } from '../editor/CheckPanel';
@@ -50,6 +50,9 @@ import { useTell } from './useTell';
 
 /** Step state: Start over hid a predict-first step's values again (until the next Check). */
 const HIDDEN = 'hidden';
+
+/** Said after Start over, which changes the canvas without moving focus. */
+export const START_OVER_MESSAGE = 'Back to the starting circuit. Undo brings your work back.';
 
 export function BuildStepView({
   lesson,
@@ -126,6 +129,7 @@ export function BuildStepView({
           onStartOver={() => {
             store.getState().loadDoc(step.starter, { keepHistory: true });
             hideAgain(true);
+            announce(START_OVER_MESSAGE);
           }}
         />
       }
@@ -208,6 +212,7 @@ function BuildPanel({
       ? findPractice(lesson, step.id, result.misconception?.id, attempts)
       : undefined;
   const tell = useTell();
+  const checkButton = useRef<HTMLButtonElement>(null);
   // In a test-out the recognized mistake is named, but without its hint (it's a test).
   const words = (m: Misconception) => {
     const text = misconceptionText(m, step.locale);
@@ -264,7 +269,13 @@ function BuildPanel({
       <LessonGateReference lessonId={lesson.id} />
 
       <div className="lesson-actions">
-        <button type="button" className="primary" onClick={onCheck} data-testid="check-button">
+        <button
+          type="button"
+          className="primary"
+          onClick={onCheck}
+          ref={checkButton}
+          data-testid="check-button"
+        >
           Check
         </button>
         <button
@@ -289,10 +300,11 @@ function BuildPanel({
             setNudge({ version: designVersion, dismissed: true });
             runCheck();
           }}
+          focusAfter={() => checkButton.current}
         />
       )}
       {result && <CheckResultView result={result} words={words} />}
-      {offer && <PracticeOffer lesson={lesson} practice={offer} />}
+      {offer && <PracticeOffer lesson={lesson} practice={offer} from={index + 1} />}
       {result && !result.pass && !testOut && (
         // From a practice step, back to the lesson step the practice was offered on.
         <WalkthroughOffer

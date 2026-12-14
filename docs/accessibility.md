@@ -78,9 +78,14 @@ The conventions:
   - lights changing, and the digit a display shows;
   - circuits that never settle;
   - the "try every row" and "stuck?" notes;
-  - prediction results and the project checklist's summary.
+  - prediction results and the project checklist's summary;
+  - Start over, and a new circuit after "Try another circuit".
 - Parts and wires on the canvas have names ("AND gate 1", "Wire from Switch A to AND
   gate 1, input 1"). After a delete, focus stays nearby instead of jumping to the top.
+- A button that goes away when pressed (the last "Show a hint", "Check my predictions",
+  "Check anyway", "Leave teacher view") hands focus to what replaced it or the nearest
+  thing to carry on with, never the top of the page: `pressAndKeepFocus` in
+  `src/a11y/keepFocus.ts`.
 - In predict-first challenges, light values stay hidden from screen readers too, until
   Check.
 
@@ -89,18 +94,18 @@ The conventions:
 Every picture either has a name for screen readers, or is hidden from them because the
 text next to it already says the same thing.
 
-| Picture                                                             | Its text alternative                                                                                                                                     |
-| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| LogicLearn logo (top left)                                          | Hidden (`alt=""`): the "LogicLearn" text is next to it.                                                                                                  |
-| Parts on the canvas (gates, switches, lights, push button, display) | Each part is named with its value: "AND gate 1: output is 0", "Light Y: on (red)", "Seven-segment display D: shows 2". The drawing itself is hidden.     |
-| Wires                                                               | Each wire is named: "Wire from Switch A to AND gate 1, input 1". The boxes that hold them are marked as containers only.                                 |
-| The canvas's dotted background and zoom-button icons                | Hidden: decoration. The zoom buttons have names.                                                                                                         |
-| Part icons in the parts list                                        | Hidden: each button's visible text names the part.                                                                                                       |
-| Gate shapes in the gate reminder                                    | Hidden: the gate's name, rule and truth table are next to it.                                                                                            |
-| Marks such as 💡 🔎 🔒 ★ ✓ ✗                                        | Hidden: the words beside them say the same ("Hint 1:", "Finish Lesson 1 first", "Unit 1 project", "Done:", "Not yet:", "✗ wrong" rows also say "wrong"). |
-| Pictures in lesson text                                             | Authors write a description (`![description](picture.png)`). A content test fails on an empty one.                                                       |
-| The badge on the celebration page                                   | Named: "Badge: Lesson 3 complete". The burst of dots around it is decoration (hidden, and left out with reduced motion).                                 |
-| Parts a hint or walkthrough points at                               | Outlined in blue (problems a check found are red); the hint or caption names the part in words.                                                          |
+| Picture                                                             | Its text alternative                                                                                                                                                                         |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| LogicLearn logo (top left)                                          | Hidden (`alt=""`): the "LogicLearn" text is next to it.                                                                                                                                      |
+| Parts on the canvas (gates, switches, lights, push button, display) | Each part is named with its value: "AND gate 1: output is 0", "Light Y: on (red)", "Seven-segment display D: shows 2". The drawing itself is hidden.                                         |
+| Wires                                                               | Each wire is named: "Wire from Switch A to AND gate 1, input 1". The boxes that hold them are marked as containers only.                                                                     |
+| The canvas's dotted background and zoom-button icons                | Hidden: decoration. The zoom buttons have names.                                                                                                                                             |
+| Part icons in the parts list                                        | Hidden: each button's visible text names the part.                                                                                                                                           |
+| Gate shapes in the gate reminder                                    | Hidden: the gate's name, rule and truth table are next to it.                                                                                                                                |
+| Marks such as 💡 🔎 🔒 ★ ✓ ✗ ⚠ ⤢ ⤡                                  | Hidden: the words beside them say the same ("Hint 1:", "Finish Lesson 1 first", "Unit 1 project", "Done:", "Not yet:", "Circuit changed", "Maximize text"; "✗ wrong" rows also say "wrong"). |
+| Pictures in lesson text                                             | Authors write a description (`![description](picture.png)`). A content test fails on an empty one.                                                                                           |
+| The badge on the celebration page                                   | Named: "Badge: Lesson 3 complete". The burst of dots around it is decoration (hidden, and left out with reduced motion).                                                                     |
+| Parts a hint or walkthrough points at                               | Outlined in blue (problems a check found are red); the hint or caption names the part in words.                                                                                              |
 
 `e2e/accessibility.spec.ts` ("text alternatives") checks every page for a picture that
 has neither a name nor a hidden marker.
@@ -115,7 +120,8 @@ has neither a name nor a hidden marker.
 - **Never use color as the only cue.**
   - Wires: thick = 1, thin = 0, dashed = unknown.
   - Wrong truth-table rows also say "✗ wrong"; prediction cells say "✓ right" or "✗ wrong".
-  - The current row has a bar on its left.
+  - The current row has a bar on its left, and says "current row" to screen readers. A
+    project rule's given cells say "(given)".
   - Project checklist lines start with "Done:" or "Not yet:".
   - A light's color is part of its name ("Light L: on (red)"); unlit display segments
     are drawn as outlines.

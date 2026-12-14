@@ -9,7 +9,7 @@
  * Changes saved by another open tab (the circuit, the rule, the chosen brief) are shown
  * here too, so this tab never saves an older copy over them.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { announce } from '../a11y/announcer';
 import { debounce } from '../app/debounce';
 import { SetRowButton } from '../editor/CheckPanel';
@@ -36,6 +36,7 @@ import {
   type GradeSpec,
   type Prediction,
 } from '../sim';
+import { START_OVER_MESSAGE } from './BuildStepView';
 import { criterionText } from './criterionText';
 import { HintLadder } from './HintLadder';
 import { LessonGateReference } from './LessonGateReference';
@@ -74,6 +75,19 @@ export function ProjectStepView({
     return step.briefs.some((b) => b.id === saved) ? (saved as string) : step.briefs[0].id;
   };
   const [briefId, setBriefId] = useState(savedBrief);
+  // Choosing a brief opens it afresh (a new editor, new radio buttons). Focus goes back to
+  // the chosen radio, so the arrow keys keep moving through the choices; a brief chosen
+  // in another tab doesn't take focus.
+  const choseHere = useRef(false);
+  const chooseBrief = useCallback((id: string) => {
+    choseHere.current = true;
+    setBriefId(id);
+  }, []);
+  const takeFocus = useCallback(() => {
+    const take = choseHere.current;
+    choseHere.current = false;
+    return take;
+  }, []);
   // A brief chosen in another tab is chosen here too.
   useOtherTabs(stepStateKey('brief', lesson.id, step.id), () => setBriefId(savedBrief()));
   const brief = step.briefs.find((b) => b.id === briefId) ?? step.briefs[0];
@@ -90,7 +104,8 @@ export function ProjectStepView({
       step={step}
       index={index}
       brief={brief}
-      onChooseBrief={setBriefId}
+      onChooseBrief={chooseBrief}
+      takeFocus={takeFocus}
     />
   );
 }
@@ -128,12 +143,15 @@ function BriefView({
   index,
   brief,
   onChooseBrief,
+  takeFocus,
 }: {
   lesson: Lesson;
   step: ProjectStep;
   index: number;
   brief: ProjectBrief;
   onChooseBrief: (id: string) => void;
+  /** True once, when this brief was just chosen here: focus its radio button. */
+  takeFocus: () => boolean;
 }) {
   const key = workKey(lesson.id, `${step.id}--${brief.id}`);
   const given = useMemo(() => givenCells(brief), [brief]);
@@ -207,6 +225,7 @@ function BriefView({
           index={index}
           brief={brief}
           onChooseBrief={onChooseBrief}
+          takeFocus={takeFocus}
           gradeSpec={gradeSpec}
           checkSpec={checkSpec}
           emptyCells={cells.flat().filter((c) => c === null).length}
@@ -305,6 +324,7 @@ function ProjectPanel({
   index,
   brief,
   onChooseBrief,
+  takeFocus,
   gradeSpec,
   checkSpec,
   emptyCells,
@@ -315,6 +335,7 @@ function ProjectPanel({
   index: number;
   brief: ProjectBrief;
   onChooseBrief: (id: string) => void;
+  takeFocus: () => boolean;
   gradeSpec: GradeSpec | null;
   checkSpec: CheckSpec | undefined;
   emptyCells: number;
@@ -328,6 +349,10 @@ function ProjectPanel({
   // Each brief keeps its own revealed hints; checks count on the project step.
   const hints = useHintLadder(lesson, { ...brief, id: `${step.id}--${brief.id}` }, step.id);
   const tell = useTell();
+  const chosenRadio = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (takeFocus()) chosenRadio.current?.focus();
+  }, [takeFocus]);
   const [outcome, setOutcome] = useState<{
     version: number;
     rule: unknown;
@@ -336,7 +361,9 @@ function ProjectPanel({
     /** One wrong row in words, with the switch settings to try it. */
     example?: { text: string; labels: string[]; bits: Bit[] };
   } | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  // "Your rule isn't finished", for the rule as it was then: editing the rule hides it.
+  const [unfinished, setUnfinished] = useState<{ text: string; rule: unknown } | null>(null);
+  const message = unfinished && unfinished.rule === ruleVersion ? unfinished.text : null;
   const isLast = index === lesson.steps.length - 1;
   const fixedRule = brief.rule.kind === 'fixed';
   // Results describe one version of the circuit and rule; any change hides them.
@@ -346,11 +373,11 @@ function ProjectPanel({
   const onCheck = () => {
     if (!gradeSpec || !checkSpec) {
       const text = `Your rule isn't finished: ${emptyCells} ${emptyCells === 1 ? 'row still needs' : 'rows still need'} a 0 or 1 (in "Your rule").`;
-      setMessage(text);
+      setUnfinished({ text, rule: ruleVersion });
       tell('result', text, INTERFACE_LOCALE);
       return;
     }
-    setMessage(null);
+    setUnfinished(null);
     run(checkSpec); // marks wrong rows and parts
     const result = grade(store.getState().doc, gradeSpec);
     setOutcome({
@@ -396,6 +423,7 @@ function ProjectPanel({
                 type="radio"
                 name="brief"
                 checked={b.id === brief.id}
+                ref={b.id === brief.id ? chosenRadio : undefined}
                 onChange={() => onChooseBrief(b.id)}
                 data-testid={`brief-${b.id}`}
               />
@@ -418,7 +446,10 @@ function ProjectPanel({
             only the circuit is replaced. */}
         <button
           type="button"
-          onClick={() => store.getState().loadDoc(brief.starter, { keepHistory: true })}
+          onClick={() => {
+            store.getState().loadDoc(brief.starter, { keepHistory: true });
+            announce(START_OVER_MESSAGE);
+          }}
           title={
             fixedRule
               ? "Go back to the brief's starting circuit (you can undo this)"

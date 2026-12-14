@@ -78,17 +78,21 @@ export function ConnectionsPanel() {
     const [component, pin] = v.split('.');
     return { component, pin };
   };
+  // A choice whose part was deleted since reads as "choose" again, and Connect waits.
+  const fromChoice = outputs.some((o) => o.value === from) ? from : '';
+  const toChoice = inputs.some((o) => o.value === to) ? to : '';
 
   const onConnect = () => {
-    if (!from || !to) return;
-    const a = split(from);
-    const b = split(to);
+    if (!fromChoice || !toChoice) return;
+    const a = split(fromChoice);
+    const b = split(toChoice);
     store.getState().connect({
       source: a.component,
       sourceHandle: a.pin,
       target: b.component,
       targetHandle: b.pin,
     });
+    // A connection made is announced by the store, as it is for one made on the canvas.
     const { notice, doc: after } = store.getState();
     const made = after.wires.some(
       (w) =>
@@ -97,11 +101,7 @@ export function ConnectionsPanel() {
         w.to.component === b.component &&
         w.to.pin === b.pin,
     );
-    announce(
-      made
-        ? `Connected ${pinName(after, a)} to ${pinName(after, b)}.`
-        : (notice ?? 'Not connected.'),
-    );
+    if (!made) announce(notice ?? 'Not connected.');
   };
 
   return (
@@ -116,7 +116,7 @@ export function ConnectionsPanel() {
             <span>From output</span>
             <select
               ref={fromSelect}
-              value={from}
+              value={fromChoice}
               onChange={(e) => setFrom(e.target.value)}
               data-testid="connect-from"
             >
@@ -130,7 +130,11 @@ export function ConnectionsPanel() {
           </label>
           <label className="field">
             <span>To input</span>
-            <select value={to} onChange={(e) => setTo(e.target.value)} data-testid="connect-to">
+            <select
+              value={toChoice}
+              onChange={(e) => setTo(e.target.value)}
+              data-testid="connect-to"
+            >
               <option value="">— choose an input —</option>
               {inputs.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -142,7 +146,7 @@ export function ConnectionsPanel() {
           <button
             type="button"
             onClick={onConnect}
-            disabled={!from || !to}
+            disabled={!fromChoice || !toChoice}
             data-testid="connect-button"
           >
             Connect

@@ -34,13 +34,14 @@ export const signalsLesson: LessonDef = {
     {
       id: 'label-and-wire',
       kind: 'guided',
-      // The lights aren't locked, so they can be relabelled.
+      // The lights aren't locked, so they can be relabelled, but they are kept: they
+      // belong to the task, so they can't be deleted.
       starter: buildCircuit({
         name: 'Label and wire',
         parts: [
           ...io(['A', 'B'], []),
-          { id: 'light-1', type: 'LIGHT', label: 'L1', at: [20, 0] },
-          { id: 'light-2', type: 'LIGHT', label: 'L2', at: [20, 4] },
+          { id: 'light-1', type: 'LIGHT', label: 'L1', at: [20, 0], keep: true },
+          { id: 'light-2', type: 'LIGHT', label: 'L2', at: [20, 4], keep: true },
         ],
       }),
       solution: buildCircuit({

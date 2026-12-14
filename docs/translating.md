@@ -45,8 +45,6 @@ number of bullets the same as in English (`npm test` checks it).
 A step file looks like this:
 
 ```markdown
-<!-- draft -->            ← delete this line when the text is final
-
 # Build it: NOT ← the step's title
 
 The step's text, in Markdown: lists, **bold**, tables…
@@ -57,8 +55,10 @@ The step's text, in Markdown: lists, **bold**, tables…
 - Second hint
 ```
 
-The `<!-- draft -->` and `<!-- hints -->` markers are HTML comments, so they stay in
-English in every language. Don't translate them. Hints can be a bulleted or a numbered
+The `<!-- hints -->` marker is an HTML comment, so it stays in English in every language.
+Don't translate it. A file whose text isn't finished yet starts with a `<!-- draft -->`
+line, which `npm run lessons:drafts` lists; delete it once the translation is final. (All
+of the US English text is final.) Hints can be a bulleted or a numbered
 list. Each translated step needs as many hints as the English one (`npm test` checks this
 for every language in `locales.ts`).
 
@@ -66,7 +66,7 @@ for every language in `locales.ts`).
 
 1. For each lesson, copy the `en-US` folder to `es-US` (the folder name is the language
    code).
-2. Translate the text in each file. Keep the file names and the two markers as they are.
+2. Translate the text in each file. Keep the file names and the markers as they are.
 3. Add the language to `src/i18n/locales.ts`:
 
    ```ts
@@ -95,6 +95,7 @@ lesson text.
 ## Not translated yet
 
 - Interface text (buttons, messages, the project checklist), and the checker's other
-  explanations, are still English. They are identified by stable codes (`MISSING_IO`, `xor-as-or`, …), so
-  they can move into per-language message files later.
+  explanations, are still English. They are identified by stable codes (`MISSING_IO`,
+  `xor-as-or`, …), so they can move into per-language message files later. The feedback
+  for recognized mistakes is already in `_shared` and is translated with the lessons.
 - Labels inside circuits (A, B, Y) stay as they are.

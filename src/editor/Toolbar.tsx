@@ -3,8 +3,20 @@
  * because tablets have no keyboard.
  */
 import { useReactFlow } from '@xyflow/react';
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { useEditor } from './editorContext';
+import { focusCanvas } from './focus';
+
+/**
+ * Run a toolbar action. A button that the action greys out (the last Undo, Delete) can't
+ * keep keyboard focus, which would fall to the top of the page, so it moves to the canvas.
+ */
+function run(e: MouseEvent<HTMLButtonElement>, action: () => void) {
+  const button = e.currentTarget;
+  flushSync(action);
+  if (button.disabled) focusCanvas(button.closest('.editor'));
+}
 
 export function Toolbar({ children }: { children?: ReactNode }) {
   const canUndo = useEditor((s) => s.past.length > 0);
@@ -20,15 +32,20 @@ export function Toolbar({ children }: { children?: ReactNode }) {
 
   return (
     <div className="toolbar" role="toolbar" aria-label="Editing">
-      <button type="button" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)">
+      <button type="button" onClick={(e) => run(e, undo)} disabled={!canUndo} title="Undo (Ctrl+Z)">
         ↶ Undo
       </button>
-      <button type="button" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)">
+      <button
+        type="button"
+        onClick={(e) => run(e, redo)}
+        disabled={!canRedo}
+        title="Redo (Ctrl+Shift+Z)"
+      >
         ↷ Redo
       </button>
       <button
         type="button"
-        onClick={removeSelected}
+        onClick={(e) => run(e, removeSelected)}
         disabled={!hasSelection}
         title="Delete the selected parts and wires (Delete key)"
         data-testid="delete-selected"

@@ -131,6 +131,9 @@ function useNoPagePinchZoom() {
 /** A new key per page (and per lesson step) gives each one a fresh editor. */
 function routeKey(route: Route): string {
   if (route.page === 'teacher') return route.guide ? 'teacher/guide' : 'teacher';
+  // Each shared link is its own page: going from one link to another (pasting a second
+  // link, Back) must open and fit the new circuit, not keep the old editor.
+  if (route.page === 'share') return `share/${route.data}`;
   if (route.page !== 'lesson') return route.page;
   const where = route.view ?? (route.practice ? `practice/${route.practice}` : route.step);
   return `lesson/${route.lessonId}/${where}`;

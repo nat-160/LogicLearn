@@ -68,6 +68,23 @@ describe('a seven-segment display', () => {
     expect(duplicate.map((d) => d.componentIds)).toEqual([['D', 'L']]);
   });
 
+  it('reports two displays with the same label once, not once per segment too', () => {
+    const spec = {
+      inputs: ['A'],
+      outputs: SEGMENTS.map((s) => `D.${s}`),
+      expected: [{ inputs: [0 as Bit], outputs: SEGMENTS.map((): Bit => 0) }],
+    };
+    const twice = buildCircuit({
+      parts: [
+        { id: 'A', type: 'SWITCH' },
+        { id: 'D1', type: 'SEVEN_SEG', label: 'D' },
+        { id: 'D2', type: 'SEVEN_SEG', label: 'D' },
+      ],
+    });
+    const duplicate = check(twice, spec).diagnostics.filter((d) => d.code === 'DUPLICATE_LABEL');
+    expect(duplicate.map((d) => d.componentIds)).toEqual([['D1', 'D2']]);
+  });
+
   it('never counts as a gate', () => {
     const spec = {
       inputs: ['A'],

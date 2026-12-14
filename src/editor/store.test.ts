@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { buildCircuit } from '../sim';
 import { halfAdder } from '../sim/testCircuits';
+import { useAnnouncer } from '../a11y/announcer';
 import { createEditorStore } from './store';
 
 describe('editor store', () => {
@@ -35,6 +36,44 @@ describe('editor store', () => {
     expect(store.getState().past).toHaveLength(1);
     store.getState().undo();
     expect(store.getState().doc).toBe(before);
+  });
+
+  it('finishes a drag that a second finger cut short (undo step and autosave)', () => {
+    const saves: unknown[] = [];
+    const store = createEditorStore(halfAdder(), { onDocChange: (doc) => saves.push(doc) });
+    store.getState().beginDrag();
+    store
+      .getState()
+      .onNodesChange([{ type: 'position', id: 'A', position: { x: 20, y: 0 }, dragging: true }]);
+    // React Flow's abort: a last "not dragging" change, and no onNodeDragStop.
+    store
+      .getState()
+      .onNodesChange([{ type: 'position', id: 'A', position: { x: 40, y: 0 }, dragging: false }]);
+    expect(store.getState().past).toHaveLength(1);
+    expect(saves).toHaveLength(1);
+    store.getState().endDrag(); // a normal drag's stop after it changes nothing
+    expect(store.getState().past).toHaveLength(1);
+    expect(saves).toHaveLength(1);
+  });
+
+  it('says when a new wire replaces the one an input had', async () => {
+    const store = createEditorStore(
+      buildCircuit({
+        parts: [
+          { id: 'A', type: 'SWITCH' },
+          { id: 'B', type: 'SWITCH' },
+          { id: 'Y', type: 'LIGHT' },
+        ],
+        wires: [['B', 'Y']],
+      }),
+    );
+    store.getState().connect({ source: 'A', sourceHandle: 'out', target: 'Y', targetHandle: 'in' });
+    await vi.waitFor(() =>
+      // toContain: messages posted together (an earlier test's) are read together.
+      expect(useAnnouncer.getState().polite).toContain(
+        'Connected Switch A to Light Y, replacing the wire from Switch B.',
+      ),
+    );
   });
 
   it('does not record switch flips in the undo history', () => {

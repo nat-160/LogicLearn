@@ -19,7 +19,9 @@
  * If the circuit was rewired after the prediction was made (a lesson update), the
  * prediction is kept and a "Circuit changed" note says so (predictState.ts).
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { announce } from '../a11y/announcer';
+import { pressAndKeepFocus } from '../a11y/keepFocus';
 import { useEditor } from '../editor/editorContext';
 import { Editor } from '../editor/Editor';
 import { PredictTable } from '../editor/PredictTable';
@@ -79,6 +81,9 @@ export function PredictStepView({
   const [state, setState] = useState<PredictState>(
     () => loadState(lesson, step) ?? freshState(step.circuits),
   );
+  // A prediction this tab didn't make (the one it opened with, or one taken from another
+  // tab) isn't saved: by then another tab may have saved newer answers, which it would undo.
+  const notMine = useRef(state);
   const circuit = useMemo(
     () => variantCircuit(step.circuits, state.variant),
     [step.circuits, state.variant],
@@ -86,14 +91,21 @@ export function PredictStepView({
   const table = useMemo(() => tableOf(circuit), [circuit]);
   const store = useMemo(() => createEditorStore(circuit), [circuit]);
 
+  // Take another tab's save unless this tab is further along: a save on the same circuit
+  // has newer cells, and keeping the old ones here would save them over it later.
   useOtherTabs(stepStateKey(STATE_KIND, lesson.id, step.id), () =>
-    setState((s) => savedAhead(lesson, step, s) ?? s),
+    setState((s) => {
+      const saved = loadState(lesson, step);
+      if (!saved || isFurtherAlong(s, saved)) return s;
+      notMine.current = saved;
+      return saved;
+    }),
   );
 
   useEffect(() => visit(lesson.id, step.id), [visit, lesson.id, step.id]);
   useEffect(() => {
     // Never save over a prediction that another tab took further.
-    if (savedAhead(lesson, step, state)) return;
+    if (state === notMine.current || savedAhead(lesson, step, state)) return;
     saveStepState(STATE_KIND, lesson.id, step.id, savedForm(step.circuits, state));
   }, [state, lesson, step]);
 
@@ -172,7 +184,11 @@ function PredictSide({
   const recordAttempt = useProgress((s) => s.recordAttempt);
   const tell = useTell();
   const [message, setMessage] = useState<string | null>(null);
+  const messageRef = useRef<HTMLParagraphElement>(null);
   const tableId = `predict-${step.id}`;
+  // Where focus goes when the pressed button is gone: the result, or else the panel's
+  // heading (another circuit rebuilds the editor, this panel with it).
+  const afterPress = () => messageRef.current ?? document.getElementById('predict-title');
 
   const currentRow = rowNumber(table.inputs.map((p) => inputs[p.id] ?? 0));
   const result = state.revealed ? comparePredictions(table, state.cells) : null;
@@ -231,11 +247,12 @@ function PredictSide({
   const onTryAnother = () => {
     setMessage(null);
     setState(() => freshState(step.circuits, nextVariant(step.circuits, state.variant)));
+    announce('Here is another circuit. Its outputs stay hidden until you check your predictions.');
   };
 
   return (
     <section className="panel" aria-labelledby="predict-title">
-      <h2 id="predict-title" className="panel-title">
+      <h2 id="predict-title" className="panel-title" tabIndex={-1}>
         Your predictions
       </h2>
       {circuitChanged(step.circuits, state) && <CircuitChangedNote checked={state.revealed} />}
@@ -257,12 +274,17 @@ function PredictSide({
         }
       />
       {!state.revealed && (
-        <button type="button" className="primary" onClick={onCheck} data-testid="check-predictions">
+        <button
+          type="button"
+          className="primary"
+          onClick={(e) => pressAndKeepFocus(e.currentTarget, onCheck, afterPress)}
+          data-testid="check-predictions"
+        >
           Check my predictions
         </button>
       )}
       {message && (
-        <p className="predict-message" data-testid="predict-message">
+        <p className="predict-message" data-testid="predict-message" ref={messageRef} tabIndex={-1}>
           {message}
         </p>
       )}
@@ -273,7 +295,12 @@ function PredictSide({
         </div>
       )}
       {state.revealed && !allRight && step.level === 'challenge' && (
-        <button type="button" className="primary" onClick={onTryAnother} data-testid="try-another">
+        <button
+          type="button"
+          className="primary"
+          onClick={(e) => pressAndKeepFocus(e.currentTarget, onTryAnother, afterPress)}
+          data-testid="try-another"
+        >
           Try another circuit
         </button>
       )}

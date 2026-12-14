@@ -6,6 +6,13 @@ is the agent's brief: who the text is for, what each file does, and the rules a 
 follow. Run the whole process with **`/write-lesson-text`** in a Claude Code session
 (`.claude/skills/write-lesson-text/SKILL.md`).
 
+**Status (December 2026):** every lesson file and the shared text were approved one file
+at a time, the teacher guide was reviewed in its pull request, and
+`npm run lessons:drafts` lists no drafts. The process is for new
+text: a new lesson, step, brief or practice step starts as short draft notes marked
+`<!-- draft -->` (see `CLAUDE.md`), and `/write-lesson-text` picks up any folder that has
+one.
+
 ## The voice
 
 The author's writing-voice handoff is **not in this repository** (it holds personal

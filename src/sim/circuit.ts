@@ -29,8 +29,13 @@ export interface ComponentInstance {
   /** Name shown on the part and used by truth tables and checks, e.g. "A", "Y". */
   label?: string;
   props: Props;
-  /** Lesson-provided parts that students cannot move or delete. */
+  /** Lesson-provided parts that students cannot move, change or delete. */
   locked?: boolean;
+  /**
+   * Lesson-provided parts that students can move and relabel but not delete: they belong
+   * to the task (Lesson 1's "Label and wire" lights, which the student names).
+   */
+  keep?: boolean;
 }
 
 export interface PinRef {
@@ -117,7 +122,7 @@ export function addComponent(
   doc: CircuitDoc,
   type: string,
   position: Position,
-  options: { id?: string; label?: string; props?: Props; locked?: boolean } = {},
+  options: { id?: string; label?: string; props?: Props; locked?: boolean; keep?: boolean } = {},
 ): AddResult {
   const def = findComponentDef(type);
   if (!def) throw new Error(`Unknown component type "${type}"`);
@@ -132,6 +137,7 @@ export function addComponent(
     props: options.props ? normalizeProps(type, { ...options.props }) : {},
     ...(label !== undefined && { label }),
     ...(options.locked && { locked: true }),
+    ...(options.keep && { keep: true }),
   };
   return { doc: { ...doc, components: [...doc.components, component] }, id };
 }
@@ -255,9 +261,14 @@ export function connect(doc: CircuitDoc, a: PinRef, b: PinRef): ConnectResult {
   return { ok: true, doc: { ...doc, wires }, id };
 }
 
+/** Whether a student may delete this part: not when it belongs to the lesson's task. */
+export function canDelete(component: ComponentInstance): boolean {
+  return !component.locked && !component.keep;
+}
+
 /**
  * Remove parts and wires. Wires attached to a removed part go with it.
- * Locked (lesson-provided) parts are never removed.
+ * Parts that belong to the task (locked or kept) are never removed.
  */
 export function removeItems(
   doc: CircuitDoc,
@@ -265,7 +276,10 @@ export function removeItems(
   wireIds: Iterable<string> = [],
 ): CircuitDoc {
   const removeComponents = new Set(
-    [...componentIds].filter((id) => !findComponent(doc, id)?.locked),
+    [...componentIds].filter((id) => {
+      const component = findComponent(doc, id);
+      return component !== undefined && canDelete(component);
+    }),
   );
   const removeWires = new Set(wireIds);
   return {
@@ -282,12 +296,13 @@ export function removeItems(
 
 /** The same circuit with every part unlocked (for the sandbox, where nothing is "the task"). */
 export function unlockAll(doc: CircuitDoc): CircuitDoc {
-  if (!doc.components.some((c) => c.locked)) return doc;
+  if (!doc.components.some((c) => c.locked || c.keep)) return doc;
   return {
     ...doc,
     components: doc.components.map((c) => {
       const copy = { ...c };
       delete copy.locked;
+      delete copy.keep;
       return copy;
     }),
   };
@@ -309,6 +324,8 @@ export interface PartSpec {
   label?: string;
   props?: Props;
   locked?: boolean;
+  /** Can be moved and relabelled but not deleted (ComponentInstance.keep). */
+  keep?: boolean;
 }
 
 /** One grid cell of the editor, in pixels. Parts snap to multiples of this. */
@@ -353,6 +370,7 @@ export function buildCircuit(spec: {
         label: part.label ?? (def.io ? part.id : undefined),
         props: part.props,
         locked: part.locked,
+        keep: part.keep,
       },
     ).doc;
   });

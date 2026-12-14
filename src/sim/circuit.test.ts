@@ -1,12 +1,14 @@
 import {
   addComponent,
   buildCircuit,
+  canDelete,
   connect,
   emptyCircuit,
   moveComponent,
   removeItems,
   sameDesign,
   setLabel,
+  unlockAll,
 } from './circuit';
 import { parseCircuit, serializeCircuit, validateCircuit } from './serialize';
 
@@ -93,6 +95,40 @@ describe('editing a circuit', () => {
     });
     expect(setLabel(doc, 'A', 'Q').components[0].label).toBe('A');
   });
+
+  it('lets a kept part be moved and relabelled, but never deleted', () => {
+    const doc = buildCircuit({
+      parts: [
+        { id: 'A', type: 'SWITCH', locked: true },
+        { id: 'L', type: 'LIGHT', keep: true },
+        { id: 'n', type: 'NOT' },
+      ],
+      wires: [
+        ['A', 'n'],
+        ['n', 'L'],
+      ],
+    });
+    expect(doc.components.map(canDelete)).toEqual([false, false, true]);
+    const after = removeItems(doc, ['A', 'L', 'n']);
+    expect(after.components.map((c) => c.id)).toEqual(['A', 'L']);
+    expect(setLabel(doc, 'L', 'Lamp').components[1].label).toBe('Lamp');
+    expect(moveComponent(doc, 'L', { x: 40, y: 80 }).components[1].position).toEqual({
+      x: 40,
+      y: 80,
+    });
+  });
+
+  it('drops the locked and kept flags in the sandbox', () => {
+    const doc = buildCircuit({
+      parts: [
+        { id: 'A', type: 'SWITCH', locked: true },
+        { id: 'L', type: 'LIGHT', keep: true },
+      ],
+    });
+    const open = unlockAll(doc);
+    expect(open.components.every(canDelete)).toBe(true);
+    expect(open.components.some((c) => 'locked' in c || 'keep' in c)).toBe(false);
+  });
 });
 
 describe('sameDesign', () => {
@@ -140,6 +176,15 @@ describe('saving and loading', () => {
       const result = validateCircuit({ ...doc, columns });
       expect(result.ok).toBe(false);
     }
+  });
+
+  it('keeps the "kept" flag, and refuses a bad one', () => {
+    const kept = buildCircuit({ parts: [{ id: 'L', type: 'LIGHT', keep: true }] });
+    expect(parseCircuit(serializeCircuit(kept))).toEqual({ ok: true, doc: kept });
+    const bad = { ...kept, components: [{ ...kept.components[0], keep: 'yes' }] };
+    const result = validateCircuit(bad);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.errors[0]).toMatch(/"keep"/);
   });
 
   it('rejects text that is not JSON with a friendly message', () => {
