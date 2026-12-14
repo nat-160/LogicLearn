@@ -84,10 +84,21 @@ export function allComponentDefs(): ComponentDef[] {
   return [...registry.values()];
 }
 
-/** A part's props cleaned up by its definition (unchanged if it has no rule for that). */
+/**
+ * A part's props cleaned up: only the props the part has (those in its defaultProps, with
+ * a value of the same kind) are kept, then the part's own rule runs. Props can come from a
+ * file or a link, so anything else is dropped: unknown keys mean nothing to the part, and a
+ * deeply nested value could even stop the circuit from being saved again.
+ */
 export function normalizeProps(type: string, props: Props): Props {
   const def = getComponentDef(type);
-  return def.normalizeProps ? def.normalizeProps({ ...props }) : props;
+  const known: Props = {};
+  for (const [key, value] of Object.entries(def.defaultProps)) {
+    if (Object.prototype.hasOwnProperty.call(props, key) && typeof props[key] === typeof value) {
+      known[key] = props[key];
+    }
+  }
+  return def.normalizeProps ? def.normalizeProps(known) : known;
 }
 
 /** The pin layout of a part with the given props (merged over its defaults). */

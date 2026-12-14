@@ -97,8 +97,11 @@ export function validateCircuit(raw: unknown): LoadResult {
 
   const rawComponents = raw.components as unknown[];
   const rawWires = raw.wires as unknown[];
-  if (rawComponents.length > MAX_PARTS || rawWires.length > MAX_WIRES) {
+  if (rawComponents.length > MAX_PARTS) {
     return { ok: false, errors: [`This circuit is too big (the limit is ${MAX_PARTS} parts).`] };
+  }
+  if (rawWires.length > MAX_WIRES) {
+    return { ok: false, errors: [`This circuit is too big (the limit is ${MAX_WIRES} wires).`] };
   }
 
   const components: ComponentInstance[] = [];

@@ -115,8 +115,10 @@ export function check(doc: CircuitDoc, spec: CheckSpec): CheckResult {
     const label = part.partLabel ?? part.label;
     partsByLabel.set(label, (partsByLabel.get(label) ?? new Set()).add(part.id));
   }
+  const sharingALabel = new Set<string>();
   for (const [label, ids] of partsByLabel) {
     if (ids.size > 1) {
+      ids.forEach((id) => sharingALabel.add(id));
       diagnostics.push({
         code: 'DUPLICATE_LABEL',
         severity: 'error',
@@ -126,13 +128,14 @@ export function check(doc: CircuitDoc, spec: CheckSpec): CheckResult {
     }
   }
   // Different labels can still make the same column: a light labeled "D.a" next to a
-  // display labeled "D". Then the checker couldn't tell which one is meant.
+  // display labeled "D". Then the checker couldn't tell which one is meant. Parts that
+  // already share a label (two displays labeled "D") were reported above, once.
   const partsByColumn = new Map<string, Set<string>>();
   for (const part of all) {
     partsByColumn.set(part.label, (partsByColumn.get(part.label) ?? new Set()).add(part.id));
   }
   for (const [label, ids] of partsByColumn) {
-    if (ids.size > 1 && (partsByLabel.get(label)?.size ?? 0) < 2) {
+    if (ids.size > 1 && ![...ids].every((id) => sharingALabel.has(id))) {
       diagnostics.push({
         code: 'DUPLICATE_LABEL',
         severity: 'error',

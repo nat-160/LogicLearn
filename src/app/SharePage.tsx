@@ -31,7 +31,16 @@ export function SharePage({ data }: { data: string }) {
     const replace =
       !loadSandbox() || window.confirm('Replace the circuit in your sandbox with this one?');
     if (!replace) return;
-    saveSandbox(unlockAll(store.getState().doc));
+    if (!saveSandbox(unlockAll(store.getState().doc))) {
+      // Blocked or full storage: going to the sandbox would show the old circuit as if
+      // the copy had worked.
+      store
+        .getState()
+        .setNotice(
+          "Couldn't copy this circuit: this browser isn't letting LogicLearn save. Your sandbox wasn't changed.",
+        );
+      return;
+    }
     navigate('#/sandbox');
   };
 
