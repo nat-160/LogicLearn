@@ -55,7 +55,7 @@ jobs:
       - run: npm audit --omit=dev
 
   e2e:
-    name: End-to-end tests (Chromium, touch, Firefox, WebKit)
+    name: End-to-end tests (Chromium, Firefox, WebKit; mouse and touch)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

@@ -10,22 +10,26 @@ install and no account.
 **Test version:** https://nat-160.github.io/LogicLearn/dev/ (built from `dev`, see
 [docs/branches.md](docs/branches.md))
 
-## Status (December 2026)
+## Status
 
-- **Phases 1 to 3 are done:** the editor, both units of lessons with their projects and
-  test-outs, and the teacher tools. Reports:
-  [Phase 1](docs/phase-1-report.md), [Phase 2](docs/phase-2-report.md),
-  [Phase 3](docs/phase-3-report.md).
-- **Phase 4 testing is done.** Three QA passes found 16 problems, all fixed with
-  regression tests ([docs/phase-4-qa-report.md](docs/phase-4-qa-report.md)).
-- **The Phase 4 stretch work was dropped:** memory circuits (latches and clocks), a
-  slow-motion view of signals moving through a circuit, and offline install.
-- **The lesson text is final.** Every lesson file was rewritten from its draft notes in
-  the author's voice and approved by the author one file at a time
-  ([docs/lesson-writing.md](docs/lesson-writing.md)), and the full teacher guide is
-  written. `npm run lessons:drafts` lists any file still marked as a draft (none now).
-- **Added in December:** gates with 3 or 4 inputs in the sandbox, a "Circuit changed"
-  note on predictions, and a **Maximize text** button for the lesson text.
+**Version 1.0.0 (December 2026).** The course is complete and ready for classroom use.
+[CHANGELOG.md](CHANGELOG.md) lists what each version changed, and the home page shows the
+version a site is running.
+
+- **Built:** the editor, both units of lessons with their projects and test-outs, the
+  teacher tools, and the accessibility settings. The lesson text is final: the author
+  approved every file ([docs/lesson-writing.md](docs/lesson-writing.md)).
+- **Tested:** about 790 unit and content tests, and about 200 browser tests that run in
+  Chromium, Firefox and WebKit, with a mouse and with touch. Three QA passes found 16
+  problems, all fixed ([docs/phase-4-qa-report.md](docs/phase-4-qa-report.md)).
+- **Not yet tried on real classroom devices.** Touch is tested by emulation. A pass on an
+  actual Chromebook and iPad is still to do.
+- **Not built:** memory circuits (latches and clocks), a slow-motion view of signals
+  moving through a circuit, and offline install. They were stretch goals, and were dropped
+  to finish the lesson text.
+
+LogicLearn began as a CS6460 course project. The plan, and a report on each phase of the
+work, are listed under [Docs](#docs).
 
 ## What it does
 

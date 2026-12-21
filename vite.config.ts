@@ -1,9 +1,14 @@
 /// <reference types="vitest/config" />
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { thirdPartyNotices } from './scripts/thirdPartyNotices.ts';
 
+const { version } = JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string };
+
 export default defineConfig({
+  // The version in package.json, for the home page (src/app/site.ts).
+  define: { __APP_VERSION__: JSON.stringify(version) },
   // Relative base + hash routing = the same build works on GitHub Pages
   // (https://nat-160.github.io/LogicLearn/), a custom domain, or any static host.
   base: './',

@@ -21,12 +21,16 @@ test('the home page links to the licenses of everything the site ships', async (
   expect(text).toContain('Copyright (c) 2026 nat-160');
   expect(text).toContain('SIL OPEN FONT LICENSE');
   // Every package the site is built from is named, with its version.
-  const { dependencies } = JSON.parse(readFileSync('package.json', 'utf8')) as {
+  const { dependencies, version } = JSON.parse(readFileSync('package.json', 'utf8')) as {
     dependencies: Record<string, string>;
+    version: string;
   };
-  for (const [name, version] of Object.entries(dependencies)) {
-    expect(text).toContain(`\n${name} ${version} (`);
+  for (const [name, packageVersion] of Object.entries(dependencies)) {
+    expect(text).toContain(`\n${name} ${packageVersion} (`);
   }
+  // The file and the home page both say which version of LogicLearn this is.
+  expect(text).toContain(`LogicLearn ${version}\n`);
+  await expect(page.getByTestId('app-version')).toHaveText(`Version ${version}`);
 });
 
 test.describe("when the app can't start", () => {

@@ -9,3 +9,6 @@ interface ImportMetaEnv {
   /** The robots tag in index.html: the test version is "noindex". */
   readonly VITE_ROBOTS: string;
 }
+
+/** The version in package.json, filled in by the build (vite.config.ts). */
+declare const __APP_VERSION__: string;

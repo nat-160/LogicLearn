@@ -13,6 +13,7 @@ import {
 import { useProgress } from '../lessons/progress';
 import { useLocale } from '../settings/display';
 import { lessonHref } from './routes';
+import { APP_VERSION } from './site';
 
 export function HomePage() {
   const steps = useProgress((s) => s.steps);
@@ -61,6 +62,8 @@ export function HomePage() {
         </p>
         {/* The file is written by the build (scripts/thirdPartyNotices.ts). */}
         <p className="muted small">
+          <span data-testid="app-version">Version {APP_VERSION}</span>
+          {' · '}
           <a href="./third-party-notices.txt">Open-source licenses</a>
         </p>
       </section>

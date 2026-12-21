@@ -124,5 +124,14 @@ Before pushing: `npm run lint && npm run format:check && npm run typecheck && np
 - **Branches** (`docs/branches.md`): `main` is the live site and `dev` the test version
   (…/LogicLearn/dev/). Work on a feature branch and open pull requests **into `dev`**;
   releases are pull requests from `dev` into `main`. Every deploy publishes both.
+- **Releases**: a `dev` → `main` pull request raises `version` in `package.json` and adds
+  the version to `CHANGELOG.md` (the home page shows the version).
+- **New packages** that end up in the site need a permissive license (MIT, ISC, BSD,
+  Apache, OFL). The build writes every shipped package's notice into
+  `third-party-notices.txt` and stops on anything else (`scripts/thirdPartyNotices.ts`).
+- **The app is one script** on purpose (`vite.config.ts` says why); `npm run size` holds it
+  to a budget. Raise the budget in `scripts/bundle-size.mjs` only as a decision.
+- `index.html` holds the "couldn't start" message for browsers that can't run the app.
+  Its script has to stay old-style JavaScript, and the app must keep replacing `#root`.
 - Save in the browser only through `storageKey()` names (`src/storage/storage.ts`): the
   test version uses its own prefix (`.env.dev-branch`), so it never touches live data.
