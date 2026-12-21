@@ -105,7 +105,10 @@ test.describe('on a school laptop', () => {
     await press(page.getByTestId('hint-button'), testInfo);
     await expect(page.getByTestId('hint-button')).toHaveText('Show a hint (2 of 5)');
 
-    await page.reload();
+    // Leave and come back (not a reload: Firefox puts a reloaded panel's scrolling back).
+    await page.goto('#/lessons');
+    await expect(page.getByRole('heading', { name: 'Lessons', level: 1 })).toBeVisible();
+    await page.goto('#/lesson/not-and/2');
     await expect(page.locator('.hint')).toHaveCount(1);
     await expect(page.getByRole('heading', { name: 'Build it: NOT' })).toBeInViewport();
     expect(await page.locator('.editor-lead').evaluate((el) => el.scrollTop)).toBe(0);
