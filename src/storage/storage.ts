@@ -7,6 +7,7 @@
  * the app still works without it. Students can always export a file as a backup.
  */
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string';
+import { create } from 'zustand';
 import {
   parseCircuit,
   serializeCircuit,
@@ -52,12 +53,44 @@ export function listLocalKeys(prefix: string): string[] {
   }
 }
 
+/**
+ * The names whose latest save the browser refused (storage blocked by a school setting,
+ * or full). While there are any, the app shows a warning (SaveWarning.tsx): otherwise a
+ * student would work on, sure it was all being kept.
+ */
+export const useSaveProblem = create<{ failed: readonly string[] }>(() => ({ failed: [] }));
+
+const STORAGE_CHECK_KEY = storageKey('storage-check');
+
+function noteSave(key: string, saved: boolean): void {
+  const { failed } = useSaveProblem.getState();
+  // A save that works also shows the start-up check's result is out of date.
+  const others = failed.filter((k) => k !== key && (!saved || k !== STORAGE_CHECK_KEY));
+  const next = saved ? others : [...others, key];
+  if (next.length !== failed.length) useSaveProblem.setState({ failed: next });
+}
+
 export function writeLocal(key: string, value: string): boolean {
   try {
     window.localStorage.setItem(key, value);
+    noteSave(key, true);
     return true;
   } catch {
+    noteSave(key, false);
     return false;
+  }
+}
+
+/**
+ * Try saving once when the app starts, so a browser that won't save is noticed before
+ * the student has done any work (the home page saves nothing by itself).
+ */
+export function checkStorage(): void {
+  if (!writeLocal(STORAGE_CHECK_KEY, '1')) return;
+  try {
+    window.localStorage.removeItem(STORAGE_CHECK_KEY);
+  } catch {
+    // It was only a test value.
   }
 }
 

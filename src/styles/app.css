@@ -129,6 +129,37 @@ select {
   margin: 0;
 }
 
+/* Shown while the browser won't save (SaveWarning.tsx). One compact row, so it costs a
+   lesson step as little of the screen as possible. */
+.save-warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 6px 16px;
+  font-size: 14px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-bottom: var(--line-width) solid var(--warning);
+}
+.save-warning p {
+  flex: 1 1 320px;
+  margin: 0;
+}
+
+/* The details under "Something went wrong" (ErrorBoundary.tsx). */
+.error-details {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border: var(--line-width) solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 .test-version-banner a {
   color: inherit;
   font-weight: 700;
