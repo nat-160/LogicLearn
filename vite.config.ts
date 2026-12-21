@@ -4,11 +4,17 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { thirdPartyNotices } from './scripts/thirdPartyNotices.ts';
 
-const { version } = JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string };
+const { version, homepage } = JSON.parse(readFileSync('./package.json', 'utf8')) as {
+  version: string;
+  homepage: string;
+};
 
 export default defineConfig({
-  // The version in package.json, for the home page (src/app/site.ts).
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  // The version and the project's address in package.json, for the app (src/app/site.ts).
+  define: {
+    __APP_VERSION__: JSON.stringify(version),
+    __SOURCE_URL__: JSON.stringify(homepage),
+  },
   // Relative base + hash routing = the same build works on GitHub Pages
   // (https://nat-160.github.io/LogicLearn/), a custom domain, or any static host.
   base: './',

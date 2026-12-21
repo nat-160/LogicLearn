@@ -22,7 +22,12 @@ function pageName(route: Route, lessons: readonly Lesson[]): string {
     case 'report':
       return 'My progress report';
     case 'teacher':
-      return route.guide ? 'Teacher guide' : 'Teacher view';
+      // Before the code is entered the page is headed "For teachers"; one name for both.
+      return route.guide ? 'Teacher guide' : 'For teachers';
+    case 'about':
+      return 'About';
+    case 'privacy':
+      return 'Privacy';
     case 'not-found':
       return 'Page not found';
     case 'lesson': {

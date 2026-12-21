@@ -138,7 +138,13 @@ Before pushing: `npm run lint && npm run format:check && npm run typecheck && np
   `third-party-notices.txt` and stops on anything else (`scripts/thirdPartyNotices.ts`).
 - **The app is one script** on purpose (`vite.config.ts` says why); `npm run size` holds it
   to a budget. Raise the budget in `scripts/bundle-size.mjs` only as a decision.
-- A new page needs a name in `src/app/pageTitle.ts` (the browser tab). Pages are wrapped
+- The About, Privacy and For teachers pages take their words from
+  `_shared/<locale>/page-*.md` (lesson-text rules apply). The privacy page states only
+  what the code does: a change that stores or sends anything new needs it updated.
+- Students are never asked to contact anyone: "Report a problem" is on the teachers' page
+  only. The teacher code is handed out by the author on request, never shown in the app.
+- A new page needs a name in `src/app/pageTitle.ts` (the browser tab), and `hasFooter` in
+  `App.tsx` decides whether it ends with the site's links (`SiteFooter.tsx`). Pages are wrapped
   in an `ErrorBoundary` (`App.tsx`), which shows a message instead of a blank screen.
 - `index.html` holds the "couldn't start" message for browsers that can't run the app.
   Its script has to stay old-style JavaScript, and the app must keep replacing `#root`.

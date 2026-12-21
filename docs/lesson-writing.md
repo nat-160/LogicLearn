@@ -8,7 +8,9 @@ follow. Run the whole process with **`/write-lesson-text`** in a Claude Code ses
 
 **Status (December 2026):** every lesson file and the shared text were approved one file
 at a time, the teacher guide was reviewed in its pull request, and
-`npm run lessons:drafts` lists no drafts. The process is for new
+`npm run lessons:drafts` listed no drafts. Since then the About, Privacy and For teachers
+pages were added as drafts (`_shared/page-*.md`), still to be written and approved; run
+`/write-lesson-text _shared` for them. The process is for new
 text: a new lesson, step, brief or practice step starts as short draft notes marked
 `<!-- draft -->` (see `CLAUDE.md`), and `/write-lesson-text` picks up any folder that has
 one.
@@ -33,21 +35,22 @@ the examples.
 
 ## What each file is for
 
-| File                                      | What it does                                                                                                                             |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `lesson.md`                               | `# Lesson title`, then **one sentence** for the lesson list.                                                                             |
-| explain step                              | Introduces an idea next to an example circuit the student can try but not edit. Define each new term before using it.                    |
-| guided step                               | A build task with locked switches and lights and a short parts list. Say exactly what to build, using the labels in the circuit.         |
-| challenge step                            | Less help. Some are predict-first (values stay hidden until **Check**): say so, and ask the student to work out every row first.         |
-| predict step                              | The student fills in the truth table before seeing the values. A challenge-level one moves to a new circuit after a miss.                |
-| project step and briefs (`<brief-id>.md`) | Open tasks: the student picks a brief and writes part of the rule. Describe the situation, not the circuit.                              |
-| `practice-<id>.md`                        | A short extra step on one idea, offered after a matching mistake. Name the idea; don't scold.                                            |
-| `walkthrough.md`                          | A title, a short introduction, then after `<!-- frames -->` one caption per frame, saying **why** the circuit does what it does.         |
-| test-outs (`test-out-1`, `test-out-2`)    | The unit's challenges again, with **no hints**. Reuse the approved wording of the original step, framed as "show what you already know". |
-| `_shared/unit-N.md`                       | A unit's title and one-line summary.                                                                                                     |
-| `_shared/gate-<TYPE>.md`                  | The gate reminder card: the gate's rule in plain words (its truth table is drawn by the app).                                            |
-| `_shared/misconception-<id>.md`           | Feedback for a recognized mistake. The title is the message students see; the hint is a question that points at the difference.          |
-| `_shared/nudge-*.md`, `predict-reveal.md` | Short nudges (try every row, ask for a hint) and the prompt after a missed guided prediction.                                            |
+| File                                      | What it does                                                                                                                                                                                                        |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lesson.md`                               | `# Lesson title`, then **one sentence** for the lesson list.                                                                                                                                                        |
+| explain step                              | Introduces an idea next to an example circuit the student can try but not edit. Define each new term before using it.                                                                                               |
+| guided step                               | A build task with locked switches and lights and a short parts list. Say exactly what to build, using the labels in the circuit.                                                                                    |
+| challenge step                            | Less help. Some are predict-first (values stay hidden until **Check**): say so, and ask the student to work out every row first.                                                                                    |
+| predict step                              | The student fills in the truth table before seeing the values. A challenge-level one moves to a new circuit after a miss.                                                                                           |
+| project step and briefs (`<brief-id>.md`) | Open tasks: the student picks a brief and writes part of the rule. Describe the situation, not the circuit.                                                                                                         |
+| `practice-<id>.md`                        | A short extra step on one idea, offered after a matching mistake. Name the idea; don't scold.                                                                                                                       |
+| `walkthrough.md`                          | A title, a short introduction, then after `<!-- frames -->` one caption per frame, saying **why** the circuit does what it does.                                                                                    |
+| test-outs (`test-out-1`, `test-out-2`)    | The unit's challenges again, with **no hints**. Reuse the approved wording of the original step, framed as "show what you already know".                                                                            |
+| `_shared/unit-N.md`                       | A unit's title and one-line summary.                                                                                                                                                                                |
+| `_shared/gate-<TYPE>.md`                  | The gate reminder card: the gate's rule in plain words (its truth table is drawn by the app).                                                                                                                       |
+| `_shared/misconception-<id>.md`           | Feedback for a recognized mistake. The title is the message students see; the hint is a question that points at the difference.                                                                                     |
+| `_shared/nudge-*.md`, `predict-reveal.md` | Short nudges (try every row, ask for a hint) and the prompt after a missed guided prediction.                                                                                                                       |
+| `_shared/page-*.md`                       | The About, Privacy and For teachers pages, read by adults (teachers, school IT). Say only what the draft bullets state: the privacy page's facts were checked against the code, so add no promise that isn't there. |
 
 ## Format rules
 

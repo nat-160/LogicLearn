@@ -41,6 +41,11 @@ The first version for classroom use.
   says so and offers the progress file. Before, work was lost without a word.
 - A page that breaks shows a message with a way back, where it used to go blank.
 - Each page has its own name in the browser tab.
+- The home page and the lesson list end with links to new **About** and **Privacy**
+  pages, which say who made LogicLearn and what it keeps and where.
+- **For teachers**, in the same place, is the way into the teacher view, which had no
+  link before. It says how to get the teacher code and how to report a problem, and the
+  code is typed as dots.
 - The home page shows the version.
 - The build tools were updated past their security advisories, and are kept up to date
   by weekly update pull requests. None of the advisories were in the site itself.

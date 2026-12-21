@@ -147,7 +147,72 @@ select {
   margin: 0;
 }
 
-/* The details under "Something went wrong" (ErrorBoundary.tsx). */
+/* Pages that end with the site's links (SiteFooter.tsx): the links sit at the bottom of
+   the screen on a short page, and after the content on a long one. */
+.with-footer {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.with-footer > .page {
+  width: 100%;
+}
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-top: auto;
+  padding: 12px 20px;
+  border-top: var(--line-width) solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Links are 36px tall, so they can be tapped. */
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+.site-footer p {
+  margin: 0;
+}
+
+/* About, Privacy and the teachers' page (InfoPage.tsx, TeacherPage.tsx). */
+.info-page h2 {
+  margin-top: 28px;
+  font-size: 18px;
+}
+.info-links {
+  padding-left: 20px;
+  line-height: var(--leading);
+}
+.info-page section > p {
+  line-height: var(--leading);
+}
+
+/* The teacher code as dots until "Show code" is pressed (TeacherPage.tsx says why this
+   isn't a password field). */
+input.masked {
+  -webkit-text-security: disc;
+}
+
+.problem-details .button-row {
+  align-items: center;
+  margin-top: 8px;
+}
+
+/* The details under "Something went wrong" and "Report a problem" (ProblemDetails.tsx). */
 .error-details {
   margin: 8px 0 0;
   padding: 10px 12px;

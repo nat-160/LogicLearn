@@ -15,3 +15,9 @@ export const IS_TEST_VERSION = import.meta.env.VITE_SITE === 'dev';
  * version they saw it in.
  */
 export const APP_VERSION = __APP_VERSION__;
+
+/**
+ * Where LogicLearn's source code is (the `homepage` in package.json). The About page
+ * links to it, and problem reports go to its Issues.
+ */
+export const SOURCE_URL = __SOURCE_URL__;

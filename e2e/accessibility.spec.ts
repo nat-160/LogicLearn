@@ -225,6 +225,9 @@ const PAGES: {
     seed: ['not-and/challenge'],
   },
   { name: 'progress report', hash: '#/report', seed: ['not-and/challenge'] },
+  { name: 'about', hash: '#/about' },
+  { name: 'privacy', hash: '#/privacy' },
+  { name: 'for teachers (before the code)', hash: '#/teacher' },
   { name: 'teacher view', hash: '#/teacher', teacher: true },
   { name: 'teacher guide', hash: '#/teacher/guide', teacher: true },
   {

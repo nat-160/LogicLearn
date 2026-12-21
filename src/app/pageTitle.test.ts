@@ -12,7 +12,9 @@ describe('pageTitle', () => {
     expect(title('#/sandbox')).toBe('Sandbox – LogicLearn');
     expect(title('#/share/abc')).toBe('Shared circuit – LogicLearn');
     expect(title('#/report')).toBe('My progress report – LogicLearn');
-    expect(title('#/teacher')).toBe('Teacher view – LogicLearn');
+    expect(title('#/teacher')).toBe('For teachers – LogicLearn');
+    expect(title('#/about')).toBe('About – LogicLearn');
+    expect(title('#/privacy')).toBe('Privacy – LogicLearn');
     expect(title('#/teacher/guide')).toBe('Teacher guide – LogicLearn');
     expect(title('#/nowhere')).toBe('Page not found – LogicLearn');
   });

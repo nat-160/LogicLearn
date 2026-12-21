@@ -102,6 +102,13 @@ changed" note instead of silently keeping or losing them.
 Teachers have their own view (`TeacherPage.tsx`: guide, answer key, unlock codes,
 completion-code checker) behind a teacher code. Every code is checked in the browser with
 SHA-256 (`codes.ts`) – they discourage rather than secure, as the source is public.
+Before the code is entered, the same page says what the teacher view is, how to get the
+code, and how to report a problem (`ProblemDetails.tsx` shows the details to paste in;
+nothing is sent by the app).
+
+The pages that aren't an editor end with the site's links (`SiteFooter.tsx`): About and
+Privacy (`InfoPage.tsx`), For teachers, and the licenses. Their words are shared text
+files (`_shared/<locale>/page-*.md`), written and reviewed like lesson text.
 
 Lessons open in course order and steps in lesson order (`gating.ts`), with escapes: a
 started lesson stays open, projects never block the next unit, and the test version can

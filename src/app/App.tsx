@@ -13,10 +13,12 @@ import { useLocale } from '../settings/display';
 import { SettingsButton } from '../settings/SettingsDialog';
 import { ErrorBoundary } from './ErrorBoundary';
 import { HomePage } from './HomePage';
+import { AboutPage, PrivacyPage } from './InfoPage';
 import { pageTitle } from './pageTitle';
 import { useRoute, type Route } from './routes';
 import { SandboxPage } from './SandboxPage';
 import { SaveWarning } from './SaveWarning';
+import { SiteFooter } from './SiteFooter';
 import { SharePage } from './SharePage';
 import { IS_TEST_VERSION } from './site';
 
@@ -61,7 +63,14 @@ export function App() {
       <main className="app-main" id="main-content" ref={main} tabIndex={-1}>
         {/* A boundary per page: an error on one page is gone on the next. */}
         <ErrorBoundary key={routeKey(route)}>
-          <Page route={route} />
+          {hasFooter(route) ? (
+            <div className="with-footer">
+              <Page route={route} />
+              <SiteFooter />
+            </div>
+          ) : (
+            <Page route={route} />
+          )}
         </ErrorBoundary>
       </main>
       <LiveAnnouncer />
@@ -153,6 +162,25 @@ function routeKey(route: Route): string {
   return `lesson/${route.lessonId}/${where}`;
 }
 
+/**
+ * Pages that end with the site's links (SiteFooter.tsx). Not the editor pages, which
+ * need the whole screen, nor the two that are made for printing.
+ */
+function hasFooter(route: Route): boolean {
+  switch (route.page) {
+    case 'home':
+    case 'lessons':
+    case 'about':
+    case 'privacy':
+    case 'not-found':
+      return true;
+    case 'teacher':
+      return !route.guide;
+    default:
+      return false;
+  }
+}
+
 function Page({ route }: { route: Route }) {
   switch (route.page) {
     case 'home':
@@ -177,6 +205,10 @@ function Page({ route }: { route: Route }) {
       return <ReportPage />;
     case 'teacher':
       return <TeacherPage guideOnly={route.guide} />;
+    case 'about':
+      return <AboutPage />;
+    case 'privacy':
+      return <PrivacyPage />;
     case 'not-found':
       return (
         <div className="page narrow">

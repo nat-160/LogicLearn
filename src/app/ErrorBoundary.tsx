@@ -11,7 +11,7 @@
  */
 import { Component, createRef, type ErrorInfo, type ReactNode } from 'react';
 import { announce } from '../a11y/announcer';
-import { APP_VERSION } from './site';
+import { ProblemDetails } from './ProblemDetails';
 
 const HEADING = 'Something went wrong on this page';
 
@@ -40,11 +40,6 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     const { error } = this.state;
     if (!error) return this.props.children;
-    const details = [
-      `LogicLearn ${APP_VERSION}`,
-      `Page: ${window.location.hash || '#/'}`,
-      `Problem: ${error.name}: ${error.message}`,
-    ].join('\n');
     return (
       <div className="page narrow" data-testid="page-error">
         <h1 tabIndex={-1} ref={this.heading}>
@@ -72,9 +67,12 @@ export class ErrorBoundary extends Component<Props, State> {
             Go to the lessons
           </a>
         </p>
+        {/* Students aren't asked to contact anyone: their teacher can report it
+            (the teachers' page says how). */}
+        <p>If it keeps happening, show this page to your teacher.</p>
         <details>
           <summary>Details for a problem report</summary>
-          <pre className="error-details">{details}</pre>
+          <ProblemDetails problem={`${error.name}: ${error.message}`} />
         </details>
       </div>
     );

@@ -16,6 +16,9 @@ describe('parseRoute', () => {
     expect(parseRoute('#/teacher')).toEqual({ page: 'teacher', guide: false });
     expect(parseRoute('#/teacher/guide')).toEqual({ page: 'teacher', guide: true });
     expect(parseRoute('#/teacher/other').page).toBe('not-found');
+    expect(parseRoute('#/about')).toEqual({ page: 'about' });
+    expect(parseRoute('#/privacy')).toEqual({ page: 'privacy' });
+    expect(parseRoute('#/about/more').page).toBe('not-found');
     expect(parseRoute('#/lesson/or-xor/complete')).toEqual({
       page: 'lesson',
       lessonId: 'or-xor',

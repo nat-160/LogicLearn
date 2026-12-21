@@ -1,6 +1,8 @@
 /**
- * The teacher view (#/teacher): the teacher guide, the answer key, every lesson's unlock
- * code, and a checker for students' completion codes. It opens with the teacher code
+ * The teachers' page (#/teacher). Before the code is entered it says what the teacher
+ * view is and how to get in. Then it is the teacher view: the teacher guide, the answer
+ * key, every lesson's unlock code, and a checker for students' completion codes. It
+ * opens with the teacher code
  * (codes.ts), which discourages students from peeking but is not security: LogicLearn's
  * source, answers included, is public.
  *
@@ -12,6 +14,8 @@ import { useEffect, useId, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { announce } from '../a11y/announcer';
 import { pageHeading, pressAndKeepFocus } from '../a11y/keepFocus';
+import { ProblemDetails } from '../app/ProblemDetails';
+import { SOURCE_URL } from '../app/site';
 import { partName, pinName } from '../editor/describe';
 import { useLocale } from '../settings/display';
 import {
@@ -33,8 +37,9 @@ import {
   unlockCode,
 } from './codes';
 import { lessonName } from './gating';
-import { findLessonFile, parseStepText } from './lessonText';
+import { findLessonFile, findSharedText, parseStepText } from './lessonText';
 import { Markdown } from './Markdown';
+import { textLang } from './stepSpeech';
 import { useTeacher } from './teacher';
 import { isBuildStep, isPredictStep, isProjectStep, type Lesson } from './types';
 
@@ -48,22 +53,37 @@ export function TeacherPage({ guideOnly = false }: { guideOnly?: boolean }) {
       </div>
     );
   }
-  if (!on) return <TeacherCodeForm />;
+  if (!on) return <TeacherLanding />;
   return guideOnly ? <TeacherGuide /> : <TeacherHome />;
+}
+
+/**
+ * The page a teacher lands on (from "For teachers" at the foot of the site): what the
+ * teacher view is and how to get its code, then the code field. The words are in
+ * content/_shared/<locale>/page-teachers.md.
+ */
+function TeacherLanding() {
+  const text = findSharedText('page-teachers', useLocale());
+  return (
+    <div className="page narrow info-page">
+      <h1 lang={text && textLang(text)}>{text?.title || 'For teachers'}</h1>
+      {text && <Markdown source={text.prose} draft={text.draft} lang={textLang(text)} />}
+      <TeacherCodeForm />
+      <ReportProblem />
+    </div>
+  );
 }
 
 function TeacherCodeForm() {
   const setOn = useTeacher((s) => s.setOn);
   const [code, setCode] = useState('');
   const [wrong, setWrong] = useState(false);
+  // Dots in place of the code, so it can't be read off a projector or over a shoulder.
+  const [shown, setShown] = useState(false);
   const id = useId();
   return (
-    <div className="page narrow">
-      <h1>Teacher view</h1>
-      <p>
-        The teacher guide, the answer key and the codes for students are here. Enter the teacher
-        code that came with LogicLearn.
-      </p>
+    <section aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`}>Open the teacher view</h2>
       <form
         className="teacher-code"
         onSubmit={async (e) => {
@@ -82,20 +102,62 @@ function TeacherCodeForm() {
         }}
       >
         <label htmlFor={id}>Teacher code</label>
+        {/* Not type="password": a browser would offer to save it, and then fill it in for
+            the next student on a shared device. The dots are drawn by a style instead
+            (app.css); a browser without that style shows the code, as before. */}
         <input
           id={id}
+          className={shown ? undefined : 'masked'}
           value={code}
           onChange={(e) => setCode(e.target.value)}
           autoComplete="off"
+          autoCapitalize="characters"
           spellCheck={false}
           data-testid="teacher-code"
         />
+        <button
+          type="button"
+          aria-pressed={shown}
+          onClick={() => setShown(!shown)}
+          data-testid="show-teacher-code"
+        >
+          Show code
+        </button>
         <button type="submit" className="primary">
           Open teacher view
         </button>
       </form>
       {wrong && <p data-testid="teacher-code-wrong">That isn&apos;t the teacher code.</p>}
-    </div>
+    </section>
+  );
+}
+
+/**
+ * "Report a problem", for teachers (both before and inside the teacher view). Reports go
+ * to the project's Issues on GitHub, which the teacher opens themselves. Students aren't
+ * offered this: they are minors, and shouldn't be asked to contact anyone.
+ */
+function ReportProblem() {
+  return (
+    <section className="teacher-section" aria-labelledby="report-problem-title">
+      <h2 id="report-problem-title">Report a problem</h2>
+      <p>
+        If something in LogicLearn doesn&apos;t work, or a lesson has a mistake, please report it on
+        GitHub (you need a GitHub account). Say what you did and what happened, and paste in these
+        details. Reports there are public, so leave out students&apos; names.
+      </p>
+      <ProblemDetails />
+      <p>
+        <a
+          className="button"
+          href={`${SOURCE_URL}/issues/new`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Report a problem on GitHub (opens in a new tab)
+        </a>
+      </p>
+    </section>
   );
 }
 
@@ -119,6 +181,7 @@ function TeacherHome() {
       <CheckCompletionCode lessons={lessons} />
       <UnlockCodes lessons={lessons} />
       <AnswerKey lessons={lessons} />
+      <ReportProblem />
     </div>
   );
 }

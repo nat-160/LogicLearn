@@ -37,6 +37,9 @@ describe('ErrorBoundary', () => {
     const details = screen.getByTestId('page-error').querySelector('pre')?.textContent ?? '';
     expect(details).toMatch(/^LogicLearn \d+\.\d+\.\d+$/m);
     expect(details).toContain('Page: #/lesson/not-and/2');
+    expect(details).toContain('Browser: ');
     expect(details).toContain('Problem: TypeError: the canvas fell over');
+    // Students aren't asked to contact anyone.
+    expect(screen.getByText(/show this page to your teacher/)).toBeInTheDocument();
   });
 });
