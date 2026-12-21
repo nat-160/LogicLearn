@@ -59,6 +59,10 @@ export function HomePage() {
         <p className="muted small">
           Works in any modern browser. No account needed: your work stays on this device.
         </p>
+        {/* The file is written by the build (scripts/thirdPartyNotices.ts). */}
+        <p className="muted small">
+          <a href="./third-party-notices.txt">Open-source licenses</a>
+        </p>
       </section>
     </div>
   );

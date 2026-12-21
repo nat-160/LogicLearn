@@ -1,6 +1,8 @@
 {
   "name": "logiclearn",
   "private": true,
+  "license": "MIT",
+  "homepage": "https://github.com/nat-160/LogicLearn",
   "version": "0.1.0",
   "description": "A browser-based logic circuit editor with a scaffolded high school curriculum.",
   "type": "module",

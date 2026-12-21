@@ -187,3 +187,15 @@ version). Changes go through `dev` first: [docs/branches.md](docs/branches.md).
   [phase-4-qa-report.md](docs/phase-4-qa-report.md)
 - Milestone demo notes: [1](docs/milestone-1-demo.md), [2](docs/milestone-2-demo.md),
   [3](docs/milestone-3-demo.md)
+
+## License
+
+LogicLearn is released under the [MIT License](LICENSE). That covers the code, the lesson
+text and the teacher guide.
+
+The site also includes other people's open-source work: React, React Flow and a few
+smaller packages (MIT, ISC and BSD licenses), and the OpenDyslexic font (SIL Open Font
+License). Every build writes their license notices into one file,
+`third-party-notices.txt`, which the home page links to as **Open-source licenses**
+(`scripts/thirdPartyNotices.ts`). The build stops if a package's license isn't one of
+those kinds.
