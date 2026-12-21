@@ -1434,6 +1434,10 @@ a.button.next {
 .app-main:focus {
   outline: none;
 }
+/* The "couldn't start" message in index.html is focused only so that it is read out. */
+.boot-message:focus {
+  outline: none;
+}
 
 .header-spacer {
   flex: 1;

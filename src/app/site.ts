@@ -8,3 +8,10 @@
  * (storageKey() in src/storage/storage.ts).
  */
 export const IS_TEST_VERSION = import.meta.env.VITE_SITE === 'dev';
+
+/**
+ * The version of LogicLearn this is, from package.json (CHANGELOG.md says what each one
+ * changed). The home page shows it, so a teacher reporting a problem can say which
+ * version they saw it in.
+ */
+export const APP_VERSION = __APP_VERSION__;

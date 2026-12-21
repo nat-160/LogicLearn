@@ -3,11 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <!-- iPads use this for "Add to Home Screen" (scripts/site-images.mjs draws it). -->
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
       content="LogicLearn: learn logic gates and circuits by building them in your browser."
     />
+    <!-- Search engines list the live site and leave the test version out: .env sets
+         "index, follow", .env.dev-branch sets "noindex". -->
+    <meta name="robots" content="%VITE_ROBOTS%" />
+    <!-- The preview shown when someone shares the link, in a chat or a class page. These
+         need full addresses, which is why .env holds the site's own (VITE_SITE_URL). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LogicLearn" />
+    <meta property="og:title" content="LogicLearn: build the logic inside computers" />
+    <meta
+      property="og:description"
+      content="Free lessons on logic gates and circuits for high school students. Runs in the browser, with no account and nothing to install."
+    />
+    <meta property="og:url" content="%VITE_SITE_URL%" />
+    <meta property="og:image" content="%VITE_SITE_URL%social-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="LogicLearn: build the logic inside computers." />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>LogicLearn</title>
     <script>
       // Set the theme before the first paint, so a student who chose dark mode or high
@@ -41,7 +61,62 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown only when the app can't start (see the script below). When the app does
+           start, it replaces everything inside #root, so this is never seen. -->
+      <div class="page narrow boot-message" id="boot-message" tabindex="-1" hidden>
+        <h1 id="boot-title">LogicLearn is taking a while to start</h1>
+        <p>Check your internet connection, then reload this page.</p>
+        <p>
+          If that doesn't help, this browser may be too old, or a web filter may be blocking part of
+          LogicLearn. LogicLearn needs a version of Chrome, Edge, Firefox or Safari from 2023 or
+          later. Ask your teacher for help.
+        </p>
+        <p><button type="button" class="primary" id="boot-reload">Reload this page</button></p>
+      </div>
+      <noscript>
+        <div class="page narrow">
+          <h1>LogicLearn needs JavaScript</h1>
+          <p>
+            JavaScript is turned off in this browser, so LogicLearn can't start. Turn it on, or ask
+            your teacher for help, then reload this page.
+          </p>
+        </div>
+      </noscript>
+    </div>
+    <script>
+      // Without this, a student whose browser is too old, or whose school filter blocks
+      // the app's script, gets a blank white page and no idea why. The message above is
+      // shown when the app's files fail to load or to run, or when nothing has appeared
+      // after a while. It is written in old-style JavaScript on purpose: it has to work
+      // in exactly the browsers the app itself can't run in.
+      (function () {
+        function show(title) {
+          // Once the app has started, the message is gone and there is nothing to show.
+          var box = document.getElementById('boot-message');
+          if (!box) return;
+          if (title) document.getElementById('boot-title').textContent = title;
+          box.hidden = false;
+          // Focus makes a screen reader read the message (the app's own announcer isn't
+          // running).
+          if (document.activeElement === document.body) box.focus();
+        }
+        document.getElementById('boot-reload').onclick = function () {
+          window.location.reload();
+        };
+        // A file didn't load, or the browser couldn't run it.
+        window.addEventListener(
+          'error',
+          function () {
+            show("LogicLearn couldn't start");
+          },
+          true,
+        );
+        // Nothing went wrong that the page was told about, but the app still isn't here:
+        // a very slow connection, or a browser too old to load the app at all.
+        setTimeout(show, 8000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

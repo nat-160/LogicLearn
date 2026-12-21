@@ -22,6 +22,18 @@ site.
 4. To release, open a pull request **from `dev` into `main`**. When it is merged, the live
    site updates.
 
+### Releasing a version
+
+The pull request from `dev` into `main` is the release. Before opening it:
+
+1. Raise `version` in `package.json` (`npm version <new version> --no-git-tag-version`):
+   the last number for fixes, the middle one for new features or lessons.
+2. Add the version to the top of [CHANGELOG.md](../CHANGELOG.md), with what changed for
+   students and teachers.
+
+The home page shows the version, so a look at the live site tells you which one is out.
+After the merge, tag the commit on `main` (`v1.0.0`) so the version can be found again.
+
 An urgent fix can go straight into `main`. Afterwards, merge `main` back into `dev` so the
 test version has it too.
 
@@ -32,7 +44,9 @@ data per address. Without separate names, testing a lesson on the test version w
 change a student's progress, saved work and settings on the live site.
 
 So the test version is built with `.env.dev-branch` (`npm run build:dev`). Its storage
-names start with `logiclearn-dev:` instead of `logiclearn:`, and it shows the banner.
+names start with `logiclearn-dev:` instead of `logiclearn:`, and it shows the banner. It
+also asks search engines not to list it (`VITE_ROBOTS=noindex`), so a search for
+LogicLearn leads students to the live site.
 
 ## How publishing works
 

@@ -10,22 +10,26 @@ install and no account.
 **Test version:** https://nat-160.github.io/LogicLearn/dev/ (built from `dev`, see
 [docs/branches.md](docs/branches.md))
 
-## Status (December 2026)
+## Status
 
-- **Phases 1 to 3 are done:** the editor, both units of lessons with their projects and
-  test-outs, and the teacher tools. Reports:
-  [Phase 1](docs/phase-1-report.md), [Phase 2](docs/phase-2-report.md),
-  [Phase 3](docs/phase-3-report.md).
-- **Phase 4 testing is done.** Three QA passes found 16 problems, all fixed with
-  regression tests ([docs/phase-4-qa-report.md](docs/phase-4-qa-report.md)).
-- **The Phase 4 stretch work was dropped:** memory circuits (latches and clocks), a
-  slow-motion view of signals moving through a circuit, and offline install.
-- **The lesson text is final.** Every lesson file was rewritten from its draft notes in
-  the author's voice and approved by the author one file at a time
-  ([docs/lesson-writing.md](docs/lesson-writing.md)), and the full teacher guide is
-  written. `npm run lessons:drafts` lists any file still marked as a draft (none now).
-- **Added in December:** gates with 3 or 4 inputs in the sandbox, a "Circuit changed"
-  note on predictions, and a **Maximize text** button for the lesson text.
+**Version 1.0.0 (December 2026).** The course is complete and ready for classroom use.
+[CHANGELOG.md](CHANGELOG.md) lists what each version changed, and the home page shows the
+version a site is running.
+
+- **Built:** the editor, both units of lessons with their projects and test-outs, the
+  teacher tools, and the accessibility settings. The lesson text is final: the author
+  approved every file ([docs/lesson-writing.md](docs/lesson-writing.md)).
+- **Tested:** about 790 unit and content tests, and about 200 browser tests that run in
+  Chromium, Firefox and WebKit, with a mouse and with touch. Three QA passes found 16
+  problems, all fixed ([docs/phase-4-qa-report.md](docs/phase-4-qa-report.md)).
+- **Not yet tried on real classroom devices.** Touch is tested by emulation. A pass on an
+  actual Chromebook and iPad is still to do.
+- **Not built:** memory circuits (latches and clocks), a slow-motion view of signals
+  moving through a circuit, and offline install. They were stretch goals, and were dropped
+  to finish the lesson text.
+
+LogicLearn began as a CS6460 course project. The plan, and a report on each phase of the
+work, are listed under [Docs](#docs).
 
 ## What it does
 
@@ -118,6 +122,15 @@ secure.
 - Lesson text is kept apart from the lesson code, in a folder per language (`en-US` for
   now). See [docs/translating.md](docs/translating.md).
 
+### Browsers
+
+LogicLearn runs in Chrome and Edge 111, Firefox 114, and Safari 16.4 (iPadOS 16.4), or
+anything newer: browser versions from spring 2023 on. That is the range the build is made
+for (Vite's default), and the browser tests run in Chromium, Firefox and WebKit.
+
+In an older browser, or when a web filter blocks the app's script, the page says that
+LogicLearn couldn't start and what to try, instead of staying blank (`index.html`).
+
 ## Quick start
 
 ```bash
@@ -139,11 +152,13 @@ Then open http://localhost:5173.
 | `npm run format`         | Prettier (`format:check` only reports)                       |
 | `npm run build`          | Build the live site                                          |
 | `npm run build:dev`      | Build the test version (its own saved-data names and banner) |
+| `npm run size`           | Check the built site's download size against its budget      |
 | `npm run lessons:drafts` | List the lesson text files that are still drafts             |
 | `npm run lessons:review` | Check proposed lesson text before the author approves it     |
 
-CI runs lint, `format:check`, typecheck, the unit tests, both builds and the browser tests
-(Chromium, Firefox and WebKit) on every push and pull request.
+CI runs lint, `format:check`, typecheck, the unit tests, both builds, the size check and the
+browser tests (Chromium, Firefox and WebKit) on every push and pull request. A separate job
+reports security advisories in the packages the site ships.
 
 ## How it is built
 
@@ -187,3 +202,15 @@ version). Changes go through `dev` first: [docs/branches.md](docs/branches.md).
   [phase-4-qa-report.md](docs/phase-4-qa-report.md)
 - Milestone demo notes: [1](docs/milestone-1-demo.md), [2](docs/milestone-2-demo.md),
   [3](docs/milestone-3-demo.md)
+
+## License
+
+LogicLearn is released under the [MIT License](LICENSE). That covers the code, the lesson
+text and the teacher guide.
+
+The site also includes other people's open-source work: React, React Flow and a few
+smaller packages (MIT, ISC and BSD licenses), and the OpenDyslexic font (SIL Open Font
+License). Every build writes their license notices into one file,
+`third-party-notices.txt`, which the home page links to as **Open-source licenses**
+(`scripts/thirdPartyNotices.ts`). The build stops if a package's license isn't one of
+those kinds.
