@@ -118,6 +118,15 @@ secure.
 - Lesson text is kept apart from the lesson code, in a folder per language (`en-US` for
   now). See [docs/translating.md](docs/translating.md).
 
+### Browsers
+
+LogicLearn runs in Chrome and Edge 111, Firefox 114, and Safari 16.4 (iPadOS 16.4), or
+anything newer: browser versions from spring 2023 on. That is the range the build is made
+for (Vite's default), and the browser tests run in Chromium, Firefox and WebKit.
+
+In an older browser, or when a web filter blocks the app's script, the page says that
+LogicLearn couldn't start and what to try, instead of staying blank (`index.html`).
+
 ## Quick start
 
 ```bash

@@ -1,7 +1,7 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { thirdPartyNotices } from './scripts/thirdPartyNotices';
+import { thirdPartyNotices } from './scripts/thirdPartyNotices.ts';
 
 export default defineConfig({
   // Relative base + hash routing = the same build works on GitHub Pages
