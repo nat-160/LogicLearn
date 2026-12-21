@@ -38,6 +38,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run size # the download stays within its budget
       - run: npm run build:dev # the test version's settings build too
 
   # Known security problems in the packages that end up in the site itself (not the build

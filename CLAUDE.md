@@ -12,6 +12,7 @@ npm test               # unit tests (Vitest)
 npm run e2e            # end-to-end tests (Playwright; builds + serves the app itself)
 npm run build          # build the live site
 npm run build:dev      # build the test version (dev branch settings, .env.dev-branch)
+npm run size           # the built site's download size against its budget (after a build)
 npm run lint           # ESLint
 npm run typecheck      # tsc -b (three projects: sim, app, node)
 npm run format         # Prettier (format:check only reports, as CI does)

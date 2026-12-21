@@ -21,6 +21,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
+    "size": "node scripts/bundle-size.mjs",
     "lessons:drafts": "node scripts/lesson-drafts.mjs",
     "lessons:review": "node scripts/lesson-review.mjs"
   },

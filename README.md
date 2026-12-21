@@ -148,11 +148,13 @@ Then open http://localhost:5173.
 | `npm run format`         | Prettier (`format:check` only reports)                       |
 | `npm run build`          | Build the live site                                          |
 | `npm run build:dev`      | Build the test version (its own saved-data names and banner) |
+| `npm run size`           | Check the built site's download size against its budget      |
 | `npm run lessons:drafts` | List the lesson text files that are still drafts             |
 | `npm run lessons:review` | Check proposed lesson text before the author approves it     |
 
-CI runs lint, `format:check`, typecheck, the unit tests, both builds and the browser tests
-(Chromium, Firefox and WebKit) on every push and pull request.
+CI runs lint, `format:check`, typecheck, the unit tests, both builds, the size check and the
+browser tests (Chromium, Firefox and WebKit) on every push and pull request. A separate job
+reports security advisories in the packages the site ships.
 
 ## How it is built
 
