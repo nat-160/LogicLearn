@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found – LogicLearn</title>
+    <style>
+      /* This page stands alone, without the app's themes, so it uses the browser's own
+         colors: they follow the device's light or dark setting. */
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        max-width: 34em;
+        margin: 3em auto;
+        padding: 0 1.25em;
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Page not found</h1>
+    <p>There is nothing at this address.</p>
+    <p><a id="home" href="./">Go to LogicLearn</a></p>
+    <script>
+      // GitHub Pages shows this file for any address that isn't a file. LogicLearn's
+      // pages are all inside one file, picked by the part of the address after "#"
+      // (src/app/routes.ts), so an address typed or pasted without the "#", such as
+      // …/LogicLearn/teacher, ends up here. Send it to the page that was meant:
+      // …/LogicLearn/#/teacher. The app shows its own "Page not found" for the rest.
+      (function () {
+        var parts = window.location.pathname.split('/').filter(Boolean);
+        var base = '/';
+        // On GitHub Pages the site lives in a folder named after the repository.
+        if (/\.github\.io$/.test(window.location.hostname) && parts.length) {
+          base += parts.shift() + '/';
+        }
+        // The test version is the same site again, in dev/ (docs/branches.md).
+        if (parts[0] === 'dev') {
+          parts.shift();
+          base += 'dev/';
+        }
+        document.getElementById('home').href = base;
+        // Nothing left over means the site itself is missing: stay here rather than
+        // go round in circles.
+        if (parts.length) window.location.replace(base + '#/' + parts.join('/'));
+      })();
+    </script>
+  </body>
+</html>

@@ -3,11 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <!-- iPads use this for "Add to Home Screen" (scripts/site-images.mjs draws it). -->
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
       content="LogicLearn: learn logic gates and circuits by building them in your browser."
     />
+    <!-- Search engines list the live site and leave the test version out: .env sets
+         "index, follow", .env.dev-branch sets "noindex". -->
+    <meta name="robots" content="%VITE_ROBOTS%" />
+    <!-- The preview shown when someone shares the link, in a chat or a class page. These
+         need full addresses, which is why .env holds the site's own (VITE_SITE_URL). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LogicLearn" />
+    <meta property="og:title" content="LogicLearn: build the logic inside computers" />
+    <meta
+      property="og:description"
+      content="Free lessons on logic gates and circuits for high school students. Runs in the browser, with no account and nothing to install."
+    />
+    <meta property="og:url" content="%VITE_SITE_URL%" />
+    <meta property="og:image" content="%VITE_SITE_URL%social-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="LogicLearn: build the logic inside computers." />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>LogicLearn</title>
     <script>
       // Set the theme before the first paint, so a student who chose dark mode or high

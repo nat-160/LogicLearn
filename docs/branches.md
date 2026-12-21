@@ -32,7 +32,9 @@ data per address. Without separate names, testing a lesson on the test version w
 change a student's progress, saved work and settings on the live site.
 
 So the test version is built with `.env.dev-branch` (`npm run build:dev`). Its storage
-names start with `logiclearn-dev:` instead of `logiclearn:`, and it shows the banner.
+names start with `logiclearn-dev:` instead of `logiclearn:`, and it shows the banner. It
+also asks search engines not to list it (`VITE_ROBOTS=noindex`), so a search for
+LogicLearn leads students to the live site.
 
 ## How publishing works
 
