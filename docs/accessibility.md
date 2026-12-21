@@ -24,6 +24,13 @@ the column on the right, one above the other. It stays on from step to step unti
 **⤡ Normal size** (in the same place) or **Use my device's settings** turns it off. On a
 narrow screen, where the lesson text already spans the screen, the button isn't shown.
 
+**Check**, **Show a hint** and **Next step** are in a bar under the lesson text that
+stays in view while the text scrolls. On a narrow screen (a tablet held upright, or a page
+zoomed in), where the text, the circuit and the truth table are one above the other, the
+bar stays at the bottom of the screen and has a **Circuit** / **Instructions** button to
+jump between the two. A check result or a new hint is scrolled into view. On a very short
+screen the bar isn't pinned, so it never covers most of the page.
+
 **Built-in narration** uses the browser's own speech, so it needs no account or download.
 LogicLearn only picks a voice that runs on the device; if there is none for the
 language, the browser's default voice is used, which may be an online one. Voices marked
@@ -159,6 +166,7 @@ has neither a name nor a hidden marker.
 - [ ] VoiceOver on iPad: open a lesson; flip a switch; hear the light change.
 - [ ] Windows contrast theme (forced colors): wires and lights are still distinguishable.
 - [ ] Browser zoom at 200%: nothing is cut off, and the lesson text still reads well.
+      At 400% the step's action bar is part of the page instead of pinned over it.
 - [ ] Dyslexia font on: the palette, toolbar and lesson panel don't overflow.
 - [ ] Maximize text on a laptop and a tablet: the text reads well, and the circuit can
       still be built and tested.

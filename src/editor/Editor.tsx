@@ -8,11 +8,11 @@
  * alone.
  */
 import { ReactFlowProvider } from '@xyflow/react';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CircuitDescription, ConnectionsPanel } from './AccessPanels';
 import { Canvas } from './Canvas';
 import { usePreferences } from '../settings/preferences';
-import { BlindContext, EditorContext } from './editorContext';
+import { BlindContext, EditorContext, LeadActionsContext } from './editorContext';
 import { LeadWidthToggle } from './LeadWidthToggle';
 import { Palette } from './Palette';
 import { ALL_PARTS } from './parts';
@@ -26,7 +26,10 @@ export interface EditorProps {
   palette?: string[];
   /** Panel shown to the right of the canvas. */
   side?: ReactNode;
-  /** Panel shown to the left of the palette (lesson instructions), with "Maximize text". */
+  /**
+   * Panel shown to the left of the palette (lesson instructions), with "Maximize text".
+   * Buttons it puts in <LeadActions> are drawn in a bar pinned under it.
+   */
   lead?: ReactNode;
   /** Predict-first mode: hide wire and light values (switches still show theirs). */
   blind?: boolean;
@@ -67,17 +70,45 @@ export function Editor({
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [store, readOnly]);
 
+  // The bar a lesson step's buttons are drawn in (LeadActions.tsx). Its height is kept in
+  // a CSS variable: on a narrow screen the bar lies over the bottom of the page, and
+  // whatever is scrolled into view has to stop above it (app.css).
+  const root = useRef<HTMLDivElement>(null);
+  const [actionsBar, setActionsBar] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!actionsBar || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      root.current?.style.setProperty('--lead-actions-height', `${actionsBar.offsetHeight}px`);
+    });
+    observer.observe(actionsBar);
+    return () => observer.disconnect();
+  }, [actionsBar]);
+
   return (
     <EditorContext.Provider value={store}>
       <ReactFlowProvider>
         <BlindContext.Provider value={blind}>
-          <div className={`editor ${blind ? 'is-blind' : ''} ${wideLead ? 'lead-wide' : ''}`}>
+          <div
+            className={`editor ${blind ? 'is-blind' : ''} ${wideLead ? 'lead-wide' : ''}`}
+            ref={root}
+          >
             <EditorAnnouncements />
             {lead && (
-              <aside className="editor-lead" aria-label="Lesson instructions">
-                <LeadWidthToggle />
-                {lead}
-              </aside>
+              // The text scrolls; the bar under it stays put.
+              <div className="editor-lead-column">
+                <aside className="editor-lead" aria-label="Lesson instructions" tabIndex={-1}>
+                  <LeadWidthToggle />
+                  <LeadActionsContext.Provider value={actionsBar}>
+                    {lead}
+                  </LeadActionsContext.Provider>
+                </aside>
+                <div
+                  className="lead-actions"
+                  role="group"
+                  aria-label="Step actions"
+                  ref={setActionsBar}
+                />
+              </div>
             )}
             {/* A step can offer no parts at all (e.g. "label and wire these"). */}
             {!readOnly && palette.length > 0 && <Palette types={palette} />}

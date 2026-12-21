@@ -23,13 +23,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { announce } from '../a11y/announcer';
 import { pressAndKeepFocus } from '../a11y/keepFocus';
 import { useEditor } from '../editor/editorContext';
+import { LeadActions } from '../editor/LeadActions';
 import { Editor } from '../editor/Editor';
 import { PredictTable } from '../editor/PredictTable';
 import { createEditorStore } from '../editor/store';
 import { INTERFACE_LOCALE } from '../i18n/locales';
 import { comparePredictions, rowNumber, type Bit, type TruthTable } from '../sim';
-import { HintLadder } from './HintLadder';
-import { LessonGateReference } from './LessonGateReference';
+import { HintButton, HintLadder, StuckNote } from './HintLadder';
+import { GateReminderPanel } from './LessonGateReference';
 import { findSharedText } from './lessonText';
 import { Markdown } from './Markdown';
 import { NextStepButton, StepHeader, WalkthroughOffer, type PracticePlace } from './PracticeNav';
@@ -117,15 +118,18 @@ export function PredictStepView({
       blind={!state.revealed}
       lead={<PredictPanel lesson={lesson} step={step} index={index} practice={practice} />}
       side={
-        <PredictSide
-          lesson={lesson}
-          step={step}
-          table={table}
-          state={state}
-          setState={setState}
-          savedAhead={(than) => savedAhead(lesson, step, than)}
-          returnIndex={practice?.returnIndex ?? index}
-        />
+        <>
+          <PredictSide
+            lesson={lesson}
+            step={step}
+            table={table}
+            state={state}
+            setState={setState}
+            savedAhead={(than) => savedAhead(lesson, step, than)}
+            returnIndex={practice?.returnIndex ?? index}
+          />
+          <GateReminderPanel lessonId={lesson.id} />
+        </>
       }
     />
   );
@@ -153,9 +157,14 @@ function PredictPanel({
         tag={practice ? 'Practice' : step.level === 'challenge' ? 'Challenge' : undefined}
         speech={() => stepSpeech(step, hints.shown, null)}
       />
-      <HintLadder step={step} shown={hints.shown} onShow={hints.show} stuck={hints.stuck} />
-      <LessonGateReference lessonId={lesson.id} />
-      {done && <NextStepButton lesson={lesson} index={index} practice={practice} />}
+      <HintLadder step={step} shown={hints.shown} />
+      {/* Pinned under the text (LeadActions.tsx). "Check my predictions" stays with the
+          prediction table, in the right-hand panel. */}
+      <LeadActions>
+        <StuckNote step={step} stuck={hints.stuck} />
+        {done && <NextStepButton lesson={lesson} index={index} practice={practice} />}
+        <HintButton step={step} shown={hints.shown} onShow={hints.show} />
+      </LeadActions>
     </div>
   );
 }

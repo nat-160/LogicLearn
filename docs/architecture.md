@@ -72,7 +72,9 @@ undo history. React Flow handles panning, zooming, dragging and connecting; our 
 components draw the gates (hand-made ANSI/IEEE distinctive shapes, whose input edge grows
 for 3 or 4 inputs, `nodes/shapes.tsx`) and wires. Touch is first-class: tap-to-add,
 tap-to-connect, 36px pin targets, and buttons for every shortcut. In a lesson the editor
-also holds the lesson text panel, which **Maximize text** widens (`LeadWidthToggle.tsx`).
+also holds the lesson text panel, which **Maximize text** widens (`LeadWidthToggle.tsx`),
+and under it the step's action bar: a step renders its buttons in `<LeadActions>`, and
+they are drawn in that bar, which stays in view (`LeadActions.tsx`).
 
 **`src/lessons` — the course.** A lesson is data: steps with starter circuits, reference
 solutions, check specs and hints, plus one Markdown file of text per step (and shared

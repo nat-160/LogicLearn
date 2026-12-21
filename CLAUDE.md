@@ -36,6 +36,8 @@ Before pushing: `npm run lint && npm run format:check && npm run typecheck && np
   `<label>.<pin>` (`D.a` … `D.g`). Props from files go through the part's `normalizeProps`.
   Gates can have 2–4 inputs (`props.inputs`); only the sandbox's Inspector offers the
   choice (`<Inspector gateInputs />`), so lesson steps keep 2-input gates.
+- **Saving can fail** (storage blocked or full). Save through `writeLocal`, which notes a
+  refused save so `SaveWarning` can tell the student; don't call `localStorage` directly.
 - **Loaded data is untrusted.** Files, share links and localStorage go through
   `parseCircuit`/`loadCircuit`, which rebuild the doc from checked fields.
 - **Editor state** lives in one zustand store per editor (`src/editor/store.ts`). Design
@@ -65,6 +67,11 @@ Before pushing: `npm run lint && npm run format:check && npm run typecheck && np
   step also has one `<brief-id>.md` per brief. Register the lesson in
   `src/lessons/catalog.ts`, in course order (gating opens lessons in that order).
   Translations: `docs/translating.md`.
+- A step's buttons (Check, the hint button, Next step) go in `<LeadActions>`
+  (`src/editor/LeadActions.tsx`): a bar pinned under the lesson text, so they are in view
+  however long the text is. What they bring up is scrolled into view (`useBringIntoView`).
+  `e2e/layout.spec.ts` checks every step on a 1366×768 screen. Start over is on the
+  circuit toolbar, and the Gate reminder in the right-hand panel.
 - Step kinds (`src/lessons/types.ts`): `explain`, `guided`, `challenge`, `predict` (fill
   in a circuit's truth table first) and `project` (briefs, the student's own rule, the
   grader's checklist – `src/sim/grader.ts`). Each has its own view in `src/lessons/`.
@@ -131,6 +138,8 @@ Before pushing: `npm run lint && npm run format:check && npm run typecheck && np
   `third-party-notices.txt` and stops on anything else (`scripts/thirdPartyNotices.ts`).
 - **The app is one script** on purpose (`vite.config.ts` says why); `npm run size` holds it
   to a budget. Raise the budget in `scripts/bundle-size.mjs` only as a decision.
+- A new page needs a name in `src/app/pageTitle.ts` (the browser tab). Pages are wrapped
+  in an `ErrorBoundary` (`App.tsx`), which shows a message instead of a blank screen.
 - `index.html` holds the "couldn't start" message for browsers that can't run the app.
   Its script has to stay old-style JavaScript, and the app must keep replacing `#root`.
 - Save in the browser only through `storageKey()` names (`src/storage/storage.ts`): the

@@ -32,6 +32,15 @@ The first version for classroom use.
   was meant.
 - Shared links show a preview, iPads get an icon for Add to Home Screen, and search
   engines no longer list the test version.
+- **Check**, **Show a hint** and **Next step** stay in view under the lesson text, where
+  Check used to be one to two screens down on a school laptop. On a tablet held upright
+  they stay at the bottom of the screen, with a button to jump between the instructions
+  and the circuit. **Start over** is on the circuit toolbar, beside Undo, and the
+  **Gate reminder** is beside the truth table.
+- When the browser won't save (storage blocked by a school setting, or full), a warning
+  says so and offers the progress file. Before, work was lost without a word.
+- A page that breaks shows a message with a way back, where it used to go blank.
+- Each page has its own name in the browser tab.
 - The home page shows the version.
 - The build tools were updated past their security advisories, and are kept up to date
   by weekly update pull requests. None of the advisories were in the site itself.
