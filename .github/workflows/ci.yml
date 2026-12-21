@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npm run lint
@@ -40,6 +40,19 @@ jobs:
       - run: npm run build
       - run: npm run build:dev # the test version's settings build too
 
+  # Known security problems in the packages that end up in the site itself (not the build
+  # and test tools). The deploy doesn't wait for this job: a new advisory shows up as a
+  # red mark to look at, and never stops an unrelated fix from reaching students.
+  audit:
+    name: Security advisories (shipped packages)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: npm audit --omit=dev
+
   e2e:
     name: End-to-end tests (Chromium, touch, Firefox, WebKit)
     runs-on: ubuntu-latest
@@ -47,7 +60,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
@@ -99,7 +112,9 @@ jobs:
           path: dev
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          # The branch that was pushed (main or dev) is checked out in a folder of the
+          # same name, and always has the .nvmrc this workflow file was written for.
+          node-version-file: ${{ github.ref_name }}/.nvmrc
           cache: npm
           cache-dependency-path: main/package-lock.json
       - name: Build the live site (main)
