@@ -180,8 +180,10 @@ test.describe('editor bug hunt (December 2026)', () => {
   test('on a touch screen, a vertical swipe scrolls the parts list and a sideways drag adds a part', async ({
     page,
     context,
+    browserName,
   }) => {
     test.skip(!test.info().project.use.hasTouch, 'touch only');
+    test.skip(browserName !== 'chromium', 'swipes can only be sent through Chromium');
     await page.goto('#/sandbox');
     const palette = page.locator('.palette');
     const cdp = await context.newCDPSession(page);
