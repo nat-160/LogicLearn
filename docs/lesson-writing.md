@@ -8,9 +8,8 @@ follow. Run the whole process with **`/write-lesson-text`** in a Claude Code ses
 
 **Status (December 2026):** every lesson file and the shared text were approved one file
 at a time, the teacher guide was reviewed in its pull request, and
-`npm run lessons:drafts` listed no drafts. Since then the About, Privacy and For teachers
-pages were added as drafts (`_shared/page-*.md`), still to be written and approved; run
-`/write-lesson-text _shared` for them. The process is for new
+`npm run lessons:drafts` lists no drafts (the About, Privacy and For teachers pages,
+`_shared/page-*.md`, were added and approved the same way later that month). The process is for new
 text: a new lesson, step, brief or practice step starts as short draft notes marked
 `<!-- draft -->` (see `CLAUDE.md`), and `/write-lesson-text` picks up any folder that has
 one.
