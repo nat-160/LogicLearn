@@ -28,7 +28,7 @@ test('the home page links to the licenses of everything the site ships', async (
   for (const [name, packageVersion] of Object.entries(dependencies)) {
     expect(text).toContain(`\n${name} ${packageVersion} (`);
   }
-  // The file and the home page both say which version of LogicLearn this is.
+  // The file and the foot of the home page both say which version of LogicLearn this is.
   expect(text).toContain(`LogicLearn ${version}\n`);
   await expect(page.getByTestId('app-version')).toHaveText(`Version ${version}`);
 });

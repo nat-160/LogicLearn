@@ -72,7 +72,9 @@ undo history. React Flow handles panning, zooming, dragging and connecting; our 
 components draw the gates (hand-made ANSI/IEEE distinctive shapes, whose input edge grows
 for 3 or 4 inputs, `nodes/shapes.tsx`) and wires. Touch is first-class: tap-to-add,
 tap-to-connect, 36px pin targets, and buttons for every shortcut. In a lesson the editor
-also holds the lesson text panel, which **Maximize text** widens (`LeadWidthToggle.tsx`).
+also holds the lesson text panel, which **Maximize text** widens (`LeadWidthToggle.tsx`),
+and under it the step's action bar: a step renders its buttons in `<LeadActions>`, and
+they are drawn in that bar, which stays in view (`LeadActions.tsx`).
 
 **`src/lessons` — the course.** A lesson is data: steps with starter circuits, reference
 solutions, check specs and hints, plus one Markdown file of text per step (and shared
@@ -100,6 +102,13 @@ changed" note instead of silently keeping or losing them.
 Teachers have their own view (`TeacherPage.tsx`: guide, answer key, unlock codes,
 completion-code checker) behind a teacher code. Every code is checked in the browser with
 SHA-256 (`codes.ts`) – they discourage rather than secure, as the source is public.
+Before the code is entered, the same page says what the teacher view is, how to get the
+code, and how to report a problem (`ProblemDetails.tsx` shows the details to paste in;
+nothing is sent by the app).
+
+The pages that aren't an editor end with the site's links (`SiteFooter.tsx`): About and
+Privacy (`InfoPage.tsx`), For teachers, and the licenses. Their words are shared text
+files (`_shared/<locale>/page-*.md`), written and reviewed like lesson text.
 
 Lessons open in course order and steps in lesson order (`gating.ts`), with escapes: a
 started lesson stays open, projects never block the next unit, and the test version can

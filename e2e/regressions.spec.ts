@@ -332,7 +332,7 @@ test.describe('lesson view bug hunt (December 2026)', () => {
       await page.goto('#/teacher');
       await page.getByRole('button', { name: 'Leave teacher view' }).press('Enter');
       await expect(page.getByTestId('teacher-code')).toBeVisible();
-      await expect(page.getByRole('heading', { level: 1, name: 'Teacher view' })).toBeFocused();
+      await expect(page.getByRole('heading', { level: 1, name: 'For teachers' })).toBeFocused();
     });
 
     test('an unlock code leaves focus on the lesson it opened', async ({ context }) => {

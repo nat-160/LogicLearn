@@ -18,7 +18,8 @@ version a site is running.
 
 - **Built:** the editor, both units of lessons with their projects and test-outs, the
   teacher tools, and the accessibility settings. The lesson text is final: the author
-  approved every file ([docs/lesson-writing.md](docs/lesson-writing.md)).
+  approved every file ([docs/lesson-writing.md](docs/lesson-writing.md)). The About,
+  Privacy and For teachers pages are still draft notes, marked "Draft text".
 - **Tested:** about 790 unit and content tests, and about 200 browser tests that run in
   Chromium, Firefox and WebKit, with a mouse and with touch. Three QA passes found 16
   problems, all fixed ([docs/phase-4-qa-report.md](docs/phase-4-qa-report.md)).
@@ -106,7 +107,10 @@ Inside a lesson:
 
 ### Teacher view
 
-`#/teacher`, opened with the teacher code, has the teacher guide (getting started,
+**For teachers**, at the foot of the home page and the lesson list, leads to `#/teacher`.
+It says what the teacher view is and how to get the teacher code (it is handed out on
+request, and isn't in the app or this repository), and how to report a problem. Opened
+with the code, it has the teacher guide (getting started,
 pacing, the help built into the lessons, rubrics and notes on every lesson), an answer key
 for every step (with a link that opens each circuit in the sandbox), each lesson's unlock
 code and a completion-code checker. The codes discourage skipping ahead. They are not

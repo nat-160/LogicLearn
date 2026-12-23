@@ -396,6 +396,7 @@ const SHARED_NAMES = [
   /^misconception-[a-z-]+$/,
   /^nudge-(stuck|untried-rows)$/,
   /^predict-reveal$/,
+  /^page-(about|privacy|teachers)$/,
 ];
 
 /** The {placeholders} each shared text may use (others would show up unfilled). */
@@ -411,6 +412,10 @@ const REQUIRED_SHARED = [
   'nudge-stuck',
   'nudge-untried-rows',
   'predict-reveal',
+  // The About, Privacy and For teachers pages.
+  'page-about',
+  'page-privacy',
+  'page-teachers',
 ];
 
 describe('lessons and units', () => {

@@ -13,7 +13,9 @@
  *                               …/walkthrough/<step> when opened from that step
  *   #/share/<data>           a circuit someone shared
  *   #/report                 the student's printable progress report
- *   #/teacher                the teacher view (#/teacher/guide: the printable guide)
+ *   #/teacher                for teachers: how to get in, then the teacher view
+ *                            (#/teacher/guide: the printable guide)
+ *   #/about, #/privacy       what LogicLearn is, and what it keeps and where
  */
 import { useEffect, useState } from 'react';
 
@@ -34,6 +36,8 @@ export type Route =
   | { page: 'share'; data: string }
   | { page: 'report' }
   | { page: 'teacher'; guide: boolean }
+  | { page: 'about' }
+  | { page: 'privacy' }
   | { page: 'not-found'; path: string };
 
 export type LessonView = 'complete' | 'walkthrough';
@@ -46,6 +50,8 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === 'sandbox' && parts.length === 1) return { page: 'sandbox' };
   if (parts[0] === 'lessons' && parts.length === 1) return { page: 'lessons' };
   if (parts[0] === 'report' && parts.length === 1) return { page: 'report' };
+  if (parts[0] === 'about' && parts.length === 1) return { page: 'about' };
+  if (parts[0] === 'privacy' && parts.length === 1) return { page: 'privacy' };
   if (parts[0] === 'teacher' && parts.length <= 2 && (parts[1] ?? 'guide') === 'guide') {
     return { page: 'teacher', guide: parts[1] === 'guide' };
   }

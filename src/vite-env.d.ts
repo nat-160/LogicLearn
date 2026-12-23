@@ -12,3 +12,4 @@ interface ImportMetaEnv {
 
 /** The version in package.json, filled in by the build (vite.config.ts). */
 declare const __APP_VERSION__: string;
+declare const __SOURCE_URL__: string;
