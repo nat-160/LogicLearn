@@ -18,7 +18,7 @@ Students can work with a mouse or a touch screen, or with the keyboard alone, an
 Before your first lesson:
 
 1. **Open LogicLearn on a student device, on the school network.** It's hosted on GitHub Pages, which a school web filter may block, so it's worth checking before class. Use its https:// address, since everything that uses a code, the teacher view included, only works on a secure page.
-2. **Open the teacher view.** There's no link to it in the app: go to LogicLearn's main address with `#/teacher` on the end, and enter the teacher code that came with LogicLearn. The teacher view stays open in that browser until you press **Leave teacher view**, so press it before a student uses the device.
+2. **Open the teacher view.** Follow the **For teachers** link at the bottom of the home page, or go to LogicLearn's main address with `#/teacher` on the end, and enter the teacher code that came with LogicLearn. The teacher view stays open in that browser until you press **Leave teacher view**, so press it before a student uses the device.
 3. **Try a lesson yourself.** A lesson's unlock code opens it in your browser without the lessons before it (see **Unlock codes**), and the **Answer key** shows what each step asks for.
 
 With students:
