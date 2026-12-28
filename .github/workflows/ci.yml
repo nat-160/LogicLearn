@@ -57,6 +57,9 @@ jobs:
   e2e:
     name: End-to-end tests (Chromium, Firefox, WebKit; mouse and touch)
     runs-on: ubuntu-latest
+    # A stuck run stops here, not after GitHub's six hours: a required check that never
+    # finishes holds up every merge. The tests themselves take 8 to 18 minutes.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -64,7 +67,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Installing the browsers takes about a minute. When the download servers stall it
+      # can hang for an hour, so give up early: a re-run is quicker than waiting.
       - run: npx playwright install --with-deps chromium firefox webkit
+        timeout-minutes: 10
       - run: npx playwright test
         env:
           CI: true
