@@ -18,8 +18,7 @@ version a site is running.
 
 - **Built:** the editor, both units of lessons with their projects and test-outs, the
   teacher tools, and the accessibility settings. The lesson text is final: the author
-  approved every file ([docs/lesson-writing.md](docs/lesson-writing.md)). The About,
-  Privacy and For teachers pages are still draft notes, marked "Draft text".
+  approved every file ([docs/lesson-writing.md](docs/lesson-writing.md)).
 - **Tested:** about 790 unit and content tests, and about 200 browser tests that run in
   Chromium, Firefox and WebKit, with a mouse and with touch. Three QA passes found 16
   problems, all fixed ([docs/phase-4-qa-report.md](docs/phase-4-qa-report.md)).
