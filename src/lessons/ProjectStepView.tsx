@@ -16,7 +16,9 @@ import { SetRowButton } from '../editor/CheckPanel';
 import { exampleText } from '../editor/checkSummary';
 import { useEditor, useEditorStore } from '../editor/editorContext';
 import { Editor } from '../editor/Editor';
+import { useBringIntoView } from '../editor/bringIntoView';
 import { Inspector } from '../editor/Inspector';
+import { LeadActions } from '../editor/LeadActions';
 import { PredictTable } from '../editor/PredictTable';
 import { createEditorStore } from '../editor/store';
 import { TruthTablePanel } from '../editor/TruthTablePanel';
@@ -38,8 +40,8 @@ import {
 } from '../sim';
 import { START_OVER_MESSAGE } from './BuildStepView';
 import { criterionText } from './criterionText';
-import { HintLadder } from './HintLadder';
-import { LessonGateReference } from './LessonGateReference';
+import { HintButton, HintLadder, StuckNote } from './HintLadder';
+import { GateReminderPanel } from './LessonGateReference';
 import { Markdown } from './Markdown';
 import { goNext } from './navigation';
 import { isStepDone, useProgress } from './progress';
@@ -218,6 +220,24 @@ function BriefView({
     <Editor
       store={store}
       palette={brief.palette}
+      // Back to the brief's own parts, beside Undo, which takes it back. The rule stays:
+      // it's saved with the circuit and only the circuit is replaced.
+      toolbarExtras={
+        <button
+          type="button"
+          onClick={() => {
+            store.getState().loadDoc(brief.starter, { keepHistory: true });
+            announce(START_OVER_MESSAGE);
+          }}
+          title={
+            brief.rule.kind === 'fixed'
+              ? "Go back to the brief's starting circuit (you can undo this)"
+              : "Go back to the brief's starting circuit, keeping your rule (you can undo this)"
+          }
+        >
+          Start over
+        </button>
+      }
       lead={
         <ProjectPanel
           lesson={lesson}
@@ -243,6 +263,7 @@ function BriefView({
             gradeSpec={gradeSpec}
           />
           <TruthTablePanel spec={checkSpec} />
+          <GateReminderPanel lessonId={lesson.id} />
         </>
       }
     />
@@ -369,6 +390,9 @@ function ProjectPanel({
   // Results describe one version of the circuit and rule; any change hides them.
   const shown =
     outcome && outcome.version === designVersion && outcome.rule === ruleVersion ? outcome : null;
+  // The checklist appears in the text above the bar, which may be scrolled elsewhere.
+  const feedback = useRef<HTMLDivElement>(null);
+  useBringIntoView(feedback, shown ?? message);
 
   const onCheck = () => {
     if (!gradeSpec || !checkSpec) {
@@ -436,64 +460,58 @@ function ProjectPanel({
         <h2 id="brief-title">{brief.title}</h2>
         <Markdown source={brief.prose} draft={brief.draft} />
       </section>
-      <HintLadder step={brief} shown={hints.shown} onShow={hints.show} stuck={hints.stuck} />
-      <LessonGateReference lessonId={lesson.id} />
-      <div className="lesson-actions">
-        <button type="button" className="primary" onClick={onCheck} data-testid="check-project">
+      <HintLadder step={brief} shown={hints.shown} />
+      <div className="step-feedback" ref={feedback}>
+        {message && (
+          <p className="predict-message" data-testid="project-message">
+            {message}
+          </p>
+        )}
+        {shown && (
+          <div className="project-result" data-testid="project-result">
+            <CriteriaList results={shown.results} fixedRule={fixedRule} />
+            {shown.example && (
+              <p className="check-example" data-testid="check-example">
+                {shown.example.text}{' '}
+                <SetRowButton labels={shown.example.labels} bits={shown.example.bits} />
+              </p>
+            )}
+            {shown.errors.length > 0 && (
+              <ul className="diagnostics">
+                {shown.errors.map((e, i) => (
+                  <li key={i} className="diag-error">
+                    {e}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Pinned under the text (LeadActions.tsx), so the check is always in view. */}
+      <LeadActions>
+        <StuckNote step={brief} stuck={hints.stuck} />
+        {done && (
+          <button
+            type="button"
+            className="primary next"
+            onClick={() => goNext(lesson, index)}
+            data-testid="next-step"
+          >
+            {isLast ? 'Finish project ✔' : 'Next step →'}
+          </button>
+        )}
+        <button
+          type="button"
+          className={done ? undefined : 'primary'}
+          onClick={onCheck}
+          data-testid="check-project"
+        >
           Check my project
         </button>
-        {/* Back to the brief's own parts. The rule stays: it's saved with the circuit and
-            only the circuit is replaced. */}
-        <button
-          type="button"
-          onClick={() => {
-            store.getState().loadDoc(brief.starter, { keepHistory: true });
-            announce(START_OVER_MESSAGE);
-          }}
-          title={
-            fixedRule
-              ? "Go back to the brief's starting circuit (you can undo this)"
-              : "Go back to the brief's starting circuit, keeping your rule (you can undo this)"
-          }
-        >
-          Start over
-        </button>
-      </div>
-      {message && (
-        <p className="predict-message" data-testid="project-message">
-          {message}
-        </p>
-      )}
-      {shown && (
-        <div className="project-result" data-testid="project-result">
-          <CriteriaList results={shown.results} fixedRule={fixedRule} />
-          {shown.example && (
-            <p className="check-example" data-testid="check-example">
-              {shown.example.text}{' '}
-              <SetRowButton labels={shown.example.labels} bits={shown.example.bits} />
-            </p>
-          )}
-          {shown.errors.length > 0 && (
-            <ul className="diagnostics">
-              {shown.errors.map((e, i) => (
-                <li key={i} className="diag-error">
-                  {e}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
-      {done && (
-        <button
-          type="button"
-          className="primary next"
-          onClick={() => goNext(lesson, index)}
-          data-testid="next-step"
-        >
-          {isLast ? 'Finish project ✔' : 'Next step →'}
-        </button>
-      )}
+        <HintButton step={brief} shown={hints.shown} onShow={hints.show} />
+      </LeadActions>
     </div>
   );
 }

@@ -8,6 +8,9 @@ import { defineConfig, devices } from '@playwright/test';
  *  - chromium-touch:  tablet-sized, touch only (taps – Playwright's touchscreen API has
  *                     no drag, which suits us: every action has a tap alternative)
  *  - firefox, webkit: desktop, in CI only (CI installs those browsers)
+ *  - webkit-touch:    the touch project again in Safari's engine, in CI only. It is the
+ *                     closest the tests get to an iPad: Safari on iPadOS asks for desktop
+ *                     pages, so it is desktop WebKit with touch and no mouse.
  */
 const ci = !!process.env.CI;
 const baseURL = 'http://localhost:4173/';
@@ -72,6 +75,15 @@ export default defineConfig({
       ? [
           { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
           { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+          {
+            name: 'webkit-touch',
+            use: {
+              ...devices['Desktop Safari'],
+              viewport: { width: 1180, height: 820 },
+              hasTouch: true,
+              isMobile: false,
+            },
+          },
         ]
       : []),
   ],

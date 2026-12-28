@@ -15,6 +15,12 @@ export const EditorContext = createContext<EditorStore | null>(null);
  */
 export const BlindContext = createContext(false);
 
+/**
+ * The bar under the lesson text where a step's buttons are drawn (LeadActions.tsx).
+ * Undefined outside an editor; null until the bar is on the page.
+ */
+export const LeadActionsContext = createContext<HTMLElement | null | undefined>(undefined);
+
 export function useEditorStore(): EditorStore {
   const store = useContext(EditorContext);
   if (!store) throw new Error('useEditor must be used inside an <Editor>');

@@ -1,0 +1,37 @@
+# Dependabot opens pull requests when the packages LogicLearn is built with have updates.
+# They go into `dev`, like every other change (docs/branches.md), so an update is tried on
+# the test version before it reaches the live site. Minor and patch updates arrive
+# together, once a week; a new major version gets a pull request of its own, because it
+# can need code changes.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # What ends up in the site students use.
+      site:
+        dependency-type: production
+        update-types: [minor, patch]
+      # Playwright on its own: each version needs its own browser downloads, so it is
+      # merged when the machines that run the browser tests are ready for it.
+      playwright:
+        patterns: ['@playwright/test', '@axe-core/playwright']
+      # Everything else used to build and test.
+      tools:
+        dependency-type: development
+        exclude-patterns: ['@playwright/test', '@axe-core/playwright']
+        update-types: [minor, patch]
+
+  # The actions the CI workflow uses.
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

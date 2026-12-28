@@ -22,15 +22,17 @@ import { TriedRowsNudge } from './TriedRowsNudge';
 import { useCheck } from '../editor/useCheck';
 import { Editor } from '../editor/Editor';
 import { useEditor, useEditorStore } from '../editor/editorContext';
+import { useBringIntoView } from '../editor/bringIntoView';
 import { Inspector } from '../editor/Inspector';
+import { LeadActions } from '../editor/LeadActions';
 import { createEditorStore } from '../editor/store';
 import { TargetTable } from '../editor/TargetTable';
 import { TruthTablePanel } from '../editor/TruthTablePanel';
 import { INTERFACE_LOCALE } from '../i18n/locales';
 import { findIO, serializeCircuit, type CircuitDoc, type Misconception } from '../sim';
 import { lookHint, rowHint } from './circuitHints';
-import { HintLadder, type GeneratedHint } from './HintLadder';
-import { LessonGateReference } from './LessonGateReference';
+import { HintButton, HintLadder, StuckNote, type GeneratedHint } from './HintLadder';
+import { GateReminderPanel } from './LessonGateReference';
 import { findPractice } from './practice';
 import {
   NextStepButton,
@@ -126,12 +128,22 @@ export function BuildStepView({
           practice={practice}
           blind={blind}
           onChecked={() => hideAgain(false)}
-          onStartOver={() => {
+        />
+      }
+      // With Undo, which takes it back. The action bar under the text is too narrow for
+      // a third button beside Check and the hint button.
+      toolbarExtras={
+        <button
+          type="button"
+          onClick={() => {
             store.getState().loadDoc(step.starter, { keepHistory: true });
             hideAgain(true);
             announce(START_OVER_MESSAGE);
           }}
-        />
+          title="Go back to the starting circuit (you can undo this)"
+        >
+          Start over
+        </button>
       }
       side={
         <>
@@ -148,13 +160,14 @@ export function BuildStepView({
               </p>
             </section>
           )}
+          <GateReminderPanel lessonId={lesson.id} />
         </>
       }
     />
   );
 }
 
-/** Instructions, hints and the Check button for a build step. Lives inside the editor. */
+/** Instructions, hints, results and the action bar of a build step. Lives inside the editor. */
 function BuildPanel({
   lesson,
   step,
@@ -162,7 +175,6 @@ function BuildPanel({
   practice,
   blind,
   onChecked,
-  onStartOver,
 }: {
   lesson: Lesson;
   step: BuildStep;
@@ -170,7 +182,6 @@ function BuildPanel({
   practice?: PracticePlace;
   blind: boolean;
   onChecked: () => void;
-  onStartOver: () => void;
 }) {
   const { result, run } = useCheck();
   const store = useEditorStore();
@@ -213,6 +224,10 @@ function BuildPanel({
       : undefined;
   const tell = useTell();
   const checkButton = useRef<HTMLButtonElement>(null);
+  // What Check brings up (the "try every row" note, the result) appears in the text
+  // above the bar, which may be scrolled elsewhere.
+  const feedback = useRef<HTMLDivElement>(null);
+  useBringIntoView(feedback, result ?? (showNudge && 'nudge'));
   // In a test-out the recognized mistake is named, but without its hint (it's a test).
   const words = (m: Misconception) => {
     const text = misconceptionText(m, step.locale);
@@ -259,61 +274,52 @@ function BuildPanel({
         speech={() => stepSpeech({ ...step, hints: allHints }, hints.shown, result, words)}
       />
 
-      <HintLadder
-        step={step}
-        generated={generated}
-        shown={hints.shown}
-        onShow={hints.show}
-        stuck={hints.stuck}
-      />
-      <LessonGateReference lessonId={lesson.id} />
+      <HintLadder step={step} generated={generated} shown={hints.shown} />
+      <div className="step-feedback" ref={feedback}>
+        {showNudge && (
+          <TriedRowsNudge
+            inputs={step.spec.inputs}
+            untried={untried}
+            total={step.spec.expected.length}
+            locale={step.locale}
+            onTryRow={(bits) => {
+              const { inputs } = findIO(store.getState().doc);
+              store.getState().setInputs(Object.fromEntries(inputs.map((p, i) => [p.id, bits[i]])));
+            }}
+            onCheckAnyway={() => {
+              setNudge({ version: designVersion, dismissed: true });
+              runCheck();
+            }}
+            focusAfter={() => checkButton.current}
+          />
+        )}
+        {result && <CheckResultView result={result} words={words} />}
+        {offer && <PracticeOffer lesson={lesson} practice={offer} from={index + 1} />}
+        {result && !result.pass && !testOut && (
+          // From a practice step, back to the lesson step the practice was offered on.
+          <WalkthroughOffer
+            lesson={lesson}
+            returnIndex={practice?.returnIndex ?? index}
+            step={step}
+          />
+        )}
+      </div>
 
-      <div className="lesson-actions">
+      {/* Pinned under the text (LeadActions.tsx), so Check is always in view. */}
+      <LeadActions>
+        <StuckNote step={step} stuck={hints.stuck} />
+        {done && <NextStepButton lesson={lesson} index={index} practice={practice} />}
         <button
           type="button"
-          className="primary"
+          className={done ? undefined : 'primary'}
           onClick={onCheck}
           ref={checkButton}
           data-testid="check-button"
         >
           Check
         </button>
-        <button
-          type="button"
-          onClick={onStartOver}
-          title="Go back to the starting circuit (you can undo this)"
-        >
-          Start over
-        </button>
-      </div>
-      {showNudge && (
-        <TriedRowsNudge
-          inputs={step.spec.inputs}
-          untried={untried}
-          total={step.spec.expected.length}
-          locale={step.locale}
-          onTryRow={(bits) => {
-            const { inputs } = findIO(store.getState().doc);
-            store.getState().setInputs(Object.fromEntries(inputs.map((p, i) => [p.id, bits[i]])));
-          }}
-          onCheckAnyway={() => {
-            setNudge({ version: designVersion, dismissed: true });
-            runCheck();
-          }}
-          focusAfter={() => checkButton.current}
-        />
-      )}
-      {result && <CheckResultView result={result} words={words} />}
-      {offer && <PracticeOffer lesson={lesson} practice={offer} from={index + 1} />}
-      {result && !result.pass && !testOut && (
-        // From a practice step, back to the lesson step the practice was offered on.
-        <WalkthroughOffer
-          lesson={lesson}
-          returnIndex={practice?.returnIndex ?? index}
-          step={step}
-        />
-      )}
-      {done && <NextStepButton lesson={lesson} index={index} practice={practice} />}
+        <HintButton step={step} generated={generated} shown={hints.shown} onShow={hints.show} />
+      </LeadActions>
     </div>
   );
 }

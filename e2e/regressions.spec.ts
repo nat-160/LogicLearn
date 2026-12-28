@@ -180,8 +180,10 @@ test.describe('editor bug hunt (December 2026)', () => {
   test('on a touch screen, a vertical swipe scrolls the parts list and a sideways drag adds a part', async ({
     page,
     context,
+    browserName,
   }) => {
     test.skip(!test.info().project.use.hasTouch, 'touch only');
+    test.skip(browserName !== 'chromium', 'swipes can only be sent through Chromium');
     await page.goto('#/sandbox');
     const palette = page.locator('.palette');
     const cdp = await context.newCDPSession(page);
@@ -330,7 +332,7 @@ test.describe('lesson view bug hunt (December 2026)', () => {
       await page.goto('#/teacher');
       await page.getByRole('button', { name: 'Leave teacher view' }).press('Enter');
       await expect(page.getByTestId('teacher-code')).toBeVisible();
-      await expect(page.getByRole('heading', { level: 1, name: 'Teacher view' })).toBeFocused();
+      await expect(page.getByRole('heading', { level: 1, name: 'For teachers' })).toBeFocused();
     });
 
     test('an unlock code leaves focus on the lesson it opened', async ({ context }) => {

@@ -4,29 +4,14 @@
  */
 import { useRef, useState } from 'react';
 import { announce } from '../a11y/announcer';
-import { IS_TEST_VERSION } from '../app/site';
 import type { CircuitDoc } from '../sim';
-import { downloadJson, MAX_FILE_BYTES } from '../storage/storage';
+import { MAX_FILE_BYTES } from '../storage/storage';
 import { LESSON_DEFS } from './catalog';
-import {
-  buildProgressFile,
-  describeImport,
-  parseProgressFile,
-  planImport,
-  progressFileName,
-} from './progressFile';
+import { describeImport, parseProgressFile, planImport } from './progressFile';
 import { useUnlocked } from './gating';
 import { useProgress } from './progress';
-import {
-  hasWork,
-  readAllStepState,
-  readAllWork,
-  readStepState,
-  writeStepState,
-  writeWork,
-} from './stepWork';
-
-const SITE = IS_TEST_VERSION ? 'dev' : 'live';
+import { downloadProgressFile } from './saveProgress';
+import { hasWork, readStepState, writeStepState, writeWork } from './stepWork';
 
 /** The circuits of the prediction step that a saved state ("predict:lesson/step") is for. */
 function predictCircuits(key: string): readonly CircuitDoc[] | undefined {
@@ -46,12 +31,7 @@ export function ProgressActions() {
   };
 
   const onSave = () => {
-    const { steps } = useProgress.getState();
-    const file = buildProgressFile(steps, readAllWork(), SITE, new Date(), {
-      unlocked: useUnlocked.getState().unlocked,
-      state: readAllStepState(),
-    });
-    downloadJson(progressFileName(SITE), file);
+    downloadProgressFile();
     tell('Your progress was saved as a file. Keep it somewhere safe, like your school drive.');
   };
 

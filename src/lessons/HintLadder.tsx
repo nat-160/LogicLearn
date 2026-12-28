@@ -9,11 +9,15 @@
  *
  * The highest hint revealed is saved with the step's progress, so hints stay shown after a
  * reload. After two failed checks without a hint, a short note points to the hints.
+ *
+ * Three pieces: the revealed hints (<HintLadder>, in the lesson text), and the button and
+ * the note (<HintButton>, <StuckNote>), which go in the step's action bar.
  */
 import { useRef } from 'react';
 import { announce } from '../a11y/announcer';
 import { pressAndKeepFocus } from '../a11y/keepFocus';
 import { SetRowButton } from '../editor/CheckPanel';
+import { useBringIntoView } from '../editor/bringIntoView';
 import { useEditorStore } from '../editor/editorContext';
 import type { CircuitHint } from './circuitHints';
 import { MarkdownInline } from './Markdown';
@@ -32,30 +36,30 @@ export interface GeneratedHint {
   hint: CircuitHint;
 }
 
-export function HintLadder({
-  step,
-  generated = [],
-  shown,
-  onShow,
-  stuck,
-}: {
+/** What the two halves of the ladder share: the hints, and how many are revealed. */
+export interface HintLadderProps {
   step: HintSource;
   generated?: GeneratedHint[];
   /** How many hints are revealed (written ones first, then generated ones). */
   shown: number;
-  onShow: () => void;
-  /** Show the "Stuck? A hint is ready" note. */
-  stuck: boolean;
-}) {
+}
+
+const HINTS_ID = 'step-hints';
+
+/**
+ * The revealed hints, in the lesson text. The button that reveals the next one is
+ * <HintButton>, in the step's action bar, so it is in view however long the text is.
+ */
+export function HintLadder({ step, generated = [], shown }: HintLadderProps) {
   const hints = useRef<HTMLDivElement>(null);
+  // A hint just revealed from the bar may be scrolled out of view.
+  useBringIntoView(hints, shown);
   const written = step.hints.length;
-  const total = written + generated.length;
-  if (total === 0) return null;
-  const next = shown + 1;
+  if (written + generated.length === 0) return null;
   return (
     // Focusable so the last "Show a hint", which disappears once pressed, can leave focus
     // on the hints it opened rather than at the top of the page.
-    <div className="hints" ref={hints} tabIndex={-1}>
+    <div className="hints" id={HINTS_ID} ref={hints} tabIndex={-1}>
       {step.hints.slice(0, shown).map((hint, i) => (
         <p key={i} className="hint">
           <span aria-hidden>💡 </span>
@@ -66,23 +70,39 @@ export function HintLadder({
       {generated.slice(0, Math.max(0, shown - written)).map((g, i) => (
         <CircuitHintView key={g.title} number={written + i + 1} {...g} />
       ))}
-      {shown < total && (
-        <>
-          {stuck && (
-            <p className="stuck-note" data-testid="stuck-note">
-              {stuckText(step.locale)}
-            </p>
-          )}
-          <button
-            type="button"
-            onClick={(e) => pressAndKeepFocus(e.currentTarget, onShow, () => hints.current)}
-            data-testid="hint-button"
-          >
-            Show a hint ({next} of {total})
-          </button>
-        </>
-      )}
     </div>
+  );
+}
+
+/** "Show a hint (2 of 4)", for the step's action bar. Gone once every hint is shown. */
+export function HintButton({
+  step,
+  generated = [],
+  shown,
+  onShow,
+}: HintLadderProps & { onShow: () => void }) {
+  const total = step.hints.length + generated.length;
+  if (shown >= total) return null;
+  return (
+    <button
+      type="button"
+      onClick={(e) =>
+        pressAndKeepFocus(e.currentTarget, onShow, () => document.getElementById(HINTS_ID))
+      }
+      data-testid="hint-button"
+    >
+      Show a hint ({shown + 1} of {total})
+    </button>
+  );
+}
+
+/** "Stuck? A hint is ready", above the bar's buttons after two failed checks without one. */
+export function StuckNote({ step, stuck }: { step: HintSource; stuck: boolean }) {
+  if (!stuck) return null;
+  return (
+    <p className="stuck-note" data-testid="stuck-note">
+      {stuckText(step.locale)}
+    </p>
   );
 }
 
